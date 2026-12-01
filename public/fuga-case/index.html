@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FUGA · Case de Luiz Gustavo Czaika</title>
+<meta name="description" content="Case FUGA Tropical Lager: Reels de lançamento por Luiz Gustavo Czaika (FINETUNE).">
+<link rel="icon" href="assets/finetune-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: estúdio apresentando o projeto ao cliente, seguro e direto
+   IDEA: um case de portfólio com o celular sempre à vista, como quem mostra o Reels na mão
+   PICTURE: tela vertical fixa à direita; filme, gravações e trechos deslizam de cima para baixo conforme a leitura
+   COLOUR and TYPE: noite Maré Alta (Ameixa, Creme, Rosa Maré, azul garrafa); Anton e Archivo, as fontes da marca
+   LAYOUT: dois terços de texto à esquerda, um terço de mídia vertical à direita; empilha no celular */
+:root{color-scheme:dark;--bg:#2A1238;--bg2:#371A4A;--ink:#FFF4EA;--mute:#D9C8EE;--rosa:#FF5DA8;--azul:#8EB6E8;--line:rgba(255,244,234,.16)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.26;margin:0 0 .4em;text-wrap:balance;padding-top:.04em}
+h1{line-height:1.04}
+h1{font-size:clamp(56px,6.6vw,118px)}
+h2{font-size:clamp(40px,4.4vw,72px)}
+p{margin:0 0 .8em;max-width:40em}
+.lead{font-size:clamp(22px,1.7vw,27px)}
+.k{font:800 17px/1.3 Archivo,sans-serif;color:var(--rosa);margin-bottom:10px}
+.m{color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+main{padding:0 clamp(24px,4vw,72px)}
+.sec{min-height:100svh;padding:clamp(48px,8svh,96px) 0;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,2.2vw,28px);border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+aside{position:relative;background:#1E0C29}
+.stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+.phone{position:relative;height:min(82svh,calc((100vw/3 - 48px)*16/9));aspect-ratio:9/16;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55);background:#120818}
+.track{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column-reverse;will-change:transform}
+.item{position:relative;width:100%;aspect-ratio:9/16;flex:none}
+.item img,.item video{width:100%;height:100%;object-fit:cover;display:block}
+.cap{font:700 16px/1.3 Archivo,sans-serif;color:var(--mute);text-align:center;min-height:2.6em;max-width:24em}
+.cap b{color:var(--ink)}
+.bigplay{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 50%,rgba(26,10,36,.25),rgba(26,10,36,.6));border:0;cursor:pointer;color:var(--ink);font:800 18px Archivo,sans-serif}
+.bigplay i{font-style:normal;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:34px;padding-left:6px;background:var(--rosa);color:var(--bg);box-shadow:0 12px 40px rgba(255,93,168,.45);transition:transform .25s}
+.bigplay span{background:rgba(42,18,56,.78);padding:6px 14px;border-radius:99px}
+.bigplay:hover i,.bigplay:focus-visible i{transform:scale(1.07)}
+.bigplay:focus-visible{outline:2px solid var(--azul);outline-offset:-6px}
+.bigplay[hidden]{display:none}
+.trio video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;display:block;background:#160a20}
+.play{background:var(--bg2);border-radius:18px;padding:clamp(16px,2vw,24px);display:grid;gap:10px;max-width:44em}
+.tabs,.dls{display:flex;flex-wrap:wrap;gap:10px}
+.tab,.dl{font:800 18px Archivo,sans-serif;min-height:48px;padding:0 20px;border-radius:99px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.tab{color:var(--ink);background:transparent;border:1px solid var(--line)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dl{color:var(--bg);background:var(--rosa);border:0}
+.dl span{font-weight:500;opacity:.75}
+.tab:focus-visible,.dl:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.dl:hover{filter:brightness(1.08)}
+.dots{display:flex;gap:7px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--rosa)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{font:700 17px Archivo,sans-serif;padding:7px 14px;border-radius:99px;background:var(--bg2);white-space:nowrap}
+.beats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.beats figure{margin:0}.beats img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;display:block}
+.beats b{display:block;font:400 22px/1.1 Anton,sans-serif;color:var(--rosa);margin-top:8px}
+.beats span{font-size:16px;color:var(--mute)}
+.scr{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 16px 44px rgba(0,0,0,.4)}
+.scr img,.scr video{display:block;width:100%;height:auto}
+figure{margin:0}figcaption{font-size:16px;color:var(--mute);margin-top:8px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trio img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:19px}
+th{text-align:left;font:800 15px Archivo,sans-serif;color:var(--mute);padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--rosa);font-weight:800;white-space:nowrap}
+td:nth-child(3){font-weight:700}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw div{width:88px;font-size:14px;color:var(--mute)}
+.sw div i{display:block;height:56px;border-radius:10px;margin-bottom:6px;border:1px solid var(--line)}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.specs div{background:var(--bg2);border-radius:14px;padding:14px 18px}
+.specs b{display:block;font:400 30px/1.1 Anton,sans-serif;white-space:nowrap}
+.specs span{font-size:16px;color:var(--mute)}
+.cred{display:grid;gap:4px;font-size:18px}.cred b{font-weight:800}
+/* FINETUNE v4 · cartão de identidade (base: ggcrafts.github.io/FINETUNE/v4) */
+.ft{--black:#05090E;--pearl:#E9F0F4;--mist:#9BAAB5;--dim:#5d6a75;--fline:rgba(233,240,244,.12);--green:#78D98A;--ease:cubic-bezier(.22,1,.36,1);
+ --f-head:"Space Grotesk","Helvetica Neue",Arial,sans-serif;--f-body:"Inter",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+ position:relative;margin:0 calc(-1*clamp(24px,4vw,72px));padding-inline:clamp(24px,4vw,72px);background:radial-gradient(60% 50% at 70% 30%,#1a2740 0,#05090E 70%);color:var(--pearl);font-family:var(--f-body);border-bottom:0;overflow:hidden}
+.ft__head{text-align:center}
+.ft__eyebrow{font:500 .75rem/1.4 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mist);margin:0}
+.ft__h{font:600 clamp(2rem,3.8vw,3.6rem)/1 var(--f-head);letter-spacing:-.045em;text-transform:none;margin-top:12px;color:var(--pearl)}
+.ft__h em{font-style:normal;font-weight:400;color:var(--green)}
+.ft .c{position:absolute;width:12px;height:12px;border:1px solid var(--green);pointer-events:none}
+.ft .c1{left:8px;top:8px;border-right:0;border-bottom:0}.ft .c2{right:8px;top:8px;border-left:0;border-bottom:0}
+.ft .c3{left:8px;bottom:8px;border-right:0;border-top:0}.ft .c4{right:8px;bottom:8px;border-left:0;border-top:0}
+.logo__mark{color:var(--pearl);display:block;overflow:visible}
+.logo__sq{fill:#78D98A;animation:ftGem 14s linear infinite;filter:drop-shadow(0 0 2px currentColor)}
+@keyframes ftGem{0%,100%{fill:#78D98A;color:#78D98A}20%{fill:#5fd4ff;color:#5fd4ff}40%{fill:#a98bff;color:#a98bff}60%{fill:#ff6b8e;color:#ff6b8e}80%{fill:#ffb35c;color:#ffb35c}}
+.idwrap{position:relative;justify-self:center;align-self:center;width:min(58rem,100%);perspective:1400px}
+.idcard{--rx:0deg;--ry:0deg;--px:50%;--py:50%;position:relative;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr);grid-template-rows:auto 1fr auto;column-gap:clamp(18px,3vw,36px);
+ padding:clamp(16px,2.2vw,26px);border:1px solid rgba(233,240,244,.2);border-radius:14px;overflow:hidden;
+ background:linear-gradient(135deg,rgba(233,240,244,.1),rgba(233,240,244,.02) 55%,rgba(233,240,244,.06));backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 50px 120px rgba(0,0,0,.55);transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s var(--ease)}
+.idcard__sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.5;background:radial-gradient(520px circle at var(--px) var(--py),rgba(120,200,255,.22),rgba(170,120,255,.12) 30%,rgba(255,150,200,.07) 48%,transparent 62%)}
+.idcard__top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--fline)}
+.idcard__brand{display:flex;align-items:center;gap:9px;font:500 1.0625rem var(--f-head);letter-spacing:-.03em}
+.idcard__brand .logo__mark{width:20px;height:20px}.idcard__brand b{font-weight:700}
+.idcard__no{display:flex;align-items:center;gap:9px;font:500 .625rem var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mist)}
+.idcard__no i{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.idcard__photo{position:relative;margin:0;align-self:start;aspect-ratio:4/5;background:#0a1320}
+.idcard__photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(1.04);display:block}
+.idcard__photo .c{opacity:.7}
+.idcard__body{display:grid;align-content:center;gap:12px;min-width:0}
+.idcard__body h3{font:600 clamp(1.9rem,3.6vw,3.3rem)/.92 var(--f-head);letter-spacing:-.05em;margin:0}
+.idcard__bio{font-size:1rem;line-height:1.55;color:var(--mist);max-width:46ch;margin:0}
+.idcard__facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px clamp(18px,3vw,40px);padding:12px 0;margin:0;border-top:1px solid var(--fline);border-bottom:1px solid var(--fline)}
+.idcard__facts dt{font:500 .625rem var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.idcard__facts dd{margin:0;font:500 .95rem var(--f-head);letter-spacing:-.01em}
+.idcard__cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:4px}
+.idcard__links{display:grid;gap:4px;font:400 .75rem var(--f-mono);letter-spacing:.1em;color:var(--mist);flex-basis:100%;list-style:none;padding:0;margin:0}
+.idcard__links a{color:inherit;text-decoration:none}.idcard__links a:hover{color:var(--pearl)}
+.idcard__foot{grid-column:1/-1;display:flex;align-items:center;gap:16px;margin-top:16px;padding-top:12px;border-top:1px solid var(--fline)}
+.idcard__ticks{flex:1;height:14px;opacity:.45;background:repeating-linear-gradient(90deg,var(--pearl) 0 1px,transparent 1px 4px,var(--pearl) 4px 6px,transparent 6px 11px,var(--pearl) 11px 12px,transparent 12px 19px)}
+.idcard__sign{font:500 .6875rem var(--f-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+.ftbtn{position:relative;display:inline-flex;align-items:center;gap:16px;height:50px;padding:0 22px;font:500 .75rem var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--pearl);text-decoration:none;
+ border:1px solid rgba(120,217,138,.55);background:rgba(120,217,138,.08);transition:background .4s,box-shadow .4s}
+.ftbtn i,.ftlink i{font-style:normal;color:var(--green);transition:transform .4s var(--ease)}
+.ftbtn::before,.ftbtn::after{content:"";position:absolute;width:9px;height:9px;border:1px solid var(--green);transition:transform .4s var(--ease)}
+.ftbtn::before{left:-5px;top:-5px;border-right:0;border-bottom:0}.ftbtn::after{right:-5px;bottom:-5px;border-left:0;border-top:0}
+.ftbtn:hover,.ftbtn:focus-visible{background:rgba(120,217,138,.18);box-shadow:0 0 34px rgba(120,217,138,.22)}
+.ftbtn:hover i{transform:translate(4px,0)}.ftbtn:hover::before{transform:translate(-3px,-3px)}.ftbtn:hover::after{transform:translate(3px,3px)}
+.ftlink{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:500 .75rem var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mist);text-decoration:none}
+.ftlink:hover{color:var(--pearl)}
+.ft__sig{position:relative;justify-self:center;text-align:center;margin:clamp(6px,2vh,20px) 0 -0.06em;white-space:nowrap;pointer-events:none;
+ font:700 clamp(3.4rem,8vw,9rem)/.78 var(--f-head);letter-spacing:-.07em;color:rgba(233,240,244,.2);
+ -webkit-mask-image:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 5px),linear-gradient(180deg,#000 30%,transparent 100%);mask-image:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 5px),linear-gradient(180deg,#000 30%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.ft__sig i{font-style:normal;color:var(--green)}
+.ft__foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 0 10px;border-top:1px solid var(--fline);font:400 .6875rem var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+@media(max-width:700px){.idcard{grid-template-columns:1fr}.idcard__photo{aspect-ratio:16/11;max-height:34vh}.idcard__photo img{object-position:50% 22%}.idcard__facts{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.logo__sq{animation:none}.idcard{transition:none}}
+.inline{display:none}
+.hint{font:700 17px Archivo,sans-serif;color:var(--mute)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}aside{display:none}.inline{display:block;max-width:360px;width:80%;margin:4px auto 0}.inline .item{border-radius:20px;overflow:hidden;border:1px solid var(--line)}.sec{min-height:auto}.beats{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1fr}body{font-size:19px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:700}table{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+
+<section class="sec" data-i="0" id="top">
+ <div class="k">Case · Reels de lançamento</div>
+ <h1>FUGA<br>Tropical Lager</h1>
+ <div class="play">
+  <div class="k" style="margin:0">Assistir</div>
+  <div class="tabs" role="group" aria-label="Escolher versão">
+   <button type="button" class="tab on" data-v="reels" aria-pressed="true">▶ Reels · 15 s</button>
+   <button type="button" class="tab" data-v="stories" aria-pressed="false">▶ Stories · 10 s</button>
+  </div>
+  <div class="k" style="margin:6px 0 0">Baixar em MP4 · 1080×1920 · 30 fps</div>
+  <div class="dls">
+   <a class="dl" href="downloads/FUGA_Reels_1080x1920_30p.mp4" download>↓ Reels · 15 s <span>23 MB</span></a>
+   <a class="dl" href="downloads/FUGA_Stories_1080x1920_30p.mp4" download>↓ Stories · 10 s <span>25 MB</span></a>
+  </div>
+ </div>
+ <p class="lead">Reels de lançamento da FUGA Tropical Lager, cerveja em garrafa de alumínio pensada para a noite de jogo. Filme de 15 segundos em estética hiper-realista, com luz de fim de tarde em Miami e a paleta da marca em todos os planos.</p>
+ <div class="chips"><span>15 s</span><span>9:16</span><span>1080×1920</span><span>30 fps</span><span>Instagram Reels</span></div>
+ <p class="m">Direção de arte, 3D, motion design, edição e finalização por <b style="color:var(--ink)">Luiz Gustavo Czaika</b> · FINETUNE.</p>
+ <div class="inline"></div>
+ <p class="hint">Processo de produção a seguir ↓</p>
+</section>
+
+<section class="sec" data-i="1">
+ <div class="k">Conceito</div>
+ <h2>Conceito e roteiro</h2>
+ <p class="lead">O roteiro trata a cerveja como parte da jogatina: uma missão aparece na tela, a garrafa chega à mão do jogador, mostra que segura o frio e a missão é cumprida no fim. O POV em primeira pessoa, somado ao cenário saturado, forma o gancho visual dos primeiros segundos. A interface de jogo é autoral, sem referência a jogos existentes.</p>
+ <div class="beats">
+  <figure><img src="assets/beat_0_9.jpg" alt=""><b>0–3 s</b><span>Nova missão</span></figure>
+  <figure><img src="assets/beat_4_0.jpg" alt=""><b>3–6 s</b><span>Parede Fria</span></figure>
+  <figure><img src="assets/beat_6_6.jpg" alt=""><b>6–9 s</b><span>Duas cores</span></figure>
+  <figure><img src="assets/beat_10_4.jpg" alt=""><b>9–12 s</b><span>Missão cumprida</span></figure>
+  <figure><img src="assets/beat_14_5.jpg" alt=""><b>12–15 s</b><span>Assinatura</span></figure>
+ </div>
+ <div class="inline"></div>
+</section>
+
+<section class="sec" data-i="2">
+ <div class="k">Desenvolvimento visual</div>
+ <h2>Direção de arte e produto</h2>
+ <p class="lead">Antes da animação, o produto foi definido: uma única versão de cada cor da garrafa, usada em todo o filme, e um controle de videogame autoral em grafite fosco. O look parte do hiper-realismo com profundidade de campo e segue a estética Miami Vice dentro da paleta FUGA.</p>
+ <figure><div class="scr"><img src="assets/higgs.jpg" alt="Estudos de garrafa e controle"></div><figcaption>Estudos gerados com IA para a garrafa e o controle.</figcaption></figure>
+ <div class="inline"></div>
+</section>
+
+<section class="sec" data-i="3">
+ <div class="k">Metodologia</div>
+ <h2>Referências de movimento em geração por IA</h2>
+ <p class="lead">Cada gesto foi gravado em vídeo no celular e usado como guia de movimento na geração. A gravação define o tempo do gesto, o peso do objeto na mão e a proporção dos dedos; a geração constrói cenário, luz e produto sobre esse movimento.</p>
+ <div class="trio">
+  <figure><video src="assets/mg_a.webm" autoplay muted loop playsinline aria-label="Gravação: joga e larga o controle"></video><figcaption>Joga e larga o controle</figcaption></figure>
+  <figure><video src="assets/mg_b.webm" autoplay muted loop playsinline aria-label="Gravação: pega a garrafa"></video><figcaption>Pega a garrafa, com uma coqueteleira molhada no lugar do produto</figcaption></figure>
+  <figure><video src="assets/mg_c.webm" autoplay muted loop playsinline aria-label="Gravação: joga com a garrafa ao lado"></video><figcaption>Joga com a garrafa ao lado</figcaption></figure>
+ </div>
+ <div class="inline"></div>
+</section>
+
+<section class="sec" data-i="4">
+ <div class="k">Metodologia aplicada ao produto</div>
+ <h2>Animação da garrafa com referência de estúdio</h2>
+ <p class="lead">A flutuação e a luz partiram de uma referência de produto filmada em estúdio. Para manter o giro contínuo e igual nas duas cores, o movimento foi animado no Blender com a garrafa canônica, a 24 fps, e usado como base das gerações em rosa e azul.</p>
+ <div class="trio">
+  <figure><video src="assets/ref_estudio.webm" autoplay muted loop playsinline aria-label="Referência de estúdio"></video><figcaption>Referência de estúdio</figcaption></figure>
+  <figure><video src="assets/giro_blender.webm" autoplay muted loop playsinline aria-label="Giro animado no Blender"></video><figcaption>Giro animado no Blender</figcaption></figure>
+  <figure><video src="assets/seg_c.webm" autoplay muted loop playsinline aria-label="Resultado no filme"></video><figcaption>Resultado no filme</figcaption></figure>
+ </div>
+ <div class="inline"></div>
+</section>
+
+<section class="sec" data-i="5">
+ <div class="k">3D · Blender</div>
+ <h2>Closeups em 3D com geada e gota</h2>
+ <p class="lead">Os closeups foram produzidos em 3D: geada se formando, uma gota escorrendo pelo G de FUGA e alumínio escovado fora do rótulo, em três enquadramentos em sequência. Cada take tem sua própria cena, com geada e gota animadas por keyframe e render em EEVEE.</p>
+ <figure><div class="scr"><video src="assets/geada_gota.webm" autoplay muted loop playsinline aria-label="Geada e gota animadas no Blender"></video></div><figcaption>Geada e gota animadas pelas propriedades da garrafa, direto no viewport do Blender.</figcaption></figure>
+ <div class="two">
+  <figure><div class="scr"><video src="assets/vid_blender.webm" autoplay muted loop playsinline aria-label="Trabalho no Blender, 3x"></video></div><figcaption>Trabalho no viewport, acelerado 3x.</figcaption></figure>
+  <figure><div class="scr"><img src="assets/bl_B.jpg" alt="Take contra-plongée no Blender"></div><figcaption>Take contra-plongée com as propriedades de geada e gota.</figcaption></figure>
+ </div>
+ <div class="inline"></div>
+</section>
+
+<section class="sec" data-i="6">
+ <div class="k">After Effects</div>
+ <h2>Montagem, cor e finalização</h2>
+ <p class="lead">A montagem acompanha os compassos da trilha. A cor foi equalizada trecho a trecho para unir planos gerados e 3D no mesmo look, com glow leve, borrão de câmera e textura VHS sutil. Os textos usam Anton e Archivo, posicionados com a guia de safe zone do Reels.</p>
+ <figure><div class="scr"><img src="assets/ae_main.jpg" alt="Projeto no After Effects"></div><figcaption>Comp do Stories com Lumetri Scopes; cor finalizada com Mojo II e Deep Glow 2 em camada de ajuste.</figcaption></figure>
+ <figure><div class="scr"><img src="assets/ae_timeline.jpg" alt="Timeline do After Effects"></div><figcaption>Timeline com markers de compasso, camadas de ajuste por trecho e precomps por bloco.</figcaption></figure>
+ <div class="inline"></div>
+</section>
+
+<section class="sec" data-i="7">
+ <div class="k">Do roteiro ao corte</div>
+ <h2>Caminhos escolhidos e resultado</h2>
+ <table class="stack">
+  <thead><tr><th>Ponto</th><th>Roteiro</th><th>Caminho escolhido</th><th>Resultado</th></tr></thead>
+  <tbody>
+   <tr><td>Gancho</td><td>Texto SEXTA, 20H.</td><td>POV em primeira pessoa com cenário saturado</td><td>O espectador entra na cena pelo ponto de vista do jogador desde o primeiro quadro.</td></tr>
+   <tr><td>Duração</td><td>27 s em cinco blocos</td><td>15 s</td><td>Ritmo adequado ao Reels, com cortes nos compassos da trilha.</td></tr>
+   <tr><td>Abertura</td><td>SEXTA, 20H. e card de missão separados</td><td>Card único: Nova missão · Sofá, 20h.</td><td>Informação concentrada em um elemento só na abertura.</td></tr>
+   <tr><td>Prova</td><td>Legenda Parede Fria</td><td>Selo vertical sobre a geada</td><td>O frio é mostrado pela imagem de geada e gota.</td></tr>
+   <tr><td>Produto</td><td>Uma garrafa</td><td>Rosa e azul alternando por corte</td><td>As duas cores ficam associadas à marca.</td></tr>
+   <tr><td>Cartela</td><td>Céu de Maré Alta</td><td>Estúdio com skyline lilás</td><td>Produto em destaque no fechamento.</td></tr>
+   <tr><td>Teor</td><td>Não previsto</td><td>3,5% vol. no giro</td><td>Informação de produto apresentada de forma neutra.</td></tr>
+  </tbody>
+ </table>
+ <div class="inline"></div>
+</section>
+
+<section class="sec" data-i="8">
+ <div class="k">Ficha técnica</div>
+ <h2>Leve na cabeça. Gelada na mão.</h2>
+ <div class="specs">
+  <div><b>15 s</b><span>Reels 9:16</span></div>
+  <div><b>1080×1920</b><span>30 fps · H.264</span></div>
+  <div><b>−14 LUFS</b><span>áudio AAC 48 kHz</span></div>
+  <div><b>EEVEE</b><span>3D no Blender</span></div>
+ </div>
+ <div class="sw">
+  <div><i style="background:#2A1238"></i>Ameixa</div>
+  <div><i style="background:#FFF4EA"></i>Creme</div>
+  <div><i style="background:#F2BA9F"></i>#F2BA9F</div>
+  <div><i style="background:#FF5DA8"></i>Rosa Maré</div>
+  <div><i style="background:#C72368"></i>#C72368</div>
+  <div><i style="background:#B98EC3"></i>#B98EC3</div>
+  <div><i style="background:#7F9FC6"></i>#7F9FC6</div>
+ </div>
+ <p class="m">Ferramentas: Blender, After Effects, Illustrator, Photoshop, Higgsfield e Magnific. Tipografia: Anton e Archivo.</p>
+ <div class="cred">
+  <div class="k" style="margin:0">Trilha e efeitos sonoros · licença gratuita Pixabay</div>
+  <div><b>Trilha</b> · Driving to Miami Vice</div>
+  <div><b>SFX</b> · dragon-studio, bitter cold wind</div>
+  <div><b>SFX</b> · freesound_community, drinking tea asmr</div>
+  <div><b>SFX</b> · litupsubway, key collect sfx</div>
+  <div><b>SFX</b> · yodguard, iced magic 6</div>
+ </div>
+ <div class="inline"></div>
+</section>
+
+<section class="sec ft" data-i="9" id="autor">
+ <header class="ft__head">
+  <p class="ft__eyebrow">Obrigado · Contato</p>
+  <h2 class="ft__h">Obrigado pela atenção. <em>Find your motion.</em></h2>
+ </header>
+ <div class="idwrap" id="idwrap">
+  <article class="idcard" id="idcard">
+   <span class="idcard__sheen" aria-hidden="true"></span>
+   <header class="idcard__top">
+    <span class="idcard__brand"><svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 28.87A14.2 14.2 0 1 1 28.87 22" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.8 20.8V11.2h5.76M8.8 16h4.48M16.4 11.2h6.8M19.76 11.2v9.6" fill="none" stroke="currentColor" stroke-width="2.1"/><path class="logo__sq" d="M26.04 22.4 29.68 26.04 26.04 29.68 22.4 26.04Z"/></svg><span>Fine<b>Tune</b></span></span>
+    <span class="idcard__no">LGC-01 <i></i> Disponível · Remoto</span>
+   </header>
+   <figure class="idcard__photo"><img src="assets/portfolio/luiz-czaika-2026.webp" width="918" height="1192" loading="lazy" decoding="async" alt="Retrato de Luiz Gustavo Czaika"><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i></figure>
+   <div class="idcard__body">
+    <p class="ft__eyebrow">Motion Designer 3D Sênior · Diretor de Arte</p>
+    <h3>Luiz Gustavo<br>Czaika</h3>
+    <p class="idcard__bio">12+ anos em motion 3D, VFX e composição para marcas, entretenimento e games, com direção de arte e um pipeline afiado por ferramentas de IA e código.</p>
+    <dl class="idcard__facts">
+     <div><dt>Experiência</dt><dd>12+ anos</dd></div>
+     <div><dt>Base</dt><dd>Curitiba, Brasil</dd></div>
+     <div><dt>Atuação</dt><dd>Remoto · Internacional</dd></div>
+    </dl>
+    <div class="idcard__cta">
+     <a class="ftbtn" href="mailto:lgczaika@gmail.com">Entrar em contato<i aria-hidden="true">→</i></a>
+     <a class="ftlink" href="#top">Ver o Reels<i aria-hidden="true">▶</i></a>
+     <ul class="idcard__links">
+      <li><a href="mailto:lgczaika@gmail.com">lgczaika@gmail.com</a></li>
+      <li><a href="https://www.linkedin.com/in/lgczaika" target="_blank" rel="noopener">linkedin.com/in/lgczaika ↗</a></li>
+      <li><a href="https://www.behance.net/lgczaika" target="_blank" rel="noopener">behance.net/lgczaika ↗</a></li>
+     </ul>
+    </div>
+   </div>
+   <footer class="idcard__foot"><span class="idcard__ticks" aria-hidden="true"></span><span class="idcard__sign">Observe. Create. Refine.</span></footer>
+  </article>
+ </div>
+ <p class="ft__sig" aria-hidden="true">FineTune<i>.</i></p>
+ <footer class="ft__foot"><span>FineTune · Motion Design &amp; Creative Technology</span><span>Curitiba, Brasil · © 2026</span></footer>
+ <div class="inline"></div>
+</section>
+
+</main>
+<aside>
+ <div class="stage">
+  <div class="phone">
+   <div class="track" id="track">
+    <div class="item" data-cap="&lt;b&gt;Player&lt;/b&gt; · Reels e Stories com som"><video id="film" src="downloads/FUGA_Reels_1080x1920_30p.mp4" poster="assets/reels_poster.jpg" playsinline controls preload="metadata" aria-label="Player do filme FUGA"></video><button class="bigplay" id="bigplay" type="button"><i aria-hidden="true">▶</i><span>Assistir com som</span></button></div>
+    <div class="item" data-cap="&lt;b&gt;0 a 3 s&lt;/b&gt; · Nova missão"><video src="assets/seg_a.webm" muted loop playsinline aria-label="Trecho de abertura"></video></div>
+    <div class="item" data-cap="&lt;b&gt;Garrafa canônica&lt;/b&gt; · na mão, na cor azul"><img src="assets/hand.jpg" alt="Mão segurando a garrafa"></div>
+    <div class="item" data-cap="&lt;b&gt;Gravação de referência&lt;/b&gt; · guia de movimento"><video src="assets/mg_b.webm" muted loop playsinline aria-label="Gravação de referência"></video></div>
+    <div class="item" data-cap="&lt;b&gt;6 a 9 s&lt;/b&gt; · giro em rosa e azul"><video src="assets/seg_c.webm" muted loop playsinline aria-label="Garrafas girando"></video></div>
+    <div class="item" data-cap="&lt;b&gt;3 a 6 s&lt;/b&gt; · geada e Parede Fria"><video src="assets/seg_b.webm" muted loop playsinline aria-label="Closeups com geada"></video></div>
+    <div class="item" data-cap="&lt;b&gt;11 a 12,5 s&lt;/b&gt; · passagem para a assinatura"><video src="assets/seg_f.webm" muted loop playsinline aria-label="Transição para a cartela"></video></div>
+    <div class="item" data-cap="&lt;b&gt;9 a 12 s&lt;/b&gt; · Missão cumprida"><video src="assets/seg_d.webm" muted loop playsinline aria-label="Missão cumprida"></video></div>
+    <div class="item" data-cap="&lt;b&gt;12 a 15 s&lt;/b&gt; · assinatura"><video src="assets/seg_e.webm" muted loop playsinline aria-label="Cartela final"></video></div>
+    <div class="item" data-cap="&lt;b&gt;Stories&lt;/b&gt; · 10 s"><video src="assets/stories_loop.webm" poster="assets/stories_poster.jpg" muted loop playsinline aria-label="Stories FUGA"></video></div>
+   </div>
+  </div>
+  <div class="cap" id="cap"></div>
+  <div class="dots" id="dots"></div>
+ </div>
+</aside>
+</div>
+<script>
+{
+ const secs=[...document.querySelectorAll('.sec')];
+ const track=document.getElementById('track');
+ const items=[...track.children];
+ const N=items.length;
+ const cap=document.getElementById('cap'), dots=document.getElementById('dots');
+ const film=document.getElementById('film');
+ const narrow=matchMedia('(max-width:900px)').matches;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const SRC={reels:['downloads/FUGA_Reels_1080x1920_30p.mp4','assets/reels_poster.jpg'],stories:['downloads/FUGA_Stories_1080x1920_30p.mp4','assets/stories_poster.jpg']};
+ const tabs=[...document.querySelectorAll('.tab')];
+ const big=document.getElementById('bigplay');
+ const startFilm=()=>{film.muted=false; film.play().then(()=>{big.hidden=true;}).catch(()=>{big.hidden=false;});};
+ big.addEventListener('click',startFilm);
+ film.addEventListener('play',()=>{big.hidden=true;});
+ film.addEventListener('ended',()=>{big.hidden=false;});
+ tabs.forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v; tabs.forEach(x=>{const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on));}); film.src=SRC[v][0]; film.poster=SRC[v][1]; film.load(); startFilm(); if(scrollY>innerHeight*.4) scrollTo({top:0,behavior:'smooth'});}));
+ const card=document.getElementById('idcard'), wrap=document.getElementById('idwrap');
+ if(card&&wrap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  wrap.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+   card.style.setProperty('--ry',((x-.5)*7).toFixed(2)+'deg');card.style.setProperty('--rx',((.5-y)*5).toFixed(2)+'deg');
+   card.style.setProperty('--px',(x*100).toFixed(1)+'%');card.style.setProperty('--py',(y*100).toFixed(1)+'%');});
+  wrap.addEventListener('pointerleave',()=>{card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg');});
+ }
+ if(narrow){
+  items.forEach((it,i)=>{const slot=secs[i]&&secs[i].querySelector('.inline'); if(slot) slot.appendChild(it);});
+  const vids=[...document.querySelectorAll('.inline video')].filter(v=>v!==film);
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.play().catch(()=>{});else e.target.pause();}),{threshold:.4});
+  vids.forEach(v=>io.observe(v));
+ } else {
+  dots.innerHTML=items.map(()=>'<i></i>').join('');
+  const dd=[...dots.children];
+  let cur=-1;
+  const setActive=k=>{ if(k===cur)return; cur=k;
+   items.forEach((it,i)=>{const v=it.querySelector('video'); if(!v)return; if(v===film){ if(i!==k) v.pause(); return; } if(i===k){v.play().catch(()=>{});} else {v.pause();} });
+   cap.innerHTML=items[k].dataset.cap; dd.forEach((d,i)=>d.classList.toggle('on',i===k)); };
+  const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  const tick=()=>{
+   const mid=scrollY+innerHeight*.5; let p=0;
+   for(let i=0;i<secs.length;i++){const s=secs[i]; const top=s.offsetTop, h=s.offsetHeight;
+    if(mid>=top&&mid<top+h){const f=(mid-top)/h; p=i+(i<N-1?(reduce?(f>.85?1:0):ease((f-.7)/.3)):0); break;}
+    if(i===secs.length-1&&mid>=top+h)p=N-1;}
+   p=Math.min(N-1,Math.max(0,p));
+   track.style.transform='translateY('+(-(N-1-p)/N*100)+'%)';
+   setActive(Math.round(p));
+  };
+  addEventListener('scroll',()=>requestAnimationFrame(tick),{passive:true});
+  addEventListener('resize',tick);
+  tick();
+ }
+ for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+}
+</script>
+</body>
+</html>
