@@ -1,6 +1,6 @@
 {
   "format": "finetune-portfolio/2",
-  "updated": "2026-11-27T16:39:37.485Z",
+  "updated": "2026-12-03T13:49:07.782Z",
   "hero": {
     "eyebrow": {
       "en": "Senior Motion Designer · Art Director · Creative Technologist",
@@ -122,55 +122,61 @@
     {
       "id": "bravecto",
       "title": "Bravecto Experience",
-      "client": "",
-      "year": "",
-      "disciplines": "Art Direction · 3D · Immersive",
+      "client": "MSD Saúde Animal",
+      "year": "2023",
+      "disciplines": "Project Direction · Art Direction · 3D · VR 360°",
       "tint": "#ffb35c",
       "context": {
-        "en": "Art direction and 3D for an immersive brand experience.",
-        "pt": "Direção de arte e 3D para uma experiência de marca imersiva."
+        "en": "A 360° virtual-reality experience for MSD Animal Health: the viewer pilots a ship shrunk to parasite size through a home infested with fleas and ticks, then sees what Bravecto does about it.",
+        "pt": "Uma experiência em realidade virtual 360° para a MSD Saúde Animal: o espectador pilota uma nave encolhida ao tamanho de um parasita por uma casa infestada de pulgas e carrapatos e depois vê o que o Bravecto faz com eles."
       },
       "categories": [
-        "tv-show-cinema"
+        "3d-vfx",
+        "art-direction"
       ],
       "tools": [
-        "after-effects",
         "blender",
+        "after-effects",
         "photoshop",
         "illustrator",
-        "elevenlabs",
-        "threejs"
+        "midjourney",
+        "elevenlabs"
       ],
       "cover": "media/bravecto/layer-3-3.webp",
-      "video": "https://www.youtube.com/embed/ccLV2Llamr4",
+      "video": "media/bravecto/bravecto_hero.mp4",
       "gallery": [
         "media/bravecto/layer-3.webp",
         "media/bravecto/layer-1.webp",
-        "media/bravecto/02-3784ad5d-f1e6-4156-9cc1-2c30fc5512c0-rw-1200.webp",
-        "media/bravecto/01-c6e0ffa6-bdf5-4bde-914e-0ef67cd264ce-rw-1920.webp",
-        "media/bravecto/03-87068639-c6ae-4b47-8163-15dbd2a290a3-rw-1920.webp",
+        "https://www.youtube.com/embed/ccLV2Llamr4",
+        "media/bravecto/bravecto_still_01.webp",
+        "media/bravecto/bravecto_still_02.webp",
         "media/bravecto/04-fd332715-f933-44ba-8033-051c572e159a-rw-1920.webp",
-        "covers/bravecto.webp"
+        "media/bravecto/03-87068639-c6ae-4b47-8163-15dbd2a290a3-rw-1920-2.webp",
+        "media/bravecto/bravecto_still_03.webp",
+        "media/bravecto/bravecto_still_04.webp",
+        "media/bravecto/bravecto_still_08.webp",
+        "media/bravecto/bravecto_still_09.webp",
+        "media/bravecto/02-3784ad5d-f1e6-4156-9cc1-2c30fc5512c0-rw-1200.webp"
       ],
       "challenge": {
-        "en": "Make an animal-health brand feel tangible and memorable in an immersive format.",
-        "pt": "Tornar uma marca de saúde animal tangível e memorável num formato imersivo."
+        "en": "Make something invisible feel real. MSD needed pet owners and veterinarians to understand the full flea and tick life cycle, from larva to adult, how far an infestation spreads through a home, and why fluralaner breaks that cycle. Every parasite and every step of the drug's action had to match the technical manual. And all of it had to work inside a VR headset for up to ten minutes without making anyone sick.",
+        "pt": "Fazer o invisível parecer real. A MSD precisava que tutores e veterinários entendessem o ciclo completo da pulga e do carrapato, da larva ao adulto, até onde uma infestação se espalha dentro de casa e por que o fluralaner interrompe esse ciclo. Cada parasita e cada etapa da ação do medicamento tinham de seguir o manual técnico. E tudo precisava funcionar dentro de um óculos de VR por até dez minutos sem causar desconforto."
       },
       "idea": {
-        "en": "Build a 3D world around the product so the audience experiences its benefits instead of reading about them.",
-        "pt": "Construir um mundo 3D em volta do produto para o público vivenciar seus benefícios, em vez de ler sobre eles."
+        "en": "A Spielberg-style adventure, somewhere between Jurassic Park and Honey, I Shrunk the Kids. The viewer is the pilot of a ship shrunk to parasite scale, flying through the living room, the sofa, the bed and the dog's coat, guided by an AI co-pilot who appears as a hologram in the cockpit. The world is realistic with some poetic license. The parasites are deliberately hyper-real, so the audience gasps. At the climax the infestation attacks the ship and forces an emergency escape. After the Bravecto treatment the ship flies back in, and the fleas and ticks are dying across the room and on the dog's skin.",
+        "pt": "Uma aventura no espírito de Spielberg, entre Jurassic Park e Querida, Encolhi as Crianças. O espectador é o piloto de uma nave encolhida à escala de um parasita e voa pela sala, pelo sofá, pela cama e pelo pelo do cachorro, guiado por uma copiloto de IA que aparece como holograma no cockpit. O mundo é realista, com liberdade poética. Os parasitas são hiper-realistas de propósito, para causar espanto. No clímax, a infestação ataca a nave e obriga uma fuga de emergência. Depois do tratamento com Bravecto, a nave volta e encontra pulgas e carrapatos morrendo pela sala e na pele do animal."
       },
       "execution": {
-        "en": "Art direction of the 3D world, modeling, lighting and animation with a small team of storyboard, 3D and audio partners.",
-        "pt": "SB: Leandro Ricardo\n3D: Luiz Gustavo, Flavio Novi\nAudio: Jukebox\nArt director: Luiz Gustavo."
+        "en": "I ran the project from pitch to delivery and art-directed it. I designed the ship concept, which our illustrator turned into storyboards and modelling reference. I led a team of a scriptwriter, a storyboard and concept artist, a 3D modeller and an animator. In Blender I assembled every scene, reviewed all modelling and textures, lit every shot, and directed the ship's moves, the framing and where the viewer's eye is led. Two scripts, one for pet owners and one for vets, each run up to ten minutes with the quiz pauses. The animation was rendered as panoramic 360° in Cycles at 8K and 60 fps, roughly 45,000 frames, so we rented render farms to deliver on time. The cockpit HUD and the quiz interfaces were designed in Photoshop and Illustrator. Editing, compositing, VFX and finishing were done in After Effects with VR Comp Editor and SkyBox. The horizon stays level and every move is eased for comfort. Gaze-activated quiz hotspots break up the story, so no one has to take the headset off. The co-pilot's face was created in Midjourney and lip-synced to a professional narrator's original recording with ElevenLabs, then in beta.",
+        "pt": "Conduzi o projeto do início à entrega e fiz a direção de arte. Criei o conceito da nave, que o ilustrador transformou em storyboard e referência de modelagem. Liderei uma equipe com roteirista, ilustrador de storyboard e conceito, modelador 3D e animador. No Blender, montei todas as cenas, revisei toda a modelagem e as texturas, iluminei cada plano e dirigi os movimentos da nave, os enquadramentos e para onde o olhar do espectador é conduzido. Os dois roteiros, um para tutores e outro para veterinários, duram até dez minutos cada, com as pausas dos quizzes. A animação foi renderizada em 360° panorâmico no Cycles, em 8K e 60 fps, cerca de 45 mil frames, por isso alugamos render farms para cumprir o prazo. O HUD do cockpit e as interfaces dos quizzes foram desenhados no Photoshop e no Illustrator. Edição, composição, VFX e finalização foram feitos no After Effects, com VR Comp Editor e SkyBox. O horizonte fica sempre nivelado e todo movimento é suavizado para o conforto do espectador. Quizzes com hotspots ativados pelo olhar dividem a história, e ninguém precisa tirar o óculos. O rosto da copiloto foi criado no Midjourney, com lip sync feito no ElevenLabs, ainda em beta, sobre a gravação original de uma locutora profissional."
       },
       "outcome": {
-        "en": "An immersive brand piece that tells the product story through space and motion.",
-        "pt": "Uma peça imersiva que conta a história do produto através de espaço e movimento."
+        "en": "Delivered in 4K at 60 fps to more than 50 dedicated VR headsets, plus a mobile version for Cardboard. Launched at MSD's official convention, the experience was then taken by MSD's reps to partner clinics, pet shops and veterinary congresses throughout 2023. The client's response led to further projects and an ongoing partnership with MSD. What I value most is the craft: AI helped in two places, but the experience was built by hand by a dedicated team.",
+        "pt": "Entregue em 4K a 60 fps em mais de 50 óculos de VR dedicados, além de uma versão mobile para Cardboard. Lançada na convenção oficial da MSD, a experiência foi levada depois pelos representantes da empresa a clínicas parceiras, petshops e congressos veterinários ao longo de 2023. O retorno do cliente rendeu novos projetos e uma parceria contínua com a MSD. O que mais me orgulha é o ofício: a IA ajudou em dois pontos, mas a experiência foi feita à mão, por uma equipe dedicada."
       },
-      "role": "Art direction · 3D",
+      "role": "Project lead · Art Director · 3D scenes & lighting · Post & VFX",
       "tier": "flagship",
-      "breakdown": "",
+      "breakdown": "media/bravecto/bravecto_breakdown.mp4",
       "link": {
         "label": {
           "en": "View on Behance",
@@ -178,7 +184,29 @@
         },
         "url": "https://www.behance.net/gallery/195282279/Bravecto-Experience-Direcao-de-projeto"
       },
-      "imported": "https://finetunemotion.myportfolio.com/bravecto-experience-direcao-de-projeto"
+      "imported": "https://finetunemotion.myportfolio.com/bravecto-experience-direcao-de-projeto",
+      "credits": {
+        "en": "Project direction & art direction: Luiz Gustavo Czaika · Storyboard & concept: Leandro Ricardo · 3D: Luiz Gustavo Czaika, Flavio Novi · Audio: Jukebox",
+        "pt": "Direção de projeto e de arte: Luiz Gustavo Czaika · Storyboard e conceito: Leandro Ricardo · 3D: Luiz Gustavo Czaika, Flavio Novi · Áudio: Jukebox"
+      },
+      "facts": [
+        {
+          "en": "360° VR · 8K render · 60 fps",
+          "pt": "VR 360° · render em 8K · 60 fps"
+        },
+        {
+          "en": "2 scripts · up to 10 min each · ~45,000 frames",
+          "pt": "2 roteiros · até 10 min cada · ~45 mil frames"
+        },
+        {
+          "en": "50+ headsets + mobile Cardboard",
+          "pt": "50+ óculos + Cardboard mobile"
+        },
+        {
+          "en": "4 months · team of 5+",
+          "pt": "4 meses · equipe de 5+"
+        }
+      ]
     },
     {
       "id": "craneleap",

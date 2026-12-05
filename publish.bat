@@ -122,9 +122,17 @@ exit /b 0
 :commit
 git config user.name >nul 2>nul || git config user.name "!GHUSER!"
 git config user.email >nul 2>nul || git config user.email "!GHUSER!@users.noreply.github.com"
-rem undo local commits that never reached GitHub (e.g. a push that failed on big files);
-rem the files stay on disk and are committed again below, minus the ignored ones
-git rev-parse --verify -q origin/main >nul 2>nul && git reset -q --soft origin/main
+rem bring in what was pushed from somewhere else (another PC or a Claude session, e.g. /fuga-case/):
+rem files added on GitHub that this folder does not have are copied here first, so the
+rem upload below never deletes them. Local work always wins for files that exist on both sides.
+git fetch -q origin >nul 2>nul
+git rev-parse --verify -q origin/main >nul 2>nul
+if not errorlevel 1 (
+  for /f "delims=" %%f in ('git diff --name-only --diff-filter^=AM HEAD...origin/main 2^>nul') do if not exist "%%f" git checkout -q origin/main -- "%%f"
+  rem undo local commits that never reached GitHub (e.g. a push that failed on big files);
+  rem the files stay on disk and are committed again below, minus the ignored ones
+  git reset -q --soft origin/main
+)
 git rm -r -q --cached public >nul 2>nul
 git add -A
 rem size guard: GitHub refuses files over 100 MB and big media slows the site down

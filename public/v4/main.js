@@ -83,15 +83,16 @@ const metaLine = (j) => [j.client, j.year].filter(Boolean).join(" · ");
 function renderHero() {
   const L = S.lang, P = M.positioning;
   $("#heroName").textContent = M.about.name || "Luiz Gustavo Czaika";
-  $("#heroTitle").textContent = P.specialty(L);
-  $("#brandRole").textContent = P.specialty(L);
+  // density contrast: the seniority word in a light cut, the craft in a heavy one
+  const spec = P.specialty(L), m = spec.match(/^(.*?)\b(Senior|Sênior|Sr\.?|Lead|Principal)\b(.*)$/i), h1 = $("#heroTitle");
+  if (m) { h1.replaceChildren(...[m[1].trim(), "<thin>" + m[2], m[3].trim()].filter(Boolean).flatMap((t, i, a) => {
+    const node = t.startsWith("<thin>") ? el("span", "thin", t.slice(6)) : document.createTextNode(t); return i < a.length - 1 ? [node, " "] : [node]; })); }
+  else h1.textContent = spec;
   $("#heroLine").textContent = P.line(L);
   $("#heroSec").textContent = P.secondary(L);
-  $("#heroFacts").textContent = P.facts(L);
   document.title = `${M.about.name || "Luiz Gustavo Czaika"} — ${P.specialty("en")}`;
   const dur = M.reel ? clock(M.reel.dur) : "";
   $$(".reel-dur").forEach((e) => (e.textContent = dur));
-  $("#viewerName").textContent = M.reel ? M.reel.name(L) : "";
   document.documentElement.classList.toggle("no-reel", !M.reel);
 }
 let heroLoop = null;
@@ -101,11 +102,6 @@ function buildViewer() {
   if (media.tagName === "VIDEO") { media.poster = M.src(M.positioning.poster) || ""; heroLoop = media; }
   box.replaceChildren(media);
 }
-function timecode() {
-  const t = heroLoop && heroLoop.readyState >= 2 ? heroLoop.currentTime : S.time, f = Math.floor((t % 1) * 24);
-  const s = Math.floor(t), str = `00:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}:${pad(f)}`;
-  if (str !== timecode.last) { $("#tc").textContent = str; timecode.last = str; }
-}
 
 /* ───────────── selected work ───────────── */
 function caseCard(j, k, big) {
@@ -114,15 +110,12 @@ function caseCard(j, k, big) {
   const media = el("span", "cc__media"), cov = coverEl(j.cover, { hoverOnly: !big, alt: "" });
   media.append(cov, ...corners());
   if (j.raw.breakdown) media.append(el("span", "cc__badge", i18n("breakdown", "Breakdown")));
-  const meta = el("span", "cc__meta"); meta.append(el("span", "cc__i", pad(k + 1)), el("span", "cc__bar"), el("span", "cc__disc", j.disc));
   const body = el("span", "cc__body");
-  body.append(meta, el("span", "cc__t", j.title));
+  body.append(el("span", "cc__t", j.title));
   if (metaLine(j)) body.append(el("span", "cc__cl", metaLine(j)));
   if (j.role) { const r = el("span", "cc__role"); r.append(el("b", null, i18n("cRole", "My role")), el("span", null, j.role)); body.append(r); }
   if (j.ctx(L)) body.append(el("span", "cc__ctx", j.ctx(L)));
-  const foot = el("span", "cc__foot"), tl = el("span", "tools"); tl.append(toolChips(j.tools.slice(0, 6), false));
-  foot.append(tl, el("span", "cc__cta", i18n("openCase", "Open case") + " →"));
-  body.append(foot);
+  body.append(el("span", "cc__cta", i18n("openCase", "Open case") + " →"));
   b.append(media, body);
   b.onclick = () => openCase(j);
   const v = cov.tagName === "VIDEO" ? cov : null;
@@ -134,14 +127,12 @@ function caseCard(j, k, big) {
 function renderWork() {
   const fl = M.flagships, rest = fl.length - 1, span = rest >= 3 ? 2 : rest === 2 ? 3 : 6;
   $("#cases").replaceChildren(...fl.map((j, k) => { const c = caseCard(j, k, k === 0); if (k) c.style.gridColumn = `span ${span}`; return c; }));
-  const L = S.lang, n = fl.length;
-  $("#workNote").textContent = n ? (L === "pt" ? `${pad(n)} ${PT.flagships} · ${M.positioning.specialty(L)}` : `${pad(n)} flagship cases · ${M.positioning.specialty(L)}`) : "";
   const fe = M.featured;
   $("#featuredWrap").hidden = !fe.length;
   $("#featured").replaceChildren(...fe.map((j) => {
     const li = el("li", "fc"), b = el("button", "fc__btn"); b.type = "button"; li.style.setProperty("--c", j.tintHex);
     const m = el("span", "fc__media"), cov = coverEl(j.cover, { hoverOnly: true }); m.append(cov);
-    const t = el("span", "fc__t"); t.append(el("b", null, j.title), el("small", null, j.disc));
+    const t = el("span", "fc__t"); t.append(el("b", null, j.title)); if (j.client) t.append(el("small", null, j.client));
     b.append(m, t); b.onclick = () => openCase(j);
     b.addEventListener("pointerenter", () => { S.hoverTint = j.tint; if (cov.tagName === "VIDEO") { cov._hover = true; syncLoop(cov); } });
     b.addEventListener("pointerleave", () => { S.hoverTint = null; if (cov.tagName === "VIDEO") { cov._hover = false; syncLoop(cov); } });
@@ -159,8 +150,7 @@ function renderIndex() {
   const cat = M.cats.find((c) => c.id === IX.cat), list = cat ? cat.jobs : M.jobs, shown = IX.open ? list : list.slice(0, IX.LIMIT);
   $("#rows").replaceChildren(...shown.map((j, k) => {
     const li = el("li"), b = el("button", "ix"); b.type = "button"; li.style.setProperty("--c", j.tintHex);
-    const cn = M.cats.find((c) => j.cats.includes(c.id));
-    b.append(el("span", "ix__i", pad(k + 1)), el("span", "ix__t", j.title), el("span", "ix__c", j.client || "—"), el("span", "ix__d", j.disc || (cn ? cn.name(L) : "")), el("span", "ix__y", j.year || "—"), el("i", "ix__a", "→"));
+    b.append(el("span", "ix__i", pad(k + 1)), el("span", "ix__t", j.title), el("span", "ix__c", j.client), el("span", "ix__y", j.year), el("i", "ix__a", "→"));
     if (j.tier === "flagship") b.classList.add("ix--flag");
     b.onclick = () => openCase(j);
     b.addEventListener("pointerenter", () => peek(j)); b.addEventListener("pointerleave", () => peek(null));
@@ -185,10 +175,9 @@ function renderLab() {
   $("#labList").replaceChildren(...list.map((j, k) => {
     const li = el("li", "lc"), b = el("button", "lc__btn"); b.type = "button"; li.style.setProperty("--c", j.tintHex);
     const m = el("span", "lc__media"), cov = coverEl(j.cover, { hoverOnly: true }); m.append(cov, ...corners(), el("span", "lc__play", "▶"));
-    const t = el("span", "lc__body"), meta = el("span", "cc__meta");
-    meta.append(el("span", "cc__i", "R&D " + pad(k + 1)), el("span", "cc__bar"), el("span", "cc__disc", j.disc));
-    const tl = el("span", "tools"); tl.append(toolChips(j.tools, false));
-    t.append(meta, el("span", "lc__t", j.title), el("span", "lc__ctx", j.ctx(L)), tl, el("span", "cc__cta", i18n("watch", "Watch the making-of") + " →"));
+    const t = el("span", "lc__body");
+    t.append(el("span", "lc__t", j.title)); if (j.ctx(L)) t.append(el("span", "lc__ctx", j.ctx(L)));
+    t.append(el("span", "cc__cta", i18n("watch", "Watch the making-of") + " →"));
     b.append(m, t); b.onclick = () => openCase(j);
     li.append(b); return li;
   }));
@@ -198,7 +187,6 @@ function renderLab() {
 function renderAbout() {
   const a = M.about, L = S.lang, set = (k, v) => { const t = tx(v, L); if (!t) return; $$(`[data-i18n="${k}"]`).forEach((e) => (e.textContent = t)); };
   set("idRole", a.role); set("idBio", a.bio); set("idAvail", a.availability);
-  (a.facts || []).slice(0, 3).forEach((f, i) => { set("idF" + (i + 1), f.label); set("idF" + (i + 1) + "v", f.value); });
   if (a.name) { const parts = a.name.trim().split(/\s+/), last = parts.length > 1 ? parts.pop() : "", h3 = $(".idcard__body h3"); h3.replaceChildren(parts.join(" ")); if (last) h3.append(el("br"), last); }
   const img = $(".idcard__photo img"); img.src = M.src(a.portrait || "portrait/luiz-czaika.webp"); img.alt = "Portrait of " + (a.name || "Luiz Gustavo Czaika");
   const li = $$(".idcard__links li"), show = (k, href, text) => { li[k].hidden = !href; if (href) { li[k].firstElementChild.href = href; li[k].firstElementChild.textContent = text; } };
@@ -270,7 +258,7 @@ function openCase(j) {
     if (it.kind === "img") { const im = new Image(); im.src = it.src; im.alt = ""; im.loading = "lazy"; b.append(im); } else b.append(el("span", "play", it.label || i18n("video", "Video")));
     b.onclick = () => showStage(k); return b;
   }) : []));
-  $("#caseDisc").textContent = j.disc; $("#caseTitle").textContent = j.title;
+  $("#caseTitle").textContent = j.title;
   $("#caseMeta").textContent = metaLine(j);
   const role = $("#caseRole"); role.hidden = !j.role; role.lastElementChild.textContent = j.role;
   $("#caseCtx").textContent = j.ctx(L);
@@ -359,7 +347,7 @@ function frame(now) {
   const k = 1 - Math.pow(0.001, dt);
   if (S.motion && !S.caseOpen && !S.theaterOpen) S.time += dt;
   S.mx = mix(S.mx, S.motion ? S.mxT : 0, k * 0.5); S.my = mix(S.my, S.motion ? S.myT : 0, k * 0.5);
-  skills.frame(dt); waves.tick(dt); timecode();
+  skills.frame(dt); waves.tick(dt);
   if (!galaxy) return;
   if (LITE && (frame.n = (frame.n || 0) + 1) & 1) return;           // phones: the galaxy runs at half rate
   const want = S.hoverTint || (active === "skills" ? skills.tint : active === "work" ? (M.flagships[0] ? M.flagships[0].tint : MOOD.top) : MOOD[active]) || MOOD.top;

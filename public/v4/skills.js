@@ -12,7 +12,6 @@ import { createKnob } from "./knob.js";
 import { step as tuneStep, press as tunePress } from "./sound.js";
 
 const WEIGHT = { core: 1.35, adjacent: 1, edge: 0.8 };
-const BARS = { core: 3, adjacent: 2, edge: 1 };
 const NS = "http://www.w3.org/2000/svg";
 const $ = (s) => document.querySelector(s);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -75,14 +74,9 @@ export function createSkills({ M, lang, motion, lite, openCase, toolChips, i18n 
 
   function readout(i) {
     const s = list[i], L = lang(), pt = L === "pt";
-    $("#skCh").textContent = `CH ${pad(i + 1)} / ${pad(N)}`;
-    $("#skRing").textContent = i18n("ring_" + s.ring, { core: "Core — what I'm hired for", adjacent: "Adjacent — delivered at senior level", edge: "Edge — what speeds up the pipeline" }[s.ring]);
     $("#skName").textContent = s.name(L);
-    $("#skSignal").dataset.bars = BARS[s.ring];
-    $("#skSince").textContent = s.since ? (pt ? "desde " : "since ") + s.since : "";
     $("#skLine").textContent = s.line(L);
     $("#skTools").replaceChildren(toolChips(s.tools, true));
-    $("#skProofN").textContent = s.proof.length ? pad(s.proof.length) : "";
     $("#skProof").replaceChildren(...(s.proof.length ? s.proof.slice(0, 4).map((j) => {
       const li = document.createElement("li"), b = document.createElement("button"), th = document.createElement("span"), t = document.createElement("span");
       b.type = "button"; b.className = "pf"; b.onclick = () => openCase(j);
