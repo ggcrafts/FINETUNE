@@ -1,5 +1,5 @@
 # Builds the site and publishes it to GitHub Pages on every push to main.
-# URL: https://<user>.github.io/<repo>/
+# URL: https://finetunemotion.com.br (custom domain, set in Settings > Pages; publish.bat does it once the DNS is live)
 name: Deploy to GitHub Pages
 
 on:
@@ -25,10 +25,10 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
-      - name: Build (base = /<repo>/)
+      - name: Build (site at the root of finetunemotion.com.br — see deploy/site.json)
         run: npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          BASE_PATH: /
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

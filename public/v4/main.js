@@ -26,7 +26,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const LITE = matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) < 900;
 if (LITE) document.documentElement.classList.add("lite");
 
-const S = { lang: "en", motion: !matchMedia("(prefers-reduced-motion: reduce)").matches, time: 0, mx: 0, my: 0, mxT: 0, myT: 0,
+const S = { lang: document.documentElement.lang.startsWith("pt") ? "pt" : "en", motion: !matchMedia("(prefers-reduced-motion: reduce)").matches, time: 0, mx: 0, my: 0, mxT: 0, myT: 0,
   tint: [0.56, 0.85, 1], hoverTint: null, caseOpen: false, theaterOpen: false, hole: false, core: 1, trails: 1, lines: 1, shift: 0 };
 setSoundGate(() => S.motion);
 
@@ -302,7 +302,8 @@ talkBtn.addEventListener("click", (ev) => {
 });
 
 /* ───────────── language + motion ───────────── */
-$$("[data-i18n]").forEach((e) => (EN[e.dataset.i18n] = e.textContent));
+// the Portuguese page (/pt/) ships PT labels with the English kept in data-en
+$$("[data-i18n]").forEach((e) => (EN[e.dataset.i18n] = e.dataset.en || e.textContent));
 function applyLang() {
   document.documentElement.lang = S.lang === "pt" ? "pt-BR" : "en";
   $$("#lang b").forEach((b) => b.classList.toggle("on", b.dataset.l === S.lang));

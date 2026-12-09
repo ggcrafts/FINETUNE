@@ -18,7 +18,8 @@ export const TIERS = ["flagship", "featured", "lab", "archive"];
 export async function loadContent() {
   let C = null;
   if (QS.has("draft")) { try { C = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { C = null; } }
-  if (!C) { try { const r = await fetch("./content.json", { cache: "no-cache" }); if (r.ok) C = await r.json(); } catch { C = null; } }
+  // resolved from this module (not the page), so the same code serves /, /pt/ and /v4/
+  if (!C) { try { const r = await fetch(new URL("./content.json", import.meta.url), { cache: "no-cache" }); if (r.ok) C = await r.json(); } catch { C = null; } }
   return C || {};
 }
 
@@ -31,7 +32,8 @@ export function seconds(v) {
 export const clock = (sec) => (sec ? `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}` : "");
 
 export function buildModel(C) {
-  const base = typeof C.media === "string" ? C.media : "../v3/";
+  // the media folder is relative to v4/ (where content.json lives), whatever page loads it
+  const base = new URL(typeof C.media === "string" ? C.media : "../v3/", import.meta.url).href;
   const src = (p) => (!p ? "" : /^(https?:|data:|blob:)/.test(p) ? p : base + p.replace(/^\.?\//, ""));
   const draftCase = QS.has("draft") ? QS.get("case") : null;
   const tools = new Map((Array.isArray(C.tools) ? C.tools : []).map((t) => [t.id, t]));

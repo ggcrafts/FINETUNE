@@ -3,6 +3,7 @@ setlocal EnableDelayedExpansion
 title FineTune - publish to GitHub
 cd /d "%~dp0"
 set REPO=finetune
+set DOMAIN=finetunemotion.com.br
 
 echo.
 echo   FineTune  /  publish to GitHub Pages
@@ -23,7 +24,7 @@ where gh >nul 2>nul || set HAVEGH=0
 rem --- 1. build check (same build GitHub will run) -----------------------
 echo   [1/4] Checking that the site builds...
 if not exist "node_modules\vite" call npm install --no-audit --no-fund
-set "BASE_PATH=/%REPO%/"
+set "BASE_PATH=/"
 call npm run build
 if errorlevel 1 (
   echo.
@@ -69,6 +70,18 @@ if errorlevel 1 ( pause & exit /b 1 )
 echo   [4/4] Turning on GitHub Pages...
 gh api -X POST "repos/!GHUSER!/%REPO%/pages" -f build_type=workflow >nul 2>nul
 gh api -X PUT "repos/!GHUSER!/%REPO%/pages" -f build_type=workflow >nul 2>nul
+rem custom domain: linked only once the DNS at registro.br points to GitHub (until then the site
+rem stays at the github.io address, so nothing breaks while the domain propagates)
+set "SITEURL=https://!GHUSER!.github.io/%REPO%/"
+nslookup %DOMAIN% 8.8.8.8 2>nul | find "185.199." >nul
+if errorlevel 1 (
+  echo   %DOMAIN% does not point to GitHub yet - the site stays at the github.io address for now.
+) else (
+  echo   %DOMAIN% points to GitHub - linking the domain to the site...
+  gh api -X PUT "repos/!GHUSER!/%REPO%/pages" -f cname=%DOMAIN% >nul 2>nul
+  gh api -X PUT "repos/!GHUSER!/%REPO%/pages" -F https_enforced=true >nul 2>nul
+  set "SITEURL=https://%DOMAIN%/"
+)
 timeout /t 3 >nul
 gh workflow run deploy.yml >nul 2>nul
 goto :done
@@ -111,7 +124,8 @@ rem ==========================================================================
 echo.
 echo   Done. In about 1-2 minutes the site is live at:
 echo.
-echo       https://!GHUSER!.github.io/%REPO%/
+if not defined SITEURL set "SITEURL=https://!GHUSER!.github.io/%REPO%/"
+echo       !SITEURL!
 echo.
 echo   Build progress: https://github.com/!GHUSER!/%REPO%/actions
 start "" "https://github.com/!GHUSER!/%REPO%/actions"

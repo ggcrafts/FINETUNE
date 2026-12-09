@@ -13,7 +13,9 @@
     "predev": "node scripts/sync-icons.mjs && node scripts/sync-fonts.mjs && node scripts/sync-covers.mjs",
     "prebuild": "node scripts/sync-icons.mjs && node scripts/sync-fonts.mjs && node scripts/sync-covers.mjs",
     "fonts": "node scripts/sync-fonts.mjs",
-    "covers": "node scripts/sync-covers.mjs"
+    "covers": "node scripts/sync-covers.mjs",
+    "postbuild": "node scripts/seo-build.mjs",
+    "site": "npm run build && vite preview --open"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.1.0",

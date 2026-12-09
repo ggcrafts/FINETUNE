@@ -26,6 +26,20 @@ npm run preview  # serve the production build
 
 Debug overlay (12/8/4 column grid + state HUD): `http://localhost:5173/?debug=true`
 
+## Encontrável (buscadores, recrutadores e IAs)
+
+O site publicado fica em **https://finetunemotion.com.br** (definido em `deploy/site.json`).
+Depois do `vite build`, `scripts/seo-build.mjs` gera a partir do `public/v4/content.json`:
+
+- `/` e `/pt/` — a v4 com os textos já no HTML (crawlers leem sem rodar JavaScript)
+- `/work/<id>/` e `/pt/work/<id>/` — uma página por job visível
+- `/about/` e `/pt/about/` — About / CV em texto
+- `robots.txt`, `sitemap.xml`, `llms.txt`, `404.html`, imagens de compartilhamento em `/og/`
+- `/v4/` redireciona para `/`; `/v2/` (versão antiga) e `/v3/` ficam online mas fora das buscas
+
+Para ver o site exatamente como vai ao ar: **`start-site.bat`** → http://localhost:4173.
+Tudo continua sendo editado pelo Portfolio Update (incluindo Idiomas, Formação e Outros perfis, em About › Currículo).
+
 ## What's live
 
 - **Hero** — real-time light vortex around a glass core (WebGL2, no 3D library): procedural ribbons, refraction with crystal dispersion, Fresnel iridescence, selective bloom, focus band, chromatic aberration, mouse parallax + gravitational bending; slow autopilot on touch. Poster image stays as fallback (no WebGL / context loss / reduced motion still shows a static 3D frame).

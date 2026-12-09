@@ -81,7 +81,8 @@ function blankContent() {
     reels: [{ id: "main", kind: "main", name: t(), video: "", poster: "", duration: "", note: "" }], primaryReel: "main", skills: [], profiles: [], hero: { eyebrow: t(), lead: t() }, gate: Array.from({ length: 8 }, () => ({ name: "", media: "" })),
     categories: [], tools: [], jobs: [], practices: Array.from({ length: 4 }, (_, i) => ({ title: t(), keys: t(), text: t(), image: "", tint: "#8fd8ff", jobs: [] })),
     process: Array.from({ length: 5 }, () => ({ name: t(), keys: t(), text: t(), era: { year: "", title: t(), where: t() } })),
-    about: { name: "", role: t(), bio: t(), availability: t(), facts: [0, 1, 2].map(() => ({ label: t(), value: t() })), email: "", linkedin: "", behance: "", portrait: "" } };
+    about: { name: "", role: t(), bio: t(), availability: t(), facts: [0, 1, 2].map(() => ({ label: t(), value: t() })), email: "", linkedin: "", behance: "", portrait: "",
+      languages: t(), education: t(), links: "" } };
 }
 function uniqueId(base, except) {
   let id = slug(base) || "job", n = 2;
@@ -578,6 +579,12 @@ function aboutForm() {
         field("E-mail", txt(a, "email", { ph: "voce@email.com" })),
         field("LinkedIn", txt(a, "linkedin", { ph: "https://www.linkedin.com/in/…" })),
         field("Behance", txt(a, "behance", { ph: "https://www.behance.net/…" })))),
+    sec("04", "Currículo", "página About / CV e buscadores — não aparece no cartão",
+      h("div", { class: "grid2" },
+        field("Idiomas", tr(a, "languages", { ph: "Portuguese (native) · English (C2)" })),
+        field("Formação", tr(a, "education", { multi: true, rows: 2 }))),
+      field("Outros perfis", txt(a, "links", { multi: true, rows: 3, ph: "https://vimeo.com/…\nhttps://www.artstation.com/…\nhttps://github.com/…" }),
+        "Um link por linha (Vimeo, ArtStation, GitHub…). Entram na página About e nos dados para buscadores e IAs.", "full")),
   ];
 }
 function renderMain() {

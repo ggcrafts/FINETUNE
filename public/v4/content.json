@@ -1724,7 +1724,16 @@
     "email": "lgczaika@gmail.com",
     "linkedin": "https://www.linkedin.com/in/lgczaika",
     "behance": "https://www.behance.net/lgczaika",
-    "portrait": "portrait/magnific-amplie-o-enquadramento-da-imagem-posicionando-a-pe--2.webp"
+    "portrait": "portrait/magnific-amplie-o-enquadramento-da-imagem-posicionando-a-pe--2.webp",
+    "languages": {
+      "en": "Portuguese (native) · English (C2)",
+      "pt": "Português (nativo) · Inglês (C2)"
+    },
+    "education": {
+      "en": "Industrial Design — Visual Programming. Postgraduate studies in 3D Technologies (in progress).",
+      "pt": "Desenho Industrial — Programação Visual. Pós-graduação em Tecnologias 3D (em andamento)."
+    },
+    "links": ""
   },
   "tools": [
     {
