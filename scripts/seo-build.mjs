@@ -4,15 +4,14 @@
 // Nothing here changes the interactive site; it only adds what search engines, recruiting tools
 // and AI crawlers need to read it:
 //
-//   /                 v4 home with the real text already in the HTML (EN)
+//   /                 the home (lab/v5), with the real text already in the HTML (EN)
 //   /pt/              the same home in Portuguese
 //   /work/<id>/       one page per visible job (EN)  ·  /pt/work/<id>/ (PT)
 //   /about/           About / CV in plain text (EN)  ·  /pt/about/ (PT)
 //   /robots.txt  /sitemap.xml  /llms.txt  /404.html  /og/*.jpg (share images)
-//   /v4/              redirects to /  (old links keep working, incl. ?case= and ?lang=)
-//   /v2/  /v3/        previous versions, kept online but out of search results (noindex)
+//   /v2/ /v3/ /v4/    previous versions, kept online but out of search results (noindex)
 //
-// Run on its own: `node scripts/seo-build.mjs` (needs an existing dist/).
+// It moves things around in dist/: run it through `npm run build`.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -136,7 +135,7 @@ const LOGO = `<svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true"><pa
 const FAVICON = (TEMPLATE.match(/<link rel="icon"[^>]*>/) || [""])[0];
 const FONTS = (TEMPLATE.match(/<link rel="preconnect"[\s\S]*?display=swap" rel="stylesheet">/) || [""])[0];
 
-function head({ l, title, desc, canonical, alt, ogImg, type = "website", data, up, extra = "" }) {
+function head({ l, title, desc, canonical, alt, ogImg, type = "website", data, up, extra = "", fonts = FONTS }) {
   const other = l === "en" ? "pt" : "en";
   const ogAbs = ogImg ? (isExt(ogImg) ? ogImg : abs(ogImg)) : "";
   return `<!DOCTYPE html>
@@ -163,7 +162,7 @@ ${ogAbs ? `<meta property="og:image" content="${ogAbs}">\n<meta property="og:ima
 <meta name="twitter:description" content="${esc(clip(desc, 200))}">
 ${ogAbs ? `<meta name="twitter:image" content="${ogAbs}">\n` : ""}<meta name="theme-color" content="#05090E">
 ${FAVICON}
-${FONTS}
+${fonts}
 ${up != null ? `<link rel="stylesheet" href="${up}static/page.css">\n` : ""}${extra}${ld({ "@context": "https://schema.org", "@graph": data })}
 </head>`;
 }
@@ -213,7 +212,11 @@ function jobPage(j, idx, l) {
     ...(og ? { image: isExt(og) ? og : abs(og) } : {}),
     ...(j.link && j.link.url ? { sameAs: j.link.url } : {}),
   };
-  if (e) work.video = { "@type": "VideoObject", name: j.title, description: desc, ...(og ? { thumbnailUrl: isExt(og) ? og : abs(og) } : e.thumb ? { thumbnailUrl: e.thumb } : {}),
+  // VideoObject only when the job has a real publish date ("videoDate": "YYYY-MM-DD" in content.json):
+  // Google rejects video markup without uploadDate, and a made-up date is worse than none.
+  const vDate = String(j.videoDate || "").trim();
+  if (e && /^\d{4}-\d{2}-\d{2}/.test(vDate)) work.video = { "@type": "VideoObject", name: j.title, description: desc, uploadDate: vDate,
+    ...(og ? { thumbnailUrl: isExt(og) ? og : abs(og) } : e.thumb ? { thumbnailUrl: e.thumb } : {}),
     ...(e.kind === "video" ? { contentUrl: abs(e.path) } : { embedUrl: e.src }) };
   const crumbs = { "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: NAME, item: abs(l === "pt" ? "pt/" : "") },
@@ -231,7 +234,7 @@ function jobPage(j, idx, l) {
   const credits = [sk.length && `<section class="block"><h2>${L.skills}</h2><p>${esc(sk.join(" · "))}</p></section>`,
     tl.length && `<section class="block"><h2>${L.tools}</h2><p>${esc(tl.join(" · "))}</p></section>`].filter(Boolean).join("\n    ");
   const nxt = ordered[(idx + 1) % ordered.length];
-  const portfolioLink = `${up}${l === "pt" ? "pt/" : ""}?case=${encodeURIComponent(j.id)}`;
+  const portfolioLink = `${up}${l === "pt" ? "pt/" : ""}?work=${encodeURIComponent(j.id)}`;
   return `${head({ l, title, desc, canonical: abs(base), alt, ogImg: og, type: "article", up, data: [work, crumbs, person(l)] })}
 <body>
 ${topbar(l, up, "work").replace('href="#lang"', `href="${up}${l === "pt" ? "" : "pt/"}work/${j.id}/"`)}
@@ -296,55 +299,33 @@ ${footer(l, up)}
 `;
 }
 
-/* ───────────── home: the v4 page with its text already in the HTML ───────────── */
-function fill(html, id, inner) {
-  const re = new RegExp(`(<([a-z0-9]+)\\b[^>]*\\bid="${id}"[^>]*>)([\\s\\S]*?)(</\\2>)`);
-  if (!re.test(html)) { warn(`#${id} not found in v4/index.html — skipped`); return html; }
-  return html.replace(re, (_, open, _t, _old, close) => open + inner + close);
-}
+/* ───────────── home: the v5 page, with its text already in the HTML ───────────── */
+const V5 = path.join(DIST, "lab", "v5", "index.html");
+if (!fs.existsSync(V5)) { console.error("[seo] dist/lab/v5/index.html not found — run `npm run build`."); process.exit(1); }
+const V5_PAGE = read(V5);
+let V5_PT = {}; // English → Portuguese, from the page's own dictionary
+try { V5_PT = Function(`"use strict";return (${read(path.join(ROOT, "lab", "v5", "lang.js")).replace(/\r\n/g, "\n").match(/const PT = (\{[\s\S]*?\n\});/)[1]})`)(); } catch { warn("PT words not found in lab/v5/lang.js — the Portuguese home stays in English until it loads"); }
+
 function home(l) {
-  const L = LBL[l], pt = l === "pt", up = pt ? "../" : "./";
-  const workHref = (id) => `work/${id}/`; // relative: /work/… from /, /pt/work/… from /pt/
-  const role = (j) => j.role ? `<span class="cc__role"><b>${esc(pt ? PT.cRole || "Meu papel" : EN.cRole || "My role")}</b> <span>${esc(j.role)}</span></span>` : "";
-  const flag = ordered.filter((j) => j.tier === "flagship"), feat = ordered.filter((j) => j.tier === "featured"), lab = ordered.filter((j) => j.tier === "lab");
+  const pt = l === "pt";
   const desc = `${NAME} — ${specialty(l)}. ${tx(P.line, l)} ${tx(A.bio, l)}`;
   const title = `${NAME} — ${specialty(l)}`;
-  let h = TEMPLATE;
-
-  // head: replace the hand-written meta with the generated set
-  const headNew = head({ l, title, desc, canonical: abs(pt ? "pt/" : ""), alt: abs(pt ? "" : "pt/"), ogImg: OG_HOME, up: null, data: [website, person(l)],
-    extra: `<script>document.documentElement.classList.add("js");setTimeout(function(){if(document.querySelector("[data-ssr]"))document.documentElement.classList.remove("js")},8000)</script>\n<style>.js [data-ssr]{display:none!important}</style>\n` });
-  const keep = h.match(/<link rel="stylesheet" href="\.\/style\.css">/)[0];
-  h = h.replace(/<!DOCTYPE html>[\s\S]*?<\/head>/, headNew.replace("</head>", `${keep.replace("./", up + "v4/")}\n</head>`));
-  h = h.replace('<script type="module" src="./main.js"></script>', `<script type="module" src="${up}v4/main.js"></script>`);
-
-  // hero + id card
-  h = h.replace(/(<h1 id="heroTitle">)[^<]*(<\/h1>)/, `$1${esc(specialty(l))}$2`);
-  h = h.replace(/(<p class="hero__line" id="heroLine">)[^<]*(<\/p>)/, `$1${esc(tx(P.line, l))}$2`);
-  h = h.replace(/(<span id="heroSec">)(<\/span>)/, `$1${esc(tx(P.secondary, l) ? " · " + tx(P.secondary, l) : "")}$2`);
-  h = h.replace(/(<span id="heroName">)[^<]*(<\/span>)/, `$1${esc(NAME)}$2`);
-  if (A.portrait) h = h.replace(/(<figure class="idcard__photo"><img )src=""/, `$1src="${up}${sitePath(A.portrait)}"`).replace(/alt="Portrait of [^"]*"/, `alt="${esc(NAME)}"`);
-
-  // sections: real text and links inside the containers main.js fills (it replaces them on load)
-  const cc = (j) => `<li data-ssr><a href="${workHref(j.id)}"><h3>${esc(j.title)}</h3><p>${esc([j.client, j.year].filter(Boolean).join(" · "))}</p>${role(j)}<p>${esc(tx(j.context, l))}</p></a></li>`;
-  h = fill(h, "cases", flag.map(cc).join(""));
-  h = fill(h, "featured", feat.map((j) => `<li data-ssr><a href="${workHref(j.id)}"><b>${esc(j.title)}</b>${j.client ? ` <small>${esc(j.client)}</small>` : ""}</a></li>`).join(""));
-  h = fill(h, "skStations", skills.map((s) => `<li data-ssr><h3>${esc(tx(s.name, l))}</h3><p>${esc(tx(s.line, l))}</p></li>`).join(""));
-  h = fill(h, "rows", ordered.map((j) => `<li data-ssr><a href="${workHref(j.id)}">${esc(j.title)}${j.client ? " — " + esc(j.client) : ""}${j.year ? " (" + esc(j.year) + ")" : ""}</a></li>`).join(""));
-  h = fill(h, "labList", lab.map(cc).join(""));
-
-  // About card text from content (main.js rewrites the same text)
-  const setI18n = (k, v) => { if (v) h = h.replace(new RegExp(`(data-i18n="${k}"[^>]*>)[^<]*(<)`), `$1${esc(v)}$2`); };
-  setI18n("idRole", tx(A.role, l)); setI18n("idBio", tx(A.bio, l)); setI18n("idAvail", tx(A.availability, l));
-
+  const [, inHead, body] = V5_PAGE.match(/<head>([\s\S]*?)<\/head>([\s\S]*)$/);
+  // what the page itself loads (its scripts, styles and fonts); the rest of the head is written again
+  const loads = [...inHead.matchAll(/<link\b[^>]*>|<script\b[^>]*>[\s\S]*?<\/script>/g)].map((m) => m[0]).filter((x) => !x.includes('rel="icon"'));
+  const top = head({ l, title, desc, canonical: abs(pt ? "pt/" : ""), alt: abs(pt ? "" : "pt/"), ogImg: OG_HOME, up: null, fonts: "", data: [website, person(l)] })
+    .replace("<html ", '<html class="loading" ').replace('initial-scale=1">', 'initial-scale=1, viewport-fit=cover">').replace("</head>", () => `${loads.join("\n")}\n</head>`);
+  let h = body;
   if (pt) {
-    // labels in Portuguese, English kept in data-en for the EN/PT toggle
-    h = h.replace(/(<[a-z0-9]+\b[^>]*?)data-i18n="(\w+)"([^>]*>)([^<]*)</g, (m, a, k, b, text) =>
-      PT[k] && !["idRole", "idBio", "idAvail"].includes(k) ? `${a}data-i18n="${k}" data-en="${esc(text)}"${b}${esc(PT[k])}<` : m);
-    h = h.replace('<b data-l="en" class="on">EN</b><b data-l="pt">PT</b>', '<b data-l="en">EN</b><b data-l="pt" class="on">PT</b>');
-    h = h.replace('<a class="skip" href="#work">Skip to work</a>', '<a class="skip" href="#work">Pular para os trabalhos</a>');
+    const say = (s) => V5_PT[s.replace(/&amp;/g, "&").trim().replace(/\s+/g, " ")];
+    h = h.replace(/>([^<>]+)(?=<)/g, (m, s) => (say(s) ? ">" + s.match(/^\s*/)[0] + esc(say(s)) + s.match(/\s*$/)[0] : m))
+      .replace(/aria-label="([^"]+)"/g, (m, s) => (say(s) ? `aria-label="${esc(say(s))}"` : m));
   }
-  return h;
+  // links to the text pages, in the list that the page fills when it starts
+  const list = /(<aside class="index"[\s\S]*?<ol>)(<\/ol>)/;
+  if (!list.test(h)) warn("the list of projects was not found in lab/v5/index.html");
+  h = h.replace(list, (_, a, b) => a + ordered.map((j) => `<li><a href="${pt ? "/pt" : ""}/work/${j.id}/">${esc([j.title, j.client, j.year].filter(Boolean).join(", "))}</a></li>`).join("") + b);
+  return top + h;
 }
 
 /* ───────────── write everything ───────────── */
@@ -375,14 +356,10 @@ ordered.forEach((j, i) => {
   pages.push([`work/${j.id}/`, `pt/work/${j.id}/`, UPDATED]);
 });
 
-// /v4/ → / (keeps ?case=, ?lang=, #hash from old links)
-write("v4/index.html", `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>${esc(NAME)}</title>
-<meta name="robots" content="noindex"><link rel="canonical" href="${abs()}">
-<script>location.replace("../" + location.search + location.hash)</script>
-<meta http-equiv="refresh" content="0; url=../"></head>
-<body><a href="../">${esc(NAME)} — ${esc(specialty("en"))}</a></body></html>
-`);
+// the version before this one: online, noindex
+write("v4/index.html", TEMPLATE.replace("<head>", `<head>\n<meta name="robots" content="noindex">\n<link rel="canonical" href="${abs()}">`));
+// (that page is the home now)
+fs.rmSync(path.join(DIST, "lab"), { recursive: true });
 
 // text page styles
 write("static/page.css", read(path.join(ROOT, "scripts", "seo", "page.css")));

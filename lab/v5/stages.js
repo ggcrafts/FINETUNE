@@ -1,0 +1,53 @@
+// FineTune V5 lab — rooms with a layout of their own. A project opens the same way as every other (its picture, its
+// words); from there each step of the arrows is a place further down its room, and each place is laid out in its own way.
+// A project that is not here has its pictures in a ring. Page and renderer (stage.js) both read this.
+//
+//   stops   the first is the picture that opened. title, note: what the page says there. at: where it is, yaw: which way
+//           it faces (rad), w, h: how much of the world the view holds there, eye: [how high the camera is, what it looks at]
+//   pieces  stop: where. src (a picture) or loop (a film, without sound; src is its cover) + film (its name in media/films).
+//           ar: width / height, h: height, pos, rot: in the stop's own space. bend: how curved. round: its corners.
+//           from: { pos, rot, size } where it comes from. out: where it goes as the visitor moves on. order: over the others
+const M = (f) => new URL(`./media/pieces/ggcrafts-ecomerce/${f}`, import.meta.url).href;
+const S = (f) => new URL(`./media/stills/ggcrafts-ecomerce/${f}`, import.meta.url).href;
+
+/** a hand of cards: `n` of them round a point under the view */
+const hand = (n, { radius, step, y, h }) => Array.from({ length: n }, (_, i) => {
+  const a = (i - (n - 1) / 2) * step, side = a < 0 ? -1 : 1;
+  return { h, pos: [Math.sin(a) * radius, y + (Math.cos(a) - 1) * radius, i * 0.03], rot: [0, 0, -a],
+    from: { pos: [(i - n / 2) * 0.004, -0.3 + i * 0.004, i * 0.012], rot: [0.1, Math.PI, 0], size: 0.72 },
+    out: { pos: [side * (1.6 + Math.abs(a) * 2), 0.7, 0.4], rot: [0, side * -1.1, side * -0.5] } };
+});
+
+const POSTS = hand(8, { radius: 2.2, step: 0.15, y: -0.2, h: 0.88 });
+
+export const STAGES = {
+  // the store sells what card players carry their decks in: the campaigns are played like cards, down the avenue of boxes
+  "ggcrafts-ecomerce": {
+    back: M("back.webp"), // of the cards
+    stops: [
+      {},
+      { title: "Art Signature", note: "Playmat and GGBOX", at: [0, 0, -6], yaw: 0.1, w: 4, h: 2.3, eye: [0.28, 0] },
+      { title: "Black Friday", note: "Site and banner", at: [0, 0, -12.5], yaw: -0.12, w: 4, h: 2.22, eye: [0.02, 0.06] },
+      { title: "Black Friday", note: "Carousel and stories", at: [0, 0, -19], yaw: 0.06, w: 3.9, h: 2.24, eye: [0.16, 0.06] },
+      { title: "Videos", note: "Black Friday, GGBOX, Mochila Viajante", at: [0, 0, -25.5], yaw: 0, w: 3.6, h: 2.34, eye: [-0.1, -0.01] },
+    ],
+    pieces: [
+      // an open book, and the mat on the table
+      { stop: 1, src: S("01-duo.webp"), ar: 16 / 9, h: 0.9, pos: [-0.8, 0.27, 0], rot: [0, 0.3, 0.02], from: { pos: [-2.6, 0.5, 0.6], rot: [0, 1.5, 0.1] }, out: { pos: [-2.2, 0.3, 0.6], rot: [0, 0.9, 0] } },
+      { stop: 1, src: S("02-day.webp"), ar: 16 / 9, h: 0.9, pos: [0.82, 0.27, 0.02], rot: [0, -0.3, -0.02], from: { pos: [2.6, 0.5, 0.6], rot: [0, -1.5, -0.1] }, out: { pos: [2.2, 0.3, 0.6], rot: [0, -0.9, 0] } },
+      { stop: 1, src: S("09-playmat.webp"), ar: 1080 / 608, h: 0.78, pos: [0, -0.46, 0.34], rot: [-0.86, 0, -0.03], from: { pos: [0.3, -0.7, -3.2], rot: [-1.5, 0, 0.5] }, out: { pos: [0, -0.9, 1.1], rot: [-0.7, 0, 0.3] } },
+      // the store, on a computer and on a phone; the banner over the street
+      { stop: 2, src: M("banner.webp"), ar: 16 / 9, h: 0.92, pos: [1.6, 0.5, -0.7], rot: [0, -0.3, 0.01], from: { pos: [2.4, 2.4, -1.6], rot: [0.5, -1, 0] }, out: { pos: [2.2, 0.6, 0], rot: [0, -0.8, 0] } },
+      { stop: 2, src: M("site.webp"), ar: 1824 / 1146, h: 1.22, pos: [-0.58, 0.1, 0], rot: [0, 0.15, 0], bend: -0.05, from: { pos: [-0.6, 2.2, -0.6], rot: [-0.9, 0.3, 0] }, out: { pos: [-2.6, 0.2, 0.4], rot: [0, 0.9, 0] } },
+      { stop: 2, src: M("phone.webp"), ar: 636 / 1308, h: 1.1, pos: [0.76, -0.1, 0.34], rot: [0, -0.24, -0.02], round: 0.075, from: { pos: [1.9, -0.2, 1], rot: [0, -2.2, -0.4] }, out: { pos: [2.1, 0, 0.3], rot: [0, -1, 0] } },
+      // three stories on the table, and the hand
+      ...[2, 3, 1].map((n, i) => ({ stop: 3, src: M(`story-${n}.webp`), ar: 9 / 16, h: 1.1, pos: [(i - 1) * 0.92, 0.52 + (i === 1 ? 0.05 : 0), -0.5 - (i === 1 ? 0.12 : 0)], rot: [0, (1 - i) * 0.3, (1 - i) * 0.02],
+        from: { pos: [(i - 1) * 1.6, 1.9, -1.6], rot: [-0.9, (1 - i) * 1.2, 0] }, out: { pos: [(i - 1) * 2.4, 0.4, 0.4], rot: [0, (i - 1) * -0.6, 0] } })),
+      ...POSTS.map((p, i) => ({ stop: 3, src: M(`post-${i + 1}.webp`), ar: 4 / 5, round: 0.04, card: true, ...p })),
+      // three screens standing on the street
+      { stop: 4, loop: M("bf.webm"), src: M("bf.webp"), film: "black-friday", ar: 9 / 16, h: 1.48, pos: [-1.04, -0.03, 0.2], rot: [0, 0.3, 0], from: { pos: [-1.4, 2.3, -0.6], rot: [-0.5, 1, 0] }, out: { pos: [-1.6, 0, 0.4], rot: [0, 0.6, 0] } },
+      { stop: 4, loop: M("ggbox.webm"), src: M("ggbox.webp"), film: "ggbox-launch", ar: 9 / 16, h: 1.48, pos: [0, -0.03, 0], rot: [0, 0, 0], from: { pos: [0, 2.5, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.6, 0], rot: [0.5, 0, 0] } },
+      { stop: 4, loop: M("mochila.webm"), src: M("mochila.webp"), film: "mochila-viajante", ar: 9 / 16, h: 1.48, pos: [1.04, -0.03, 0.2], rot: [0, -0.3, 0], from: { pos: [1.4, 2.3, -0.6], rot: [-0.5, -1, 0] }, out: { pos: [1.6, 0, 0.4], rot: [0, -0.6, 0] } },
+    ],
+  },
+};

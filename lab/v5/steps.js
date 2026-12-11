@@ -1,0 +1,96 @@
+// FineTune V5 lab — the end of the page goes by clicks on the LED wall: its invitation, the four skills, the contact. A click
+// sets off the wall (led-wall.js, BLASTS), which brings the next. The scroll does it too, one turn of the wheel at a time.
+import { CARD_PAGE, START_PAGE, at, easeInOut, smooth, stepAt, stepOf } from "./timeline.js";
+import { glide, IDLE, MORE } from "./roll.js";
+import { t } from "./lang.js";
+
+const ONE = 1.2, LAST = 2.6; // seconds from one to the next; to the contact, which waits for the brain to cool down
+const AGAIN = 600;           // ms before another click counts
+const HOLD = 900;            // ms before the wheel goes on to the one after
+
+/** state: the page's (main.js), with onWall: is the pointer on the wall. unit(): a viewport in px. names(): the skills'. free(): nothing
+ *  is over it. press(): sets the wall off. wheel: does the scroll stop at each? */
+export function createSteps({ lenis, state, unit, names, free, press, wheel }) {
+  const stops = () => { const n = names().length; return n ? [at("wall", 0.5), ...names().map((_, k) => stepAt("skills", k, n)), at("contact", 0.95)] : []; };
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let goal = -1, until = 0, last = -AGAIN, moved = -HOLD, cold = -1e5; // (goal: the step it is on its way to, −1: none; moved: when it set off, or got to the invitation; cold: when the brain began to cool down)
+
+  /** the step it is at (−1: not there yet) */
+  function here() {
+    const v = state.v, n = names().length;
+    if (goal >= 0 || !n) return goal;
+    return v > at("contact", 0.1) ? n + 1 : v > at("skills") ? 1 + stepOf(v, "skills", n).k : v > at("wall", 0.1) ? 0 : -1;
+  }
+  function to(i, speed = null) {
+    const y = stops()[i] * unit(), n = names().length, lasts = i > n ? LAST : ONE;
+    if (i > n && here() === n) cold = performance.now();
+    if (goal !== i) moved = performance.now();
+    goal = i; until = performance.now() + lasts * 1000 + 400;
+    if (calm()) lenis.scrollTo(y, { immediate: true, force: true });
+    else if (speed !== null) glide(lenis, y, unit(), speed);
+    else lenis.scrollTo(y, { duration: lasts, easing: easeInOut, force: true });
+  }
+  /** the wall has been clicked */
+  function next() {
+    const i = here();
+    if (i < 0 || i > names().length || !free() || performance.now() - last < AGAIN) return;
+    last = performance.now();
+    to(i + 1);
+  }
+
+  // ---- the wheel ----
+  let timer = 0, way = 0, low = -1, high = 0, was = 0, speed = 0; // (low, high: as far as this turn of it goes, in steps)
+  function settle() {
+    const d = way, S = stops(), v = lenis.targetScroll / unit(), n = S.length - 1;
+    way = timer = 0;
+    if (!free() || n < 0 || v < S[0] - 0.5 || v > S[n] || (v < S[0] && d < 0)) return;
+    if (v < S[0]) return to(0, speed);
+    if (goal >= 0 && Math.abs(d) < MORE && d * (S[goal] - lenis.animatedScroll / unit()) > 0) return to(goal, speed);
+    let i = 0;
+    while (i < n - 1 && S[i + 1] <= v) i++;
+    const x = i + (v - S[i]) / (S[i + 1] - S[i]);
+    to(Math.max(0, Math.min(n, d > 0 ? Math.ceil(x - 0.03) : Math.floor(x + 0.03))), speed);
+  }
+  if (wheel) addEventListener("wheel", (e) => {
+    if (e.ctrlKey || !free() || !stops().length) return;
+    const S = stops(), v = lenis.targetScroll / unit();
+    if (!timer) {
+      const i = goal < 0 && state.v < S[0] - 0.02 ? -1 : here();
+      low = i - 1; high = i >= 0 && performance.now() - moved < HOLD ? i : i + 1;
+    }
+    way += e.deltaY;
+    clearTimeout(timer);
+    timer = setTimeout(settle, IDLE);
+    const edge = e.deltaY > 0 ? (v > S[high] ? high : -1) : v < S[low] ? low : -1;
+    if (edge >= 0) lenis.scrollTo(S[edge] * unit(), { programmatic: false });
+  }, { passive: true });
+  addEventListener("keydown", (e) => {
+    const i = here();
+    if (i < 0 || !free() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.("input,textarea,dialog")) return;
+    const control = e.target.closest?.("a,button");
+    const step = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1, " ": control ? 0 : e.shiftKey ? -1 : 1, Enter: control ? 0 : 1 }[e.key];
+    if (!step || i + step < 0 || i + step > names().length + 1) return;
+    e.preventDefault();
+    if (step > 0) { press(); next(); } else to(i - 1);
+  });
+
+  return {
+    next, here,
+    get on() { return goal; },
+    /** 0..1: has it cooled down? (the contact comes after that) */
+    get cooled() { return calm() ? 1 : smooth(2300, 3100, performance.now() - cold); },
+    stop: (i) => stops()[i] ?? at("wall", 0.5),
+    /** what the wall shows */
+    page() { const i = here(), n = names().length; return i < 0 ? -1 : i === 0 ? START_PAGE : i > n ? CARD_PAGE : i - 1; },
+    /** does a click there go on to the next? */
+    get can() { const i = here(); return state.onWall && i >= 0 && i <= names().length && free() && performance.now() - last > 900; },
+    /** what that is, in words (the invitation has its own) */
+    says() { const i = here(); return i > 0 ? `${names()[i] || t("Contact")} →` : ""; },
+    update(v, dt) {
+      if (dt > 0) speed = ((v - was) * unit()) / dt;
+      if (was < at("wall", 0.46) && v >= at("wall", 0.46)) moved = performance.now();
+      was = v;
+      if (goal >= 0 && (Math.abs(v - stops()[goal]) < 0.004 || performance.now() > until) && !timer) goal = -1;
+    },
+  };
+}

@@ -1,0 +1,100 @@
+// FineTune V5 lab — the projects in few words: what the rooms show under the picture. Only facts, so the words
+// don't compete with the images; the long texts stay in Portfolio Update (content.json), which also gives the
+// year, the link and the software of each project. Anything set here wins over what is there. { en, pt }: the two languages (lang.js).
+//   line: one plain sentence. role: for the list. facts: { label, value (big), note (small) }, in order.
+//   tools: the software, when content.json does not say. films: their names. most: how many pictures (7, if not said).
+const ROLE = { en: "Role", pt: "Função" }, DELIVERY = { en: "Delivery", pt: "Entrega" }, FORMAT = { en: "Format", pt: "Formato" }, ART = { en: "Art direction", pt: "Direção de arte" };
+/** the last screen of the selected work: there is more to come */
+export const SOON = { title: { en: "Under construction", pt: "Em construção" }, line: { en: "New work coming soon.", pt: "Novos trabalhos em breve." } };
+export const CASE_COPY = {
+  "hbo-bff": {
+    title: "HBO Max",
+    line: { en: "VFX and opening titles for three productions.", pt: "VFX e aberturas para três produções." },
+    role: "VFX, 3D, motion design",
+    facts: [
+      { label: DELIVERY, value: { en: "2 openings", pt: "2 aberturas" }, note: { en: "1 VFX campaign", pt: "1 campanha com VFX" } },
+      { label: { en: "Productions", pt: "Produções" }, note: "BFF Nossa Voz\nUse Sua Voz\nO Melhor Verão das Nossas Vidas" },
+      { label: ROLE, value: { en: "VFX and 3D", pt: "VFX e 3D" }, note: { en: "Compositing, motion design", pt: "Composição, motion design" } },
+    ],
+  },
+  bravecto: {
+    client: { en: "MSD Animal Health", pt: "MSD Saúde Animal" },
+    line: { en: "A VR film that puts you in a ship the size of a flea.", pt: "Um filme em VR que coloca você em uma nave do tamanho de uma pulga." },
+    role: { en: "Art direction, 3D, VFX", pt: "Direção de arte, 3D, VFX" },
+    facts: [
+      { label: FORMAT, value: { en: "360° VR", pt: "VR 360°" }, note: { en: "8K render, 60 fps", pt: "Render em 8K, 60 fps" } },
+      { label: DELIVERY, value: { en: "2 films", pt: "2 filmes" }, note: { en: "Up to 10 min each", pt: "Até 10 min cada" } },
+      { label: { en: "Reach", pt: "Alcance" }, value: "50+ headsets", note: { en: "Clinics and vet congresses", pt: "Clínicas e congressos veterinários" } },
+      { label: ROLE, value: ART, note: { en: "Project lead, 3D, VFX", pt: "Liderança do projeto, 3D, VFX" } },
+    ],
+  },
+  craneleap: {
+    title: "Crane Craze",
+    client: "Magic Leap",
+    line: { en: "Game trailer built from the game's own 3D assets.", pt: "Trailer de game feito com os assets 3D do próprio jogo." },
+    role: { en: "Art direction, 3D, VFX", pt: "Direção de arte, 3D, VFX" },
+    facts: [
+      { label: FORMAT, value: "1080p", note: "1 min 34 s" },
+      { label: { en: "Platform", pt: "Plataforma" }, value: "Magic Leap", note: { en: "AR headset", pt: "Headset de AR" } },
+      { label: ROLE, value: ART, note: { en: "Script, 3D, VFX, post", pt: "Roteiro, 3D, VFX, pós" } },
+    ],
+  },
+  yes: {
+    title: "YES! Diga Sim ao Mundo",
+    short: "YES!",
+    client: "YES! Idiomas",
+    year: "2022",
+    line: { en: "Campaign spot for a language school.", pt: "Filme de campanha para uma escola de idiomas." },
+    role: "Motion design, VFX",
+    facts: [
+      { label: DELIVERY, value: { en: "1 spot", pt: "1 filme" }, note: { en: "Campaign 2022.1", pt: "Campanha 2022.1" } },
+      { label: FORMAT, value: "Live action", note: { en: "Motion and VFX on top", pt: "Com motion e VFX" } },
+      { label: ROLE, value: "Motion design", note: { en: "VFX, compositing", pt: "VFX, composição" } },
+    ],
+  },
+  "ggcrafts-ecomerce": {
+    title: "GGCRAFTS",
+    client: { en: "Card game accessories", pt: "Acessórios para card games" },
+    year: "2026",
+    line: { en: "Launch films and the Black Friday campaign.", pt: "Filmes de lançamento e campanha de Black Friday." },
+    role: { en: "Art direction, design, 3D", pt: "Direção de arte, design, 3D" },
+    facts: [
+      { label: DELIVERY, value: { en: "4 films", pt: "4 filmes" }, note: { en: "Launches, Black Friday, reel opening", pt: "Lançamentos, Black Friday, abertura do reel" } },
+      { label: "Black Friday", value: { en: "Site and social", pt: "Site e redes" }, note: { en: "Hero, banner, carousel, stories", pt: "Hero, banner, carrossel, stories" } },
+      { label: ROLE, value: ART, note: { en: "Design, 3D, animation", pt: "Design, 3D, animação" } },
+    ],
+    tools: ["blender", "after-effects", "photoshop"],
+    films: ["Art Signature", "Black Friday", { en: "GGBOX launch", pt: "Lançamento GGBOX" }, "Mochila Viajante"], // (in the order of media/films/ggcrafts-ecomerce)
+    most: 10,
+  },
+
+  // only in the index
+  "cooldown-animation-test-non-official": { title: "CoolDown", client: { en: "Study", pt: "Estudo" }, line: { en: "Unofficial logo intro.", pt: "Intro de logo não oficial." } },
+  "true-riches": { client: "Twe Way Service", line: { en: "Teaser for a service launch.", pt: "Teaser de lançamento de um serviço." } },
+  conectivo: { client: "SAE Digital", line: { en: "Enrollment campaign.", pt: "Campanha de matrículas." } },
+  cleopatra: { line: { en: "Parallax animation for a mobile game.", pt: "Animação em parallax para um jogo mobile." } },
+  "finetune-making-of": { title: "FineTune Making Of", line: { en: "This portfolio, directed by a designer and built with AI.", pt: "Este portfólio, dirigido por um designer e feito com IA." } },
+  "combalista-making-of": { title: "Combalista Making Of", line: { en: "A pipeline that makes Magic: The Gathering shorts.", pt: "Uma pipeline que produz shorts de Magic: The Gathering." } },
+  "implanta-it-solution-explainer-video": { title: "Implanta IT", client: "Implanta IT Solutions", line: { en: "Explainer video for an IT company.", pt: "Vídeo explicativo para uma empresa de TI." } },
+  "do-re-mundo-animacao-infantil": { title: "Dó-Ré Mundo", line: { en: "Children's animation.", pt: "Animação infantil." } },
+  "gloria-e-aleluia-christmas-lyric-video": { title: "Glória e Aleluia", line: { en: "Christmas lyric video.", pt: "Lyric video de Natal." } },
+  "secreto-lugar-animation": { title: "Secreto Lugar", line: { en: "3D animation with a 2D character.", pt: "Animação 3D com personagem 2D." } },
+  "a-bencao-gabriel-guedes-ilustracoes": { title: "A Benção", line: { en: "Children's music video: illustration and animation.", pt: "Videoclipe infantil: ilustração e animação." } },
+  "voo-sem-retorno-animacao": { title: "Vôo sem Retorno", line: { en: "Animated music video.", pt: "Videoclipe animado." } },
+  "milky-way-motion-graphics": { title: "Milky Way", line: { en: "Vignette with character animation.", pt: "Vinheta com animação de personagem." } },
+};
+
+// the skills: the eight of content.json in four. Each has the LED wall to itself for a while, in its own colour (posters.js),
+// and the colours go from cold to hot: the brain that feeds the wall boils more and more (core.js).
+//   title: on the wall, in two lines. short: on the dial. from: the ones of content.json it stands for (for the projects that
+//   show it). led, liquid: its light on the wall and in the jar, in linear colour. Its film: media/skills/<id>.webm
+export const SKILLS = [
+  { id: "3d", title: [{ en: "3D Motion", pt: "Motion 3D" }, "& Lookdev"], short: "3D", line: { en: "Modeling, animation, light and render.", pt: "Modelagem, animação, luz e render." }, tools: ["blender", "cinema-4d", "octane", "after-effects"],
+    from: ["3d-motion", "lookdev"], color: "#1671FF", dark: "#0A2FC4", led: [0.04, 0.36, 1.5], liquid: [0.05, 0.5, 1.6] },
+  { id: "vfx", title: ["VFX &", { en: "Compositing", pt: "Composição" }], short: "VFX", line: { en: "CG in live action: tracking, passes, grading.", pt: "CG em live action: tracking, passes, cor." }, tools: ["after-effects", "nuke", "davinci-resolve", "blender"],
+    from: ["vfx-comp"], color: "#7B2BFF", dark: "#4407B8", led: [0.4, 0.06, 1.7], liquid: [0.55, 0.12, 1.8] },
+  { id: "design", title: [{ en: "Art Direction", pt: "Direção de Arte" }, "& 2D"], short: "Design", line: { en: "Key visuals, titles and characters.", pt: "Key visuals, títulos e personagens." }, tools: ["photoshop", "illustrator", "figma", "after-effects", "premiere"],
+    from: ["art-direction", "titles", "2d-animation"], color: "#FF1C8A", dark: "#B4045E", led: [1.35, 0.04, 0.42], liquid: [1.4, 0.07, 0.6] },
+  { id: "code", title: [{ en: "AI &", pt: "IA & Tecnologia" }, { en: "Creative Tech", pt: "Criativa" }], short: { en: "AI & Code", pt: "IA & Código" }, line: { en: "Generative tools, scripts and web 3D.", pt: "Ferramentas generativas, scripts e 3D na web." }, tools: ["comfyui", "magnific", "runway", "claude", "python", "threejs"],
+    from: ["ai-production", "creative-tech"], color: "#FF4510", dark: "#B81500", led: [1.45, 0.17, 0.02], liquid: [1.6, 0.26, 0.04] },
+];

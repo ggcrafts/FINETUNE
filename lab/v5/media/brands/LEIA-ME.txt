@@ -1,0 +1,23 @@
+Logos das marcas nas TVs.
+Coloque aqui um arquivo com o nome da marca (SVG, PNG ou WebP, fundo transparente) e ele entra no lugar do nome escrito:
+hbo-max, volvo, itau, boticario, john-deere, meta, claro, msd, caixa, sicredi, komatsu, qualcomm, magic-leap, yes, tim, sebrae, toddy, coty,
+beenoculus, merck, band-parana, moove-house, fanatee, semaforo, floresta, chroma-garden, acic, sae-digital, implanta-it, milky-way, ggcrafts
+Exemplo: komatsu.svg
+
+Os que já estão aqui vieram do Wikimedia Commons em 10/12/2026 (domínio público como desenho; a marca é de cada empresa):
+komatsu (Komatsu company logos.svg), boticario (Logotipo do O Boticário.svg), caixa (Caixa Econômica Federal logo 1997.svg),
+toddy (Toddy brand logo.png), claro (Claro logo (2017).svg), tim (TIM logo (2016-present).svg), coty (Coty logo.svg),
+magic-leap (Magic Leap logo.svg), band-parana (Rede Bandeirantes logo 2018.svg).
+Mudei: o tamanho de todos; branco nas letras de caixa, tim e magic-leap e creme em boticario, por causa do fundo; toddy virou WebP.
+floresta veio do site da produtora (florestaprod.com.br) no mesmo dia e também virou WebP.
+
+Segunda leva, também em 10/12/2026.
+Do Wikimedia Commons: itau (Itaú Unibanco logo 2023.svg), sicredi (Logotipo do Sicredi (2016).svg), sebrae (Sebrae.svg),
+hbo-max (HBO Max (2025).svg), meta (Meta Platforms Inc. logo.svg), msd (MSD Sharp & Dohme GmbH logo.svg), merck (Logo Merck KGaA 2015.svg),
+qualcomm (Qualcomm-Logo.svg), john-deere (o nome: John Deere text only.png; o cervo: Simple Icons).
+Dos sites das marcas: yes (yes.com.br), fanatee (fanatee.com), sae-digital (sae.digital), acic (acicampinas.com.br),
+implanta-it (implantait.com.br), beenoculus (beenoculus.com), chroma-garden (o símbolo, de chromagarden.com; o nome é escrito pelo site).
+milky-way foi recortado do vídeo da FineTune.
+Mudei a cor para branco, por causa do fundo, em itau, sebrae, hbo-max, meta, msd, qualcomm e yes. O fundo de cada cartão é a cor da marca.
+Em 11/12/2026: semaforo foi redesenhado da imagem que você mandou e ggcrafts veio do seu próprio arquivo.
+Sem logo público encontrado: moove-house, que segue com o nome escrito.

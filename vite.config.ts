@@ -16,8 +16,12 @@ export default defineConfig({
   preview: {
     port: 4173,
   },
+  worker: { format: "es" },
   build: {
-    target: "es2020",
+    target: "es2022",
     assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 1200,
+    // the site (lab/v5) and the first version; scripts/seo-build.mjs puts each in its place
+    rollupOptions: { input: { v2: "index.html", v5: "lab/v5/index.html" } },
   },
 });
