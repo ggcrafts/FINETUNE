@@ -138,7 +138,9 @@ let worker = null;
 async function startRenderer() {
   if (params.has("no3d")) return fail("asked for");
   const canvas = $("#gl");
-  const common = { ...dims(), quality, forceWebGL: params.has("webgl"), reducedMotion: reducedMQ.matches, reelFilm: !!showreel?.films.length,
+  // (phones and tablets: WebGL 2. In WebGPU the GPU of a real Android phone leaves holes in every solid thing, only its edges are drawn; ?webgpu tries it again)
+  const webgl = params.has("webgl") || ((touch.matches || quality.touch || quality.tier === "phone") && !params.has("webgpu"));
+  const common = { ...dims(), quality, forceWebGL: webgl, reducedMotion: reducedMQ.matches, reelFilm: !!showreel?.films.length,
     cases: state.items.slice(1, state.count).map(shown),
     works: state.items.slice(1).map(shown) };
   if (!params.has("main") && "transferControlToOffscreen" in canvas && typeof Worker === "function") {

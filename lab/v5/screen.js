@@ -21,6 +21,12 @@ function placeholder() {
   return t;
 }
 
+/** In WebGL 2 the frames of a film reach the shaders as they are encoded, brighter than they are (a picture's are decoded on the way, as everything is in
+ *  WebGPU), and three only sees to it for what is in a texture when the shader is built. So here it is always seen to. raw: it is WebGL 2 (scene.js) */
+export const frames = { raw: false };
+/** the colour of a film, in linear light (much nearer sRGB's curve than a power of 2.2) */
+export const ofFilm = (c) => (frames.raw ? c.mul(c.mul(c.mul(0.305306011).add(0.682171111)).add(0.012522878)) : c);
+
 /** a picture says, in the alpha of what is drawn, how much of the view it takes there: the lens leaves that as it is (scene.js) */
 export function keepTrue(mat) {
   mat.blending = THREE.CustomBlending;
@@ -42,10 +48,11 @@ export class Screen {
     const blank = placeholder();
     // the shader is built lazily (the first time the screen is drawn), so the texture a slot holds at
     // that moment is used, and later swaps go to every node created for that slot
-    const slot = () => ({ tex: null, aspect: ASPECT, nodes: [], fit: uniform(new THREE.Vector2(1, 1)) });
+    const slot = () => ({ tex: null, aspect: ASPECT, nodes: [], fit: uniform(new THREE.Vector2(1, 1)), film: uniform(0) }); // (film: 1 = it is a film's frames)
     this.A = slot();
     this.B = slot();
     const sample = (sl, uvNode) => { const n = texture(sl.tex || blank, uvNode); sl.nodes.push(n); return n; };
+    const right = (sl, rgb) => (frames.raw ? mix(rgb, ofFilm(rgb), sl.film) : rgb);
 
     const u = (this.u = {
       bend: uniform(0),        // how far the edges curve back (convex glass)
@@ -101,14 +108,14 @@ export class Screen {
       const off = cb.mul(u.aberr).mul(u.pure.oneMinus()).mul(k.mul(4).add(pull.mul(5))).mul(air.burst.mul(9).add(1));
       const picOf = (sl) => {
         const cu = cb.mul(sl.fit).add(0.5);
-        return vec3(sample(sl, flip(cu.add(off))).r, sample(sl, flip(cu)).g, sample(sl, flip(cu.sub(off))).b);
+        return right(sl, vec3(sample(sl, flip(cu.add(off))).r, sample(sl, flip(cu)).g, sample(sl, flip(cu.sub(off))).b).toVar());
       };
       const pic = mix(picOf(this.A), picOf(this.B), u.blend).toVar();
       const spark = float(0).toVar();
       // not the one in focus: cell by cell, it is only a few pixels
       If(u.grid.greaterThan(0.001), () => {
         const cell = vec2(1 / 36), id = floor(p.div(cell)), at = id.add(0.5).mul(cell).clamp(half.negate().add(0.012), half.sub(0.012)).div(vec2(ASPECT, 1));
-        const few = (sl) => sample(sl, flip(at.mul(sl.fit).add(0.5))).level(3).rgb;
+        const few = (sl) => right(sl, sample(sl, flip(at.mul(sl.fit).add(0.5))).level(3).rgb);
         const on = step(hash(id.x.add(90).add(id.y.add(90).mul(183))), u.grid);
         pic.assign(mix(pic, mix(few(this.A), few(this.B), u.blend), on));
       });
@@ -116,7 +123,7 @@ export class Screen {
       If(u.wear.greaterThan(0.001).and(d.greaterThan(-0.1)), () => {
         const worn = wornEdge(p, sdf, u.wear, u.hand);
         const at = worn.at.clamp(half.negate().add(0.012), half.sub(0.012)).div(vec2(ASPECT, 1));
-        const whole = (sl) => sample(sl, flip(at.mul(sl.fit).add(0.5))).level(2).rgb;
+        const whole = (sl) => right(sl, sample(sl, flip(at.mul(sl.fit).add(0.5))).level(2).rgb);
         const near = smoothstep(-0.09, -0.075, d);
         pic.assign(mix(pic, mix(whole(this.A), whole(this.B), u.blend), worn.blocky.mul(near)));
         mask.assign(mix(mask, worn.here, near));
@@ -153,6 +160,7 @@ export class Screen {
   put(sl, tex, aspect) {
     sl.tex = tex;
     sl.aspect = aspect;
+    sl.film.value = tex.isVideoTexture ? 1 : 0;
     for (const n of sl.nodes) n.value = tex;
     fitFor(aspect, sl.fit.value);
   }
@@ -230,7 +238,7 @@ export class Screen {
 /** A texture fed with VideoFrames (or ImageBitmaps) transferred from the page; closes each old frame. */
 export function frameTexture() {
   const tex = new THREE.VideoFrameTexture();
-  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.colorSpace = frames.raw ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   tex.flipY = false;
   return {
     tex,

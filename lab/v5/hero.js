@@ -20,6 +20,7 @@ import {
 } from "three/tsl";
 import { model, picture as load } from "./load.js";
 import { sparing } from "./quality.js";
+import { ofFilm } from "./screen.js";
 
 const FLOOR = -1.1057;
 const LENS = [11.36, 0.32, 23.325];
@@ -153,7 +154,7 @@ export function createHero(quality) {
         const st = (o) => clamp(q.add(o).mul(u.fit).add(0.5), 0.001, 0.999);
         sum.addAssign(vec3(picAt(st(fringe)).r, picAt(st(vec2(0))).g, picAt(st(fringe.negate())).b));
       }
-      const raw = sum.div(TAPS.length);
+      const raw = ofFilm(sum.div(TAPS.length).toVar());
       const luma = dot(raw, vec3(0.2126, 0.7152, 0.0722));
       const pic = max(mix(vec3(luma), raw, 1.15), 0).mul(gap).toVar();
 

@@ -3,7 +3,7 @@
 // click brings it up close.
 import * as THREE from "three/webgpu";
 import { Fn, If, uniform, texture, uv, vec2, vec3, vec4, float, positionLocal, frontFacing, smoothstep, mix, select, length, max, min, abs, color } from "three/tsl";
-import { PAL, frameTexture, keepTrue } from "./screen.js";
+import { PAL, frameTexture, frames, keepTrue, ofFilm } from "./screen.js";
 import { PlayButton } from "./play-button.js";
 import { FLOOR_Y, insidePortal } from "./portal.js";
 import { smooth } from "./timeline.js";
@@ -16,7 +16,7 @@ const out3 = (t) => 1 - Math.pow(1 - t, 3);
 
 function makePiece(p, back, i) {
   const h = p.h, w = h * p.ar, W = w + 2 * EDGE, H = h + 2 * EDGE, half = vec2(w / 2, h / 2), rad = (p.round ?? 0.03) * h;
-  const u = { op: uniform(0), lit: uniform(1), hot: uniform(0) };
+  const u = { op: uniform(0), lit: uniform(1), hot: uniform(0), film: uniform(0) };
   const blank = new THREE.DataTexture(new Uint8Array([10, 7, 18, 255]), 1, 1);
   blank.colorSpace = THREE.SRGBColorSpace; blank.magFilter = THREE.LinearFilter; blank.minFilter = THREE.LinearMipmapLinearFilter; blank.needsUpdate = true;
   const play = new PlayButton();
@@ -29,7 +29,8 @@ function makePiece(p, back, i) {
     const d = length(max(q, 0.0)).add(min(max(q.x, q.y), 0.0)).sub(rad).toVar();
     const mask = smoothstep(0.0022, -0.0022, d).toVar();
     const st = vec2(at.x.div(w).add(0.5), float(0.5).sub(at.y.div(h)));
-    const face = (rear ? select(frontFacing, pic.sample(st).rgb, rear.sample(vec2(st.x.oneMinus(), st.y)).rgb) : pic.sample(st).rgb).toVar();
+    const own = pic.sample(st).rgb, front = frames.raw ? mix(own, ofFilm(own), u.film) : own;
+    const face = (rear ? select(frontFacing, front, rear.sample(vec2(st.x.oneMinus(), st.y)).rgb) : front).toVar();
     const rgb = face.mul(u.lit).toVar();
     if (p.loop) If(play.u.on.greaterThan(0.001), () => { const b = play.draw(at); rgb.assign(mix(rgb, b.rgb, b.a)); });
     // a line round it while it is pointed at, and its shadow on what is behind
@@ -204,7 +205,7 @@ export function createStage(def, quality) {
       if (!p) return image.close?.();
       p.frames ??= frameTexture();
       p.frames.push(image);
-      p.pic.value = p.frames.tex;
+      p.pic.value = p.frames.tex; p.u.film.value = 1;
       p.prog = prog ?? -1;
     },
   };

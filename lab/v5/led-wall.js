@@ -22,7 +22,7 @@ import {
   positionGeometry, normalGeometry, uv, screenUV, fwidth, floor, fract, length, dot, max, min, mix, smoothstep, step, exp,
   sin, cos, clamp, color, hash, reflector, select, time,
 } from "three/tsl";
-import { PAL } from "./screen.js";
+import { PAL, ofFilm } from "./screen.js";
 import { CARD_PAGE, DARK_PAGE, START_PAGE, damp, smooth } from "./timeline.js";
 import { sparing } from "./quality.js";
 
@@ -182,7 +182,7 @@ export function createLedWall(quality) {
     const spark = hash(ledId.x.add(ledId.y.mul(LEDS)).add(vCell.x.mul(271)).add(vCell.y.mul(3571))).mul(0.3).add(0.85);
 
     const snow = hash(ledId.x.add(ledId.y.mul(LEDS)).add(vCell.x.mul(271)).add(vCell.y.mul(3571)).add(floor(time.mul(20)).mul(1733)));
-    const pic = mix(picture.rgb, mix(PEARL, HUE, 0.45).mul(snow.mul(snow)), u.noise).toVar();
+    const pic = mix(ofFilm(picture.rgb), mix(PEARL, HUE, 0.45).mul(snow.mul(snow)), u.noise).toVar();
     const luma = dot(pic, vec3(0.2126, 0.7152, 0.0722)).toVar();
     const rich = max(mix(vec3(luma), pic, 1.25), 0).mul(1.28).toVar();
     rich.assign(mix(rich, mix(HUE.mul(luma).mul(1.7), vec3(luma), smoothstep(0.3, 0.9, luma).mul(0.75)), u.duo));

@@ -19,7 +19,7 @@ import {
   normalLocal, normalGeometry, cameraPosition, screenUV, screenSize, floor, fract, length, normalize, dot, max, abs, mix, pow, exp,
   smoothstep, step, sin, cos, atan, mod, hash, time, select, color, mx_fractal_noise_float,
 } from "three/tsl";
-import { PAL } from "./screen.js";
+import { PAL, ofFilm } from "./screen.js";
 import { smooth, damp } from "./timeline.js";
 import { SPRITES, SPRITE_N } from "./sprites.js";
 import { LONGER, TRUNK, layCables } from "./tower-cables.js";
@@ -103,7 +103,7 @@ export function createTower(quality) {
   const reelAt = (st) => {
     const n = texture(picture || blank, vec2(st.x, st.y.oneMinus()).sub(0.5).mul(u.fit).add(0.5)).level(0);
     pics.push(n);
-    return n.rgb;
+    return ofFilm(n.rgb);
   };
 
   // ---- the fog ----

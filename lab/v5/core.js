@@ -17,7 +17,7 @@ import {
   normalView, normalWorld, positionWorld, cameraPosition, floor, fract, length, normalize, dot, max, min, abs, mix, pow, exp, smoothstep, step, sin, cos, hash, time,
   mx_noise_float, instanceIndex, cross,
 } from "three/tsl";
-import { PAL } from "./screen.js";
+import { PAL, ofFilm } from "./screen.js";
 import { damp, smooth } from "./timeline.js";
 import { weaver } from "./tower-cables.js";
 import { model, picture as loadPicture } from "./load.js";
@@ -87,7 +87,7 @@ export function createCore(quality) {
   const reelAt = (st) => {
     const n = texture(picture || blank, vec2(st.x, st.y.oneMinus()).sub(0.5).mul(u.fit).add(0.5)).level(0);
     pics.push(n);
-    return n.rgb;
+    return ofFilm(n.rgb);
   };
   // (heights are above the floor, in the machine's own space)
   const vAt = varyingProperty("vec3", "vCoreAt");

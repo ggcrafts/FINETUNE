@@ -22,7 +22,7 @@
 
 import * as THREE from "three/webgpu";
 import { Fn, uniform, vec2, vec3, vec4, float, smoothstep, mix, length, dot, color, screenUV, screenSize, pass, rand, time, exp, abs, max, sin, step, texture, If } from "three/tsl";
-import { ASPECT, PAL, Screen, frameTexture } from "./screen.js";
+import { ASPECT, PAL, Screen, frameTexture, frames as films } from "./screen.js";
 import { picture, watchOpening } from "./load.js";
 import { CARD_PAGE, DARK_PAGE, FASTER, PACE, START_PAGE, at, beyond, drop, dwell, local, roll, damp, smooth, easeInOut } from "./timeline.js";
 import { createEnvironment } from "./environment.js";
@@ -84,6 +84,7 @@ export async function createApp(opts) {
   });
   await renderer.init();
   const backend = renderer.backend.isWebGPUBackend ? "webgpu" : "webgl2";
+  films.raw = backend === "webgl2";
   // the browser can take the GPU away (driver reset, out of video memory): the canvas then stays blank for
   // good, so tell the page, which starts a fresh renderer
   renderer.onDeviceLost = (info) => {
