@@ -16,13 +16,22 @@ export const STAGES = [
   { id: "tail", length: 0.3 },
 ];
 
-let acc = 0;
-for (const s of STAGES) { s.start = acc; acc += s.length; s.end = acc; }
-export const TOTAL = acc;
+export let TOTAL = 0;
+function lay() {
+  TOTAL = 0;
+  for (const s of STAGES) { s.start = TOTAL; TOTAL += s.length; s.end = TOTAL; }
+}
+lay();
 
 const byId = Object.fromEntries(STAGES.map((s) => [s.id, s]));
 /** a point inside a stage, in viewports: at("shrink", 0.5) = halfway through the shrink */
 export const at = (id, f = 0) => byId[id].start + f * byId[id].length;
+
+/** On a touch screen there is nothing to click on the LED wall, and more to see on the way to it: the view rests on the brain,
+ *  and then goes round to the wall with the finger. (Both sides have to be told, before anything else.) */
+export function forTouch() { byId.wall.length = 1.5; lay(); }
+/** where, in the "wall" stage, a tall view leaves the brain, and where it gets to the front of the wall */
+export const AROUND = { touch: [0.2, 0.95], click: [0.02, 0.46] };
 
 export const clamp01 = (x) => Math.min(1, Math.max(0, x));
 export const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };

@@ -215,6 +215,8 @@ html:not(.no-gl).ix-soon .caption{visibility:hidden} /* (it comes back somewhere
 .skills__with{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
 .skills__tools{list-style:none;padding:0;display:flex;gap:6px}
 .skills__tools li{width:30px;height:30px;display:grid;place-items:center;border:1px solid #2B3944;border-radius:6px;background:rgba(16,24,31,.8);font:600 .75rem var(--f-head);color:var(--pearl)}
+.skills__tools span{display:none}
+.skills__tools b{font-weight:inherit}
 .skills__tools i{width:17px;height:17px;background:var(--pearl);mask:center/contain no-repeat;-webkit-mask:center/contain no-repeat}
 .skills__proof{display:flex;flex-wrap:wrap;gap:6px 18px}
 .skills__proof button{padding:6px 0;font:500 .6875rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--pearl);transition:color .3s}
@@ -224,6 +226,19 @@ html:not(.no-gl).ix-soon .caption{visibility:hidden} /* (it comes back somewhere
 .skills::before{content:"";position:absolute;z-index:-1;inset:auto calc(-1*var(--side)) -20px;height:130px;background:linear-gradient(0deg,rgba(5,9,14,.92) 20%,rgba(5,9,14,0))}
 html:not(.no-gl) .skills{right:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html:not(.no-gl) .skills :is(.label,.skills__proof,.tuner){display:none}
+/* on a phone they are under the wall, which plays their films */
+.phone:not(.no-gl) .skills{top:61vh;top:min(61lvh,100% - 192px);bottom:auto;right:var(--side);width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;gap:14px}
+.phone:not(.no-gl) .skills::before{inset:-7vh calc(-1*var(--side)) -60vh;height:auto;background:linear-gradient(180deg,rgba(5,9,14,0),rgba(5,9,14,.42) 16%,rgba(5,9,14,.72) 60%)}
+.phone:not(.no-gl) .skills .tuner{display:block;order:-1;margin:0;height:3px;background:rgba(155,170,181,.28)}
+.phone:not(.no-gl) .skills .tuner :is(ol,i){display:none}
+.phone .skills .skills__line{max-width:none;margin-top:8px;font-size:1rem;text-wrap:balance}
+.phone .skills h2{max-width:none;font-size:clamp(1.75rem,9vw,2.75rem)}
+.phone .skills h2 span{display:block}
+.phone:not(.no-gl) .skills .skills__tools{flex-wrap:wrap;gap:6px 18px}
+.phone:not(.no-gl) .skills .skills__tools li{display:flex;align-items:center;gap:7px;width:auto;height:auto;border:0;background:none;font:400 .875rem var(--f-body);color:var(--pearl)}
+.phone:not(.no-gl) .skills .skills__tools span{display:inline}
+.phone:not(.no-gl) .skills .skills__tools b{font:600 .8125rem var(--f-head);color:var(--pearl)}
+.phone:not(.no-gl) .skills .skills__tools i{width:15px;height:15px}
 .tuner{position:relative;margin-top:22px}
 .tuner ol{display:grid;grid-template-columns:repeat(var(--n,8),1fr)}
 /* (the scale: ten marks to a station, a longer one in its middle) */

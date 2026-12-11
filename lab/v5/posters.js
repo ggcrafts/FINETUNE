@@ -1,6 +1,7 @@
 // FineTune V5 lab — the skills on the LED wall (page side): four posters, each in its own colour, with the software it is
 // done with. Like the card (card.js) they are drawn into pictures that the renderer plays on the wall (led-wall.js), here on
-// its first 8 columns; the other 6 play a film. On a phone, which sees 6 columns, the poster is under the film.
+// its first 8 columns; the other 6 play a film. In a tall window, which sees 6 columns, the poster is under the film; on a phone
+// the film has all of them, and the words are in the page, under the wall.
 import { t } from "./lang.js";
 
 const HEAD = '"Space Grotesk", sans-serif', MONO = '"IBM Plex Mono", monospace';
@@ -21,22 +22,29 @@ async function glyph(src, px, color) {
 const ARROW = ["#", "##", "###", "####", "#####", "######", "#######", "########", "#########", "##########", "######", "###.###", "##..###", "#....###", ".....###", "......##"];
 
 /** the words over the show: what to do. Returns { bitmap, box, spot (the cabinet the pointer is on) } */
-export async function drawStart(portrait, touch) {
+export async function drawStart(portrait) {
   await document.fonts.load(`600 24px ${HEAD}`, "Aa").catch(() => {});
   const w = portrait ? 6 : 14, h = 6, canvas = new OffscreenCanvas(w * U, h * U), g = canvas.getContext("2d");
   g.fillStyle = "#000"; g.fillRect(0, 0, w * U, h * U);
-  const lines = (portrait ? [touch ? "Tap to" : "Click to", "see what", "I do"] : [touch ? "Tap to see" : "Click to see", "what I do"]).map(t);
+  const lines = ["Click to", "interact"].map(t);
   const x0 = portrait ? 0.3 : 0.62, set = (s) => { g.font = `600 ${s * U}px ${HEAD}`; g.letterSpacing = `${-0.045 * s * U}px`; }, wide = (t) => g.measureText(t).width / U;
   set(1);
   const size = portrait ? Math.min(1.36, (w - 2 * x0) / Math.max(...lines.map(wide))) : Math.min(2.02, (w - 2 * x0) / wide(lines[0]), 11.1 / wide(lines[1])); // (the second line has the pointer after it)
   const lead = size * 0.98, top = (h - lead * (lines.length - 1)) / 2 + size * 0.33;
   g.fillStyle = "#fff"; set(size);
   lines.forEach((t, i) => g.fillText(t, x0 * U, (top + i * lead) * U));
-  const px = (portrait ? 0.1 : 0.165) * U, ax = (portrait ? Math.max(4.2, x0 + wide(lines[2]) + 0.12) : Math.max(9.6, x0 + wide(lines[1]) + 0.35)) * U, ay = (portrait ? 4.05 : 3.1) * U;
+  const px = (portrait ? 0.1 : 0.165) * U, ax = (portrait ? Math.max(4.2, x0 + wide(lines[1]) + 0.12) : x0 + wide(lines[1]) + 0.5) * U, ay = (portrait ? 4.05 : 3.1) * U;
   g.fillStyle = "#78D98A";
   ARROW.forEach((row, j) => [...row].forEach((c, i) => { if (c === "#") g.fillRect(ax + i * px, ay + j * px, px + 0.5, px + 0.5); }));
   return { bitmap: canvas.transferToImageBitmap(), box: [0, 0, w, h], spot: [Math.floor(ax / U), h - 1 - Math.floor(ay / U)] };
 }
+
+/** no words: `n` pages with nothing but the film, on the columns that a phone sees */
+export const bare = (n) => Array.from({ length: n }, () => {
+  const c = new OffscreenCanvas(1, 1);
+  c.getContext("2d");
+  return { bitmap: c.transferToImageBitmap(), box: [14, 6, 15, 7], win: [0, 0, 6, 6], duo: 0.9 }; // (off the wall)
+});
 
 /** skills: [{ title: two lines, color, dark, tools: [{ label, mono, icon }] }]. Returns, for each, { bitmap, box, win }: the
  *  picture, the cabinets it covers, and those that play the film (left, bottom, right, top) */

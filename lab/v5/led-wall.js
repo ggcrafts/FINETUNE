@@ -44,6 +44,8 @@ const CAM = {
     new THREE.Vector3(0.9163, 0.0428, -0.3982), new THREE.Vector3(0.0006, 0.9941, 0.1082), new THREE.Vector3(0.4005, -0.0994, 0.9109))),
   tanV: 0.3375, tanH: 0.6, // half the view, at 16:9
 };
+// and where a tall view stands to look at the brain (the computer is at PLACE, in core.js)
+const HEAD = { yaw: 0.5, pitch: 0.05, pos: new THREE.Vector3(-14.4 + 24 * Math.sin(0.5), 3.2, 2.4 + 24 * Math.cos(0.5)) };
 const SCALE = 0.1;          // Blender metres → scene units
 const YAW = -0.4142;        // turns the set so that the camera ends up looking straight ahead
 // where the orbits turn: the middle of the wall
@@ -185,7 +187,7 @@ export function createLedWall(quality) {
     const pic = mix(ofFilm(picture.rgb), mix(PEARL, HUE, 0.45).mul(snow.mul(snow)), u.noise).toVar();
     const luma = dot(pic, vec3(0.2126, 0.7152, 0.0722)).toVar();
     const rich = max(mix(vec3(luma), pic, 1.25), 0).mul(1.28).toVar();
-    rich.assign(mix(rich, mix(HUE.mul(luma).mul(1.7), vec3(luma), smoothstep(0.3, 0.9, luma).mul(0.75)), u.duo));
+    rich.assign(mix(rich, mix(HUE.mul(mix(luma, luma.sqrt(), max(u.duo.sub(0.5), 0))).mul(1.7), vec3(luma), smoothstep(0.3, 0.9, luma).mul(0.75)), u.duo));
     const lit = vB.r, paged = vB.a.abs();
     const wave = HUE.mul(lit).mul(1.9);
     const touch = mix(HUE, PEARL, 0.3).mul(vB.b).mul(1.3).mul(vB.g.mul(0.5).oneMinus()).mul(paged.mul(0.82).oneMinus());
@@ -350,8 +352,8 @@ export function createLedWall(quality) {
     light: new THREE.Color(0, 0, 0), // what the wall throws to its left, where the computer stands
     /** what is drawn: the cabinets, the floor */
     show(cabinets, floor) { modules.visible = halos.visible = cabinets; floorMesh.visible = floor; },
-    /** page `k`: its picture (an ImageBitmap), the cabinets it covers, those that play a film, and the one its hint is at */
-    setPage(k, bitmap, box, win, spot) {
+    /** page `k`: its picture (an ImageBitmap), the cabinets it covers, those that play a film, the one its hint is at, and how much of the film is in its colour */
+    setPage(k, bitmap, box, win, spot, duo = 0.5) {
       const t = new THREE.Texture(bitmap), face = new Float32Array(N * 4), was = pages[k]?.tex;
       t.colorSpace = THREE.SRGBColorSpace; t.flipY = false;
       t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8;
@@ -364,7 +366,7 @@ export function createLedWall(quality) {
         for (let h = 0; h < 3; h++) face[n * 4 + h] = lin[d[q + h]];
         face[n * 4 + 3] = within(box, c, r) ? 1 : 0;
       }
-      pages[k] = { tex: t, box, win, face, spot };
+      pages[k] = { tex: t, box, win, face, spot, duo };
       slots.forEach((on, n) => { if (on === k) { pageTex[n].value = t; u.boxes[n].value.set(...box); } });
       if (k === page && win) u.win.value.set(...win);
       was?.dispose();
@@ -424,7 +426,8 @@ export function createLedWall(quality) {
 
       // four passes: wave | wave, the picture comes on behind it | picture | wave, the picture goes off behind it
       const pageCrest = ring ? (pageT / pass) * (Math.hypot(Math.max(ring.c, COLS - ring.c), Math.max(ring.r, ROWS - ring.r)) + 1) : FROM + (pageT / pass) * SPAN;
-      const at = reduced ? 0 : Math.floor(clock / PASS) % 4;
+      // (on a touch screen the view only goes by: the picture stays, once it is on)
+      const at = reduced ? 0 : quality.touch ? Math.min(2, 1 + Math.floor(clock / PASS)) : Math.floor(clock / PASS) % 4;
       const crest = reduced ? 8 : FROM + ((clock / PASS) % 1) * SPAN;
       // this pass's wave, the next one's and the last one's (the picture has none)
       const waves = reduced ? (showing() ? [8] : []) : [at !== 2 && crest, at !== 1 && crest - SPAN, at !== 3 && crest + SPAN].filter((x) => x !== false);
@@ -444,7 +447,7 @@ export function createLedWall(quality) {
       for (const b of blasts) if (b.noise) torn = Math.max(torn, b.noise * (1 - b.t / b.len));
       const snowy = !skill || reduced ? 0 : locked ? Math.max(1 - smooth(0.05, 0.5, lockT), off * 0.3) : 1;
       const nz = u.noise.value = damp(u.noise.value, Math.max(snowy, torn), 14, dt);
-      u.duo.value = damp(u.duo.value, skill ? 0.5 : 0, 6, dt);
+      u.duo.value = damp(u.duo.value, skill ? pages[page].duo : 0, 6, dt);
       jitT += dt;
       if ((nz > 0.02 || blasts.length) && jitT > 0.09) { jitT = 0; for (let n = 0; n < N; n++) jit[n] = Math.random() ** 2; }
       floorRings.forEach((f, n) => { f.t += dt; u.rings[n].value.set(f.x, f.z, f.t * 26, f.t < 4 && !reduced ? f.k * Math.exp(-f.t * 1.5) : 0); });
@@ -539,17 +542,16 @@ export function createLedWall(quality) {
     },
 
     /** the camera: the mockup's framing turned by yaw/pitch (rad) around the middle of the wall, and closer by
-     *  `near` (0..1). end: 0 = the chapter, 1 = the card (only portrait cares). Fills pos and quat (world); returns
+     *  `near` (0..1). end (only portrait cares): 0 = at the brain, 1 = in front of the wall's first columns. Fills pos and quat (world); returns
      *  the vertical field of view in degrees. */
     pose(aspect, yaw, pitch, near, end, pos, quat) {
       let tan;
       pos.copy(CAM.pos);
       if (aspect < 1) {
-        // portrait: the same spot, turned to the computer and the first columns; then in front of the columns with the card
-        quat.setFromEuler(eul.set(0.08, 0.67, 0, "YXZ")).slerp(turn.setFromEuler(eul.set(-0.065, -2.5 * STEP, 0, "YXZ")), end);
-        tan = Math.max(0.43, 0.25 / aspect);
-        tan += (Math.max(0.43, 0.2 / aspect) - tan) * end;
-        pos.lerp(front, end);
+        // portrait: in front of the computer, with the brain in the middle; then in front of the first columns
+        quat.setFromEuler(eul.set(HEAD.pitch, HEAD.yaw, 0, "YXZ")).slerp(turn.setFromEuler(eul.set(-0.065, -2.5 * STEP, 0, "YXZ")), end);
+        tan = Math.max(0.43, 0.2 / aspect);
+        pos.copy(HEAD.pos).lerp(front, end).addScaledVector(side3.set(0, 0, 1).applyQuaternion(quat).setY(0), 14 * Math.sin(Math.PI * end)); // (and further back on the way, with both in the view)
       } else {
         quat.copy(CAM.quat);
         tan = Math.max(CAM.tanV, CAM.tanH / aspect);

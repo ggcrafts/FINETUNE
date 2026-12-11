@@ -24,7 +24,7 @@ import * as THREE from "three/webgpu";
 import { Fn, uniform, vec2, vec3, vec4, float, smoothstep, mix, length, dot, color, screenUV, screenSize, pass, rand, time, exp, abs, max, sin, step, texture, If } from "three/tsl";
 import { ASPECT, PAL, Screen, frameTexture, frames as films } from "./screen.js";
 import { picture, watchOpening } from "./load.js";
-import { CARD_PAGE, DARK_PAGE, FASTER, PACE, START_PAGE, at, beyond, drop, dwell, local, roll, damp, smooth, easeInOut } from "./timeline.js";
+import { AROUND, CARD_PAGE, DARK_PAGE, FASTER, PACE, START_PAGE, at, beyond, drop, dwell, local, roll, damp, smooth, easeInOut, forTouch } from "./timeline.js";
 import { createEnvironment } from "./environment.js";
 import { createRoomText } from "./room-text.js";
 import { LIST_FOV, frameHeight, roomFov, roomPictureY } from "./framing.js";
@@ -78,6 +78,7 @@ function makeDust(count) {
 export async function createApp(opts) {
   const { canvas, quality, onStats = () => {}, onPick = () => {}, onLost = () => {}, onOpening = () => {}, onTvs = () => {}, onCard = () => {} } = opts;
   let { width, height, dpr } = opts;
+  if (quality.touch) forTouch();
 
   const renderer = new THREE.WebGPURenderer({
     canvas, antialias: quality.antialias, forceWebGL: !!opts.forceWebGL, powerPreference: "high-performance",
@@ -336,7 +337,7 @@ export async function createApp(opts) {
     wall.turnTo(page === CARD_PAGE && M.cool >= 0 && M.cool < 1.5 ? DARK_PAGE : page, W.since < 0.8 ? W.click : null);
     // it shows where to click, until somebody does
     const wait = page === START_PAGE ? 1.2 : 5;
-    if (page >= 0 && page !== CARD_PAGE && !S.reduced && W.idle > wait + 1.2 && (page === START_PAGE || W.hand.on < 0.2)) { wall.hint(); W.idle = wait - (page === START_PAGE ? 1.6 : 4); }
+    if (page >= 0 && page !== CARD_PAGE && !S.reduced && !quality.touch && W.idle > wait + 1.2 && (page === START_PAGE || W.hand.on < 0.2)) { wall.hint(); W.idle = wait - (page === START_PAGE ? 1.6 : 4); }
   }
 
   /** the end: straight down the trunk of cables, to the computer and the LED wall it feeds. Nothing comes closer, and the
@@ -354,15 +355,17 @@ export async function createApp(opts) {
     core.hang(tower.kit);
     if (core.ready && tower.kit && !W.building) { W.building = true; buildEnd(); }
 
-    let rise = 32, soft = 9;
+    let rise = 32, soft = 9, out = false;
     J.by = smooth(TURN, 0.4, x);
     if (x > TURN) {
       // where it comes to rest: the mockup's framing, a slow sweep round the middle of the wall with the scroll, and the mouse
       const mid = smooth(at("wall", 0.2), at("skills", 1), v) - 0.5;
-      // the contact section comes round to the front of it, for the card; on portrait it does at once, to be read
-      let end = easeInOut(smooth(0, 1, (local(v, "contact") + local(v, "tail") * 0.3) / 1.3));
-      if (portrait) end = Math.max(end, easeInOut(smooth(at("wall", 0.02), at("wall", 0.46), v)));
-      const yaw = mid * 0.09 - (portrait ? mid * end * 0.09 : end * 0.19) + (S.reduced ? 0 : S.sx * 0.12);
+      // the contact section comes round to the front of it, for the card. A tall view has room for one thing at a time: it
+      // comes down to the brain, and goes round to the front of the wall before that shows anything to read
+      const [leave, get] = quality.touch ? AROUND.touch : AROUND.click;
+      const end = portrait ? smooth(at("wall", leave), at("wall", get), v) : easeInOut(smooth(0, 1, (local(v, "contact") + local(v, "tail") * 0.3) / 1.3));
+      out = aspect < 0.62 && there && end > 0.98; // (a phone then has the first columns of the wall in view, and nothing of the computer)
+      const yaw = (portrait ? 0 : mid * 0.09 - end * 0.19) + (S.reduced ? 0 : S.sx * 0.12);
       const pitch = S.reduced ? 0 : Math.max(-0.045, Math.min(0.034, -S.sy * 0.05)); // (no lower: the floor)
       const fov = wall.pose(aspect, yaw, pitch, portrait ? 0 : 0.05 * (mid + 0.5) - 0.1 * end, end, W.pos, W.quat);
       if (!portrait) W.quat.multiply(W.tilt.setFromAxisAngle(UP, 0.015 * end));
@@ -400,8 +403,7 @@ export async function createApp(opts) {
         camera.updateMatrixWorld();
       }
     } else uGone.value = -1;
-    const out = aspect < 0.62 && there && v > at("wall", 0.7); // (a phone then has the first columns of the wall in view, and nothing of the computer)
-    core.update(dt, { power: there ? 1 : warm ? 0.0011 : 0, rise, soft, beat: wall.beat, kick: wall.kick, light: wall.light, px: S.sx, py: S.sy, reduced: S.reduced, hue: M.liquid, tint: M.tint, heat: M.heat, cool: M.cool });
+    core.update(dt, { power: there ? 1 : warm ? 0.0011 : 0, rise, soft, beat: portrait && x < 2.2 ? 0 : wall.beat, kick: wall.kick, light: wall.light, px: S.sx, py: S.sy, reduced: S.reduced, hue: M.liquid, tint: M.tint, heat: M.heat, cool: M.cool });
     wall.group.visible = there || warm || core.group.visible;
     if (out) core.group.visible = false;
     wall.show(there || warm, x > 1.8 || warm);
@@ -1050,7 +1052,7 @@ export async function createApp(opts) {
         case "exit": exitCase(m.next); break;
         case "words": words.set(m); break;
         case "card": wall.setPage(CARD_PAGE, m.bitmap, m.box, null); break;
-        case "posters": looks = m.pages.map(({ led, liquid }) => ({ led, liquid })); m.pages.forEach((p, k) => wall.setPage(k, p.bitmap, p.box, p.win)); wall.setPage(START_PAGE, m.start.bitmap, m.start.box, null, m.start.spot); break;
+        case "posters": looks = m.pages.map(({ led, liquid }) => ({ led, liquid })); m.pages.forEach((p, k) => wall.setPage(k, p.bitmap, p.box, p.win, null, p.duo)); if (m.start) wall.setPage(START_PAGE, m.start.bitmap, m.start.box, null, m.start.spot); break;
         case "pick":
           if (C.ET === 1) onPick(pick(m.px, m.py));
           else { const box = listPlay(m.px, m.py); onPick({ list: true, play: !!box, box }); }

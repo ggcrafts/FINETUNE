@@ -5,7 +5,7 @@
 //   ?q=medium|high   ?calm  (as with reduced motion)
 
 import Lenis from "lenis";
-import { BRANDS_AT, CARD_PAGE, PACE, TOTAL, at, drop, local, roll, smooth, stepAt, stepOf, viewportsForIndex } from "./timeline.js";
+import { BRANDS_AT, CARD_PAGE, PACE, TOTAL, at, drop, forTouch, local, roll, smooth, stepAt, stepOf, viewportsForIndex } from "./timeline.js";
 import { pickQuality } from "./quality.js";
 import { createReel } from "./reel.js";
 import { createCaseVideo } from "./case-video.js";
@@ -14,7 +14,7 @@ import { CASE_COPY, SKILLS, SOON } from "./case-copy.js";
 import { lang, startLang, t, told } from "./lang.js";
 import { BRANDS, drawBrands } from "./brands.js";
 import { drawCard } from "./card.js";
-import { drawPosters, drawStart } from "./posters.js";
+import { bare, drawPosters, drawStart } from "./posters.js";
 import { createChip } from "./chip.js";
 import { createSteps } from "./steps.js";
 import { createNav } from "./nav.js";
@@ -115,6 +115,10 @@ let mode = "—";
 // The picture fills the window. On a phone it is as tall as the window gets with the address bar out of the way, so
 // that the bar can come and go without the renderer starting over (#gl in style.css has the same rule).
 const touch = matchMedia("(hover: none) and (pointer: coarse)");
+if (touch.matches) forTouch();
+/** a phone: a tall window that is touched. Its LED wall has no words on it, they are under it */
+const phone = () => touch.matches && innerWidth < innerHeight;
+root.classList.toggle("phone", phone());
 const ruler = document.createElement("div");
 ruler.style.cssText = "position:fixed;top:0;width:0;height:100lvh;visibility:hidden";
 document.body.append(ruler);
@@ -202,10 +206,10 @@ async function postCard() {
   cardSheet = sheet; cardSpot = "";
   post({ type: "card", bitmap, box }, [bitmap]);
   if (!skills.length) return;
-  const pages = await drawPosters(skills, innerWidth < innerHeight);
-  const start = await drawStart(innerWidth < innerHeight, touch.matches);
-  if (job !== cardJob || !post) return [...pages, start].forEach((p) => p.bitmap.close());
-  post({ type: "posters", start, pages: pages.map((p, k) => ({ ...p, led: skills[k].led, liquid: skills[k].liquid })) }, [...pages, start].map((p) => p.bitmap));
+  const pages = phone() ? bare(skills.length) : await drawPosters(skills, innerWidth < innerHeight);
+  const start = touch.matches ? null : await drawStart(innerWidth < innerHeight), all = [...pages, start].filter(Boolean);
+  if (job !== cardJob || !post) return all.forEach((p) => p.bitmap.close());
+  post({ type: "posters", start, pages: pages.map((p, k) => ({ ...p, led: skills[k].led, liquid: skills[k].liquid })) }, all.map((p) => p.bitmap));
 }
 
 // The GPU was taken away (see scene.js): put a fresh canvas and renderer in place, where the visitor was.
@@ -445,13 +449,15 @@ function setSkill(k) {
   const s = skills[k];
   tuner.n.textContent = `${k + 1}/${skills.length}`;
   tuner.box.style.setProperty("--hue", s.color);
-  tuner.name.textContent = s.name;
+  tuner.name.replaceChildren(...s.title.flatMap((t, i) => [...(i ? [" "] : []), Object.assign(document.createElement("span"), { textContent: t })]));
   tuner.line.textContent = s.line;
   tuner.tools.replaceChildren(...s.tools.map((t) => {
     const li = document.createElement("li");
     li.title = t.label;
     li.setAttribute("aria-label", t.label);
-    if (t.icon) { const p = document.createElement("i"); p.style.maskImage = p.style.webkitMaskImage = `url("${t.icon}")`; li.append(p); } else li.textContent = t.mono;
+    const p = document.createElement(t.icon ? "i" : "b");
+    if (t.icon) p.style.maskImage = p.style.webkitMaskImage = `url("${t.icon}")`; else p.textContent = t.mono;
+    li.append(p, Object.assign(document.createElement("span"), { textContent: t.label }));
     return li;
   }));
   tuner.proof.replaceChildren(...s.proof.slice(0, 2).map((i) => {
@@ -460,6 +466,7 @@ function setSkill(k) {
     b.setAttribute("aria-label", `${t("See")} ${state.items[i].title}`);
     return b;
   }));
+  if (phone() && !reducedMQ.matches) [tuner.name.parentNode, tuner.tools.parentNode].forEach((el) => el.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(.22,1,.36,1)" }));
   tuner.list.querySelectorAll("button").forEach((b, j) => { b.toggleAttribute("data-on", j === k); if (j === k) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
 }
 /** a cut to another part of the page, through black */
@@ -684,7 +691,7 @@ function playFilm(i, box = null, name = "") {
 // what the pointer is on in the room (the renderer knows where the monitors are)
 function onPick({ hover, k, text, link, list, play, box, piece, wall }) {
   if (hover && wall !== undefined) { state.onWall = wall; return; }
-  if (wall) return steps.next(); // (the LED wall has been clicked)
+  if (wall) return touch.matches || steps.next(); // (the LED wall has been clicked)
   if (list) return onListPick({ hover, play, box });
   if (room.open < 0) return;
   const front = Math.round(room.cxT);
@@ -912,6 +919,7 @@ addEventListener("resize", () => {
   rolling.lay();
   clearTimeout(room.relay);
   layTvs();
+  root.classList.toggle("phone", phone());
   room.relay = setTimeout(() => { postWords(); if (innerWidth < innerHeight !== tall) { tall = !tall; postCard(); } }, 120);
 });
 document.addEventListener("visibilitychange", () => {
@@ -926,14 +934,14 @@ document.addEventListener("visibilitychange", () => {
 // the menu. Where its links lead, in viewports
 const nav = createNav({
   places: { top: () => 0, work: () => viewportsForIndex(1, state.count), brands: () => BRANDS_AT[0], index: () => BRANDS_AT[0], lab: () => steps.stop(0),
-    skills: () => steps.stop(root.classList.contains("no-gl") ? 1 : 0), about: () => at("contact", 0.95) },
+    skills: () => steps.stop(touch.matches || root.classList.contains("no-gl") ? 1 : 0), about: () => at("contact", 0.95) },
   goTo,
   onToggle(open) { if (open) lenis.stop(); else if (room.open < 0) lenis.start(); },
 });
 
 // the selected work scrolls from one project to the next (roll.js), and at the LED wall a click goes from one skill to the next (steps.js)
 const chip = touch.matches ? null : createChip(root);
-const steps = createSteps({ lenis, state, unit: () => unit, names: () => skills.map((s) => s.name), press: () => post?.({ type: "press" }), wheel: !touch.matches && !quality.lean,
+const steps = createSteps({ lenis, state, unit: () => unit, names: () => skills.map((s) => s.name), press: () => post?.({ type: "press" }), wheel: !touch.matches && !quality.lean, touch: touch.matches,
   free: () => room.open < 0 && !nav.isOpen && !film.isOpen && !!post && !!state.items && !root.classList.contains("no-gl") });
 const rolling = createRoll({ root, lenis, state, unit: () => unit, p: chip?.p, off: touch.matches || quality.lean || root.classList.contains("no-gl") || params.has("no3d"), open: (i) => enterCase(i),
   end: () => steps.stop(0), beyond: () => steps.here() >= 0,

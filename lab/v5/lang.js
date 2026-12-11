@@ -16,8 +16,7 @@ const PT = {
   "Selected work": "Trabalhos selecionados", "Brands I've worked with": "Marcas com que já trabalhei", "brands": "marcas",
   "Open case": "Abrir case", "Watch film": "Ver filme", "Watch reel": "Ver reel", "3D & VFX Reel 2026": "Reel 3D & VFX 2026", "3D, VFX, compositing, motion": "3D, VFX, composição, motion",
   // the LED wall, the contact
-  "Click to see": "Clique e veja", "Tap to see": "Toque e veja", "what I do": "o que eu faço",
-  "Click to": "Clique e", "Tap to": "Toque e", "see what": "veja o que", "I do": "eu faço",
+  "Click to": "Clique para", "interact": "interagir",
   "Contact": "Contato", "// Contact": "// Contato", "Find your": "Encontre seu", "motion.": "movimento.", "See": "Ver",
   "AVAILABLE · REMOTE": "DISPONÍVEL · REMOTO", "OBSERVE. CREATE. REFINE.": "OBSERVAR. CRIAR. REFINAR.",
   "Motion Design & Creative Technology": "Motion Design & Tecnologia Criativa", "Curitiba, Brazil · © 2026": "Curitiba, Brasil · © 2026",

@@ -9,9 +9,9 @@ const AGAIN = 600;           // ms before another click counts
 const HOLD = 900;            // ms before the wheel goes on to the one after
 
 /** state: the page's (main.js), with onWall: is the pointer on the wall. unit(): a viewport in px. names(): the skills'. free(): nothing
- *  is over it. press(): sets the wall off. wheel: does the scroll stop at each? */
-export function createSteps({ lenis, state, unit, names, free, press, wheel }) {
-  const stops = () => { const n = names().length; return n ? [at("wall", 0.5), ...names().map((_, k) => stepAt("skills", k, n)), at("contact", 0.95)] : []; };
+ *  is over it. press(): sets the wall off. wheel: does the scroll stop at each? touch: it is all done by scrolling, without the invitation */
+export function createSteps({ lenis, state, unit, names, free, press, wheel, touch }) {
+  const stops = () => { const n = names().length; return n ? [at("wall", touch ? 0.16 : 0.5), ...names().map((_, k) => stepAt("skills", k, n)), at("contact", 0.95)] : []; };
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   let goal = -1, until = 0, last = -AGAIN, moved = -HOLD, cold = -1e5; // (goal: the step it is on its way to, −1: none; moved: when it set off, or got to the invitation; cold: when the brain began to cool down)
 
@@ -81,7 +81,7 @@ export function createSteps({ lenis, state, unit, names, free, press, wheel }) {
     get cooled() { return calm() ? 1 : smooth(2300, 3100, performance.now() - cold); },
     stop: (i) => stops()[i] ?? at("wall", 0.5),
     /** what the wall shows */
-    page() { const i = here(), n = names().length; return i < 0 ? -1 : i === 0 ? START_PAGE : i > n ? CARD_PAGE : i - 1; },
+    page() { const i = here(), n = names().length; return i < 0 || (!i && touch) ? -1 : !i ? START_PAGE : i > n ? CARD_PAGE : i - 1; },
     /** does a click there go on to the next? */
     get can() { const i = here(); return state.onWall && i >= 0 && i <= names().length && free() && performance.now() - last > 900; },
     /** what that is, in words (the invitation has its own) */
