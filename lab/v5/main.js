@@ -5,7 +5,7 @@
 //   ?q=medium|high   ?calm  (as with reduced motion)
 
 import Lenis from "lenis";
-import { BRANDS_AT, CARD_PAGE, PACE, TOTAL, at, drop, forTouch, local, roll, smooth, stepAt, stepOf, viewportsForIndex } from "./timeline.js";
+import { BRANDS_AT, CARD_PAGE, PACE, TOTAL, at, drop, dwell, forTouch, local, roll, smooth, stepAt, stepOf, viewportsForIndex } from "./timeline.js";
 import { calm, pickQuality } from "./quality.js";
 import { createReel } from "./reel.js";
 import { createCaseVideo } from "./case-video.js";
@@ -62,6 +62,7 @@ let skills = [];
 let who = null; // the card on the LED wall
 const plain = (s) => s.trim().replace(/\s+[—–]\s+/g, ", ").replaceAll(" · ", ", ");
 let showreel = null; // the reel, whole, with its sound: { films, title }
+let reelMain = null; // (?debug, window.__hero: as if the reel were the main one, or not, until the page is loaded again)
 let book = null; // content.json
 async function loadCases() {
   try {
@@ -93,7 +94,7 @@ function readCases() {
       const role = txt(j.role), listed = FLAGSHIPS.includes(j.id), films = filmsOf({ ...j, gallery: (j.gallery || []).filter((u) => !ELSEWHERE.test(u)) }, base).map((f, k) => ({ ...f, title: copy.films?.[k] }));
       const link = j.link?.url && !/youtube\.com\/redirect/.test(j.link.url) ? { url: j.link.url, label: txt(j.link.label) || t("View project") } : null;
       return {
-        id: j.id, title, short: copy.short || title, listed,
+        id: j.id, title, short: copy.short || title, listed, page: !j.hidden, // (page: it has a text page, /work/<id>/)
         client: copy.client || txt(j.client), year: copy.year || j.year || "", role: copy.role || plain(rolesOf(role).join(" · ")),
         line: copy.line || plain(txt(j.context)),
         facts: copy.facts || (role ? [{ label: t("Role"), value: rolesOf(role)[0], note: rolesOf(role).slice(1).join(", ") }] : []),
@@ -108,7 +109,7 @@ function readCases() {
     };
     const cut = (C.reels || []).find((r) => r.kind === "main" && r.video) || (C.reels || []).find((r) => r.video);
     // main: the reel is the new main one, and then it is the first thing the hero offers (writeHero)
-    if (cut) showreel = { title: txt(cut.name), films: filmsOf({ id: "reel", video: cut.video }, base), main: cut.kind === "main" };
+    if (cut) showreel = { title: txt(cut.name), films: filmsOf({ id: "reel", video: cut.video }, base), main: reelMain ?? cut.kind === "main" };
     const { title: more, line: coming } = told(SOON); // (a screen that opens nothing)
     const soon = { id: "soon", soon: true, title: more, short: more, listed: true, client: "", year: "", role: coming, line: "", facts: [], tools: [], slides: STILLS.soon, loop: LOOPS.soon, most: 1, tint: null, link: null, films: [], links: [] };
     const picks = FLAGSHIPS.map((id) => C.jobs.find((j) => j.id === id)).filter(Boolean).map(item);
@@ -265,7 +266,7 @@ function onMessage(m) {
   else if (m.type === "stats") hud(m);
   else if (m.type === "pick") onPick(m);
   else if (m.type === "lost") restartRenderer(m.message);
-  else if (m.type === "closed") closed();
+  else if (m.type === "closed" && !reducedMQ.matches) closed(); // (with reduced motion a timer says it: see exitCase)
 }
 
 // ---------- loading: a film leader counts down where the picture will be ----------
@@ -304,7 +305,10 @@ const els = {
   cap: $(".caption"), capAt: $(".cap__at"), capAtN: $(".cap__at-n"), capMeta: $(".cap__meta"), capTitle: $(".cap__title"), capRole: $(".cap__role"), capOpen: $(".cap__open"), capFilm: $(".cap__film"),
 };
 
-const theReel = () => ({ short: "Reel 2026", title: t("3D & VFX Reel 2026"), client: "FineTune", year: "2026", role: t("3D, VFX, compositing, motion"), films: showreel?.films || [] });
+// the reel says the name of the film that plays: the 2026 wording waits for the new main reel (content.json reels, kind "main")
+const theReel = () => showreel?.main
+  ? { short: "Reel 2026", title: t("3D & VFX Reel 2026"), client: "FineTune", year: "2026", role: t("3D, VFX, compositing, motion"), films: showreel.films || [] }
+  : { short: showreel?.title || "Reel", title: showreel?.title || "Reel", client: "FineTune", year: "", role: t("3D, VFX, compositing, motion"), films: showreel?.films || [] };
 function buildIndex(works) {
   const items = [theReel(), ...works];
   state.items = items;
@@ -374,7 +378,9 @@ function buildAll() {
 const brandsOf = (k) => Array.from({ length: TURNS }, (_, j) => k + j * tvs.n).filter((b) => b < brands.length);
 /** where the scroll has the TV of brand `b` well in the view */
 const spotOf = (b) => Math.max(BRANDS_AT[0], Math.min(BRANDS_AT[1], tvs.cells[b % tvs.n].v));
-const ON_AIR = 2; // seconds a TV is on one brand
+const ON_AIR = 3.4; // seconds a TV is on one brand (long enough to read a logo and point at it)
+/** what the pointer's chip says over the brand TVs: a TV pointed at whose brand has a project opens it (state.peek is -1 on the others) */
+const tvChip = () => (state.peek >= 0 && tvs.over >= 0 && !touch.matches && !root.classList.contains("from-tv") ? `${t("Open case")} →` : "");
 /** each TV changes brands by itself, one now and another then, but not the one that is pointed at (for who asked for less motion: as the scroll takes it up the view) */
 function tuneTvs(v) {
   if (root.classList.contains("no-gl")) return; // (there, they are all in the view)
@@ -549,7 +555,8 @@ function writeCaption() {
   els.capTitle.textContent = words[1];
   els.capRole.textContent = words[2] || "";
   // the reel plays, "Under construction" leads to an e-mail, a project opens
-  els.capOpen.href = c?.soon ? "mailto:lgczaika@gmail.com" : c?.id ? `?work=${c.id}` : "#";
+  // (the address is the project's text page, for a new tab and for crawlers; a plain click opens the room: the click handler)
+  els.capOpen.href = c?.soon ? "mailto:lgczaika@gmail.com" : i === 0 || !c?.id ? "#" : c.page ? `${lang() === "pt" ? "/pt" : ""}/work/${c.id}/` : `?work=${c.id}`;
   els.capOpen.replaceChildren(t(i === 0 ? "Watch reel" : c?.soon ? "Let's talk" : "Open case"), glyph(i === 0 ? "▶" : "→"));
   els.capOpen.toggleAttribute("data-soon", !!c?.soon);
   els.capOpen.hidden = i === 0 && !showreel?.films.length;
@@ -566,20 +573,26 @@ function glyph(g) {
 /** a phone, or a tablet held upright: the list of names gives way to one block at the foot (style.css, .small); its rows are not to be landed on */
 function setSmall() {
   const on = phone() || (innerWidth <= 820 && innerHeight > 480);
+  // (a phone lying down: the words go to the left of the picture, and the names leave too: style.css, .short)
+  const short = touch.matches && innerWidth > innerHeight && innerHeight <= 480;
   root.classList.toggle("small", on);
-  els.list.querySelectorAll("button").forEach((b) => { if (on) b.tabIndex = -1; else b.removeAttribute("tabindex"); });
+  root.classList.toggle("short", short);
+  els.list.querySelectorAll("button").forEach((b) => { if (on || short) b.tabIndex = -1; else b.removeAttribute("tabindex"); });
 }
 /** where an element is in the window, for the player to grow out of it */
 const boxOf = (el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
 /** the hero's two buttons: the reel goes first, in green, when it is the new main one; with no reel, only the work */
 function writeHero() {
   const reelBtn = $("[data-reel]"), work = $("[data-work]"), has = !!showreel?.films.length, first = has && showreel.main;
+  // the eyebrow names the year only with the main reel of that year
+  const eyebrow = $(".hero__l>.label").firstChild;
+  if (eyebrow?.nodeType === 3) eyebrow.nodeValue = showreel?.main ? "// Reel 2026 " : "// Reel ";
   reelBtn.hidden = !has;
   reelBtn.className = first ? "btn" : "btn btn--quiet";
   work.className = first ? "btn btn--quiet" : "btn";
   if (first) work.before(reelBtn); else work.after(reelBtn);
 }
-if (params.has("debug")) window.__hero = (main) => { if (showreel) showreel.main = main; writeHero(); };
+if (params.has("debug")) window.__hero = (main) => { reelMain = main; if (showreel) showreel.main = main; writeHero(); };
 /** scrolls to a place of the timeline (in viewports), out of the project first if one is open */
 function goTo(v, { immediate = false } = {}) {
   const inCase = room.open > 0;
@@ -722,6 +735,10 @@ function exitCase({ push = true, next = -1 } = {}) {
   root.classList.toggle("closing", shutting);
   clearTimeout(room.shut);
   if (shutting) room.shut = setTimeout(closed, 1100); // (in case the renderer does not say)
+  else if (post && reducedMQ.matches) { // (reduced motion: the room fades out in .2s; the list's words wait for that)
+    root.classList.add("closing");
+    room.shut = setTimeout(closed, 200);
+  }
   root.classList.remove("in-case");
   const tv = room.from === "index" ? tvs.list.querySelector(`li[data-on] .tv`) : null, inside = $(".case").contains(document.activeElement);
   if (tv && post && !reducedMQ.matches) { // (nothing over the wall until the camera is out of the TV)
@@ -913,6 +930,7 @@ document.addEventListener("click", (e) => {
   const open = e.target.closest(".cap__open");
   if (open) {
     if (open.hasAttribute("data-soon")) return; // (the e-mail opens)
+    if (state.active > 0 && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return; // (a new tab or window: the text page; the reel's is nowhere)
     e.preventDefault();
     if (state.active === 0) playFilm(0); else enterCase(state.active);
     return;
@@ -995,6 +1013,11 @@ function updateOverlay(v) {
   root.classList.toggle("list-in", listIn > 0.01 && leave < 0.99);
   nav.show(v < at("shrink", 0.5) ? "" : v < at("turn", 0.5) ? "work" : v < at("core", 0.5) ? "brands" : page !== CARD_PAGE && v < at("contact", 0.1) ? "skills" : "about");
   const n = state.count, r = roll(v, n);
+  // (a phone: between two pictures the block under them fades, so its words never name the wrong one. With a mouse, roll.js does it)
+  if (root.classList.contains("small") && !root.classList.contains("rolls")) {
+    const c = Math.min(n, Math.max(0, r)), k = Math.min(n - 1, Math.round(c)), d = (c <= n - 1 ? dwell(c) : c) - k;
+    put("--near", (1 - smooth(0.12, 0.4, Math.abs(d))).toFixed(3));
+  }
   if (r < n - 0.5) setActive(Math.min(n - 1, Math.round(r)), Math.min(n - 1, Math.round(r)));
   else {
     const byKeys = root.classList.contains("by-keys") && tvs.list.contains(document.activeElement); // (the scroll then goes to the one it is on)
@@ -1005,7 +1028,28 @@ function updateOverlay(v) {
   // (on a phone, not while the wall has a skill or the card on, nor among the brands, where it is nowhere to be seen; and around those it need not be smooth)
   reel?.setWanted(!document.hidden && (room.open < 0 || r < 2.7) && !(quality.lean && (v > at("skills", 0.08) || (v > at("turn", 0.95) && v < at("core", 0.1)))));
   reel?.setEvery(quality.lean && v > at("turn", 0.5) ? 2 : 1);
+  if (root.classList.contains("by-keys")) rescueFocus();
 }
+/** with the keyboard: the control that has the focus may fade out with its stage (a film closed, the scroll moved on). Then the focus goes to the main control of what is on screen */
+const onScreen = (el) => !!el?.isConnected && !el.hidden && (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : getComputedStyle(el).visibility !== "hidden");
+const mainControl = () => (!els.hero.inert ? $(".hero [data-work]") : root.classList.contains("list-in") && onScreen(els.capOpen) ? els.capOpen : root.classList.contains("contact-on") && onScreen($(".contact__mail")) ? $(".contact__mail") : $(".brand"));
+function rescueFocus() {
+  const f = document.activeElement;
+  if (room.open >= 0 || root.classList.contains("from-tv") || root.classList.contains("closing")) return; // (a room opening or closing hands the focus on by itself)
+  if (!f || f === document.body || !f.closest(".caption,.index,.all,.tvs,.skills,.contact") || onScreen(f)) return;
+  mainControl()?.focus({ preventScroll: true });
+}
+// (where the keyboard was last: the browser starts the next Tab from there even once it is hidden or the film it was in has closed, and then finds nothing on screen)
+let lastFocus = null;
+addEventListener("focusin", (e) => { lastFocus = e.target; });
+addEventListener("pointerdown", () => { lastFocus = null; }, true);
+addEventListener("keydown", (e) => {
+  if (e.key !== "Tab" || document.activeElement !== document.body || !lastFocus || onScreen(lastFocus) || room.open >= 0 || nav.isOpen || film.isOpen) return;
+  const to = mainControl();
+  if (!to) return;
+  e.preventDefault();
+  to.focus({ preventScroll: true });
+}, true);
 
 // ---------- scroll + input ----------
 // the page decides where it opens (top, or a ?work= deep link): a restored scroll position would race it
@@ -1081,7 +1125,8 @@ function frame(t) {
   updateOverlay(state.v);
   const says = rolling.update(v, dt);
   const can = !!chip?.p.over && steps.can;
-  chip?.update(dt, says || (can && performance.now() - chip.p.at < 3000 ? steps.says() : ""), !!says || can);
+  const tvSays = chip ? tvChip() : "";
+  chip?.update(dt, says || (can && performance.now() - chip.p.at < 3000 ? steps.says() : "") || tvSays, !!says || can || !!tvSays);
   post?.({ type: "input", scroll: state.v, px: state.px, py: state.py, reduced: reducedMQ.matches, cx: room.cxT,
     tune: state.tune, off: state.off, rolls: rolling.on });
   if (params.has("debug")) hud({});
@@ -1091,7 +1136,8 @@ function frame(t) {
 // ---------- the other language ----------
 function rewrite() {
   if (!book || !state.items) return; // (it is not there yet: it will come in that one)
-  [theReel(), ...readCases()].forEach((it, i) => Object.assign(state.items[i], it));
+  const works = readCases(); // (first: it sets the reel's name in the new language, which theReel() reads)
+  [theReel(), ...works].forEach((it, i) => Object.assign(state.items[i], it));
   els.list.querySelectorAll("button").forEach((b, i) => { b.lastChild.nodeValue = ` ${state.items[i].short}`; });
   writeSound();
   writeHero();
@@ -1126,17 +1172,28 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-sound]")) toggleSound(e);
 });
 
-// ---------- the e-mail of the contact: it opens the mail program, and is copied too (for who has none) ----------
-let copied = 0;
+// ---------- the e-mail links: they open the mail program, and the address is copied too (for who has none) ----------
+// The control says so for 2 s: the contact in its status line; the others in their own words, and a hidden status line speaks for them
+const copied = new Map(); // control → { timer, node: its words, was: what they said }
+function sayCopied(a, status) {
+  const word = t("E-mail copied"), last = copied.get(a);
+  // (the stored words only while they are still in the page: a language switch rewrites the caption's link)
+  const node = (last?.node?.isConnected ? last.node : null) ?? (a.matches(".contact__mail") ? null : [...a.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim()));
+  const was = node && node === last?.node ? last.was : node?.nodeValue;
+  if (node) node.nodeValue = word;
+  status.textContent = word;
+  clearTimeout(last?.timer);
+  copied.set(a, { node, was, timer: setTimeout(() => {
+    copied.delete(a);
+    status.textContent = "";
+    if (node?.nodeValue === word) node.nodeValue = was; // (unless the language changed them meanwhile)
+  }, 2000) });
+}
 document.addEventListener("click", (e) => {
-  const mail = e.target.closest(".contact__mail");
-  if (!mail || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  const status = mail.parentNode.querySelector(".contact__status");
-  navigator.clipboard?.writeText(mail.getAttribute("href").replace(/^mailto:/, "")).then(() => {
-    status.textContent = t("E-mail copied");
-    clearTimeout(copied);
-    copied = setTimeout(() => { status.textContent = ""; }, 2000);
-  }, () => {}); // (not allowed: the mail program is enough)
+  const mail = e.target.closest('a[href^="mailto:"]');
+  if (!mail || !mail.closest(".hdr,.nav__more,.caption,.contact") || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const status = mail.matches(".contact__mail") ? mail.parentNode.querySelector(".contact__status") : $(".hdr__status");
+  navigator.clipboard?.writeText(mail.getAttribute("href").replace(/^mailto:/, "")).then(() => sayCopied(mail, status), () => {}); // (not allowed: the mail program is enough)
 });
 
 // ---------- boot ----------

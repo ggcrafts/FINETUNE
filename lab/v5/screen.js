@@ -105,7 +105,7 @@ export class Screen {
       const to = p.sub(u.hand).toVar(), pull = exp(dot(to, to).mul(-14)).mul(air.stir).toVar();
       cb.subAssign(to.mul(pull).mul(0.42).div(vec2(ASPECT, 1)));
       const flip = (v) => vec2(v.x, float(1).sub(v.y));
-      const off = cb.mul(u.aberr).mul(u.pure.oneMinus()).mul(k.mul(4).add(pull.mul(5))).mul(air.burst.mul(9).add(1));
+      const off = cb.mul(u.aberr).mul(u.pure.oneMinus()).mul(k.mul(4).mul(air.travel).add(pull.mul(5))).mul(air.burst.mul(9).add(1));
       const picOf = (sl) => {
         const cu = cb.mul(sl.fit).add(0.5);
         return right(sl, vec3(sample(sl, flip(cu.add(off))).r, sample(sl, flip(cu)).g, sample(sl, flip(cu.sub(off))).b).toVar());

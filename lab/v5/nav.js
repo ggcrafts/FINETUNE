@@ -29,7 +29,8 @@ export function createNav({ places, goTo, onToggle }) {
 
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]'), id = a?.hash.slice(1);
-    if (!places[id]) { if (open && e.target.closest(".nav")) toggle(false); return; }
+    // (the e-mail stays in view: it says there that the address was copied, main.js)
+    if (!places[id]) { if (open && e.target.closest(".nav") && !e.target.closest('a[href^="mailto:"]')) toggle(false); return; }
     e.preventDefault();
     toggle(false);
     goTo(places[id](), { immediate: a.classList.contains("skip") });

@@ -304,7 +304,7 @@ export function createCore(quality) {
     add(bolts, bolt).renderOrder = 4;
     // the wave it gives off when it has thought of something
     const wave = additive();
-    wave.colorNode = Fn(() => LIQUID.mul(pow(abs(normalView.z).oneMinus(), 5)).mul(u.shell))();
+    wave.colorNode = Fn(() => LIQUID.mul(pow(abs(normalView.z).oneMinus(), 9)).mul(u.shell))();
     shell = add(new THREE.SphereGeometry(1, 64, 40), wave);
     shell.position.y = BRAIN_Y;
     shell.renderOrder = 10;
@@ -470,15 +470,16 @@ export function createCore(quality) {
       u.zap.value = reduced ? 0 : damp(u.zap.value, hover * 0.95 + shock * 1.4 + Math.max(0, heat - 0.7), 10, dt);
       if (!reduced && Math.random() < dt * (0.12 + 1.8 * heat * heat)) flick = 0.25;
       flick = Math.max(0, flick - dt);
-      const dim = cool < 0 ? 1 : 1 - 0.8 * smooth(0.25, 1.1, cool) * (1 - smooth(1.9, 3.6, cool)); // (it breathes out)
+      const dim = cool < 0 ? 1 : 1 - 0.8 * smooth(0.1, 0.45, cool) * (1 - smooth(0.8, 1.5, cool)); // (it breathes out)
       u.jar.value = damp(u.jar.value, ((flick > 0 && Math.random() < 0.5 ? 0.55 : 1) + Math.sin(t * 1.7) * 0.05) * dim * (1 + 0.3 * heat), 18, dt);
       u.wall.value.lerp(light, 1 - Math.exp(-dt * 6));
       u.gaze.value.set(damp(u.gaze.value.x, px * 0.14, 6, dt), damp(u.gaze.value.y, py * 0.07, 6, dt));
       shellAge += dt;
       if (shell) {
-        shell.visible = !reduced && shellAge < 1.3;
-        shell.scale.setScalar(1.9 + 40 * shellAge ** 1.15);
-        u.shell.value = shellOf * 0.75 * (1 - shellAge / 1.3) ** 2;
+        // (a thin rim, gone before it reaches the wall)
+        shell.visible = !reduced && shellAge < 0.6;
+        shell.scale.setScalar(1.9 + 26 * shellAge ** 1.15);
+        u.shell.value = shellOf * 0.32 * (1 - shellAge / 0.6) ** 3;
       }
       // it turns to the pointer, and shakes as it boils
       const h = reduced ? 0 : heat * heat + shock * 0.5, beatIs = 1 + 0.06 * u.flash.value * (0.3 + heat);

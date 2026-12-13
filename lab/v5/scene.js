@@ -54,8 +54,8 @@ const DRUM_STEP = 0.5;   // angle between two screens (rad)
 const TURN = -1.7; // past the list (in viewports; below 0: the last of the brands): the view starts to turn, little by little, to how the LED wall's set is seen
 const ARRIVE = 1.05, LAND = 3.05; // past the list (in viewports): where the camera moves to the LED wall's set, and where it comes to rest there
 // the light round the screen in focus, and the pixels its edge comes apart in, age with it: a lamp's amber, a tube's phosphor, the LEDs' green
-// right after the skills, while the jar cools down: the colour of the LEDs, and of the liquid
-const ICE = { led: [0.12, 0.85, 1.05], liquid: [0.16, 0.95, 1.15] };
+// right after the skills, while the jar cools down: the colour of the LEDs (kept low, so the wall never goes pale), and of the liquid
+const ICE = { led: [0.05, 0.38, 0.48], liquid: [0.16, 0.95, 1.15] };
 const RIMS = [[1, 0.6, 0.27], [0.56, 0.93, 0.85], null];
 
 function makeDust(count) {
@@ -300,6 +300,9 @@ export async function createApp(opts) {
     // the scroll drags them: a screen that moves leaves them behind
     const speed = dt > 0 ? (S.v - vWas) / dt : 0;
     vWas = S.v;
+    // the colours of a picture split only while the list travels (1.2 viewports a second), never at rest
+    const goTravel = S.reduced || room ? 0 : Math.abs(speed) > 1.2 ? 1 : 0;
+    air.travel.value = damp(air.travel.value, goTravel, goTravel ? 18 : 8.5, dt);
     air.wind.value = damp(air.wind.value, S.reduced || room ? 0 : Math.max(-0.4, Math.min(0.4, -speed * 0.16)), 5, dt);
   }
 
@@ -323,10 +326,11 @@ export async function createApp(opts) {
       M.page = page;
     }
     if (M.cool >= 0) M.cool += dt;
-    const on = page >= 0 && page < CARD_PAGE, look = on ? looks[page] : M.cool >= 0 && M.cool < 2.4 ? ICE : null;
+    const on = page >= 0 && page < CARD_PAGE, look = on ? looks[page] : M.cool >= 0 && M.cool < 1.2 ? ICE : null;
     M.heat = damp(M.heat, on ? (page + 0.65) / n : 0, on ? 2 : 1.7, dt);
     M.tint = damp(M.tint, look ? 1 : 0, 3, dt);
-    const k = 1 - Math.exp(-dt * (on ? 4.5 : 2.2));
+    // (into the cool-down and out of it quickly: halfway from a skill's colour to ICE is a milky grey)
+    const k = 1 - Math.exp(-dt * (on || M.cool >= 0 ? 4.5 : 2.2));
     M.hue.lerp(M.goal.setRGB(...(look?.led || CALM)), k);
     M.liquid.lerp(M.goal.setRGB(...(look?.liquid || STILL)), k);
     M.jolt += dt;
@@ -334,7 +338,7 @@ export async function createApp(opts) {
     M.t += dt;
     wall.u.hue.value.copy(M.hue);
     // (from the last skill to the card it cools down first: all dark)
-    wall.turnTo(page === CARD_PAGE && M.cool >= 0 && M.cool < 1.5 ? DARK_PAGE : page, W.since < 0.8 ? W.click : null);
+    wall.turnTo(page === CARD_PAGE && M.cool >= 0 && M.cool < 0.6 ? DARK_PAGE : page, W.since < 0.8 ? W.click : null);
     // it shows where to click, until somebody does
     const wait = page === START_PAGE ? 1.2 : 5;
     if (page >= 0 && page !== CARD_PAGE && !S.reduced && !quality.touch && W.idle > wait + 1.2 && (page === START_PAGE || W.hand.on < 0.2)) { wall.hint(); W.idle = wait - (page === START_PAGE ? 1.6 : 4); }

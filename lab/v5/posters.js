@@ -29,11 +29,11 @@ export async function drawStart(portrait) {
   const lines = ["Click to", "interact"].map(t);
   const x0 = portrait ? 0.3 : 0.62, set = (s) => { g.font = `600 ${s * U}px ${HEAD}`; g.letterSpacing = `${-0.045 * s * U}px`; }, wide = (t) => g.measureText(t).width / U;
   set(1);
-  const size = portrait ? Math.min(1.36, (w - 2 * x0) / Math.max(...lines.map(wide))) : Math.min(2.02, (w - 2 * x0) / wide(lines[0]), 11.1 / wide(lines[1])); // (the second line has the pointer after it)
+  const size = portrait ? Math.min(1.36, (w - 2 * x0) / Math.max(...lines.map(wide))) : Math.min(2.02, (w - 2 * x0) / wide(lines[0]), (w - x0 - 0.9 - 1.65 - 0.5) / wide(lines[1])); // (the second line has the pointer after it: a gap, 10 pixels of 0.165, a margin)
   const lead = size * 0.98, top = (h - lead * (lines.length - 1)) / 2 + size * 0.33;
   g.fillStyle = "#fff"; set(size);
   lines.forEach((t, i) => g.fillText(t, x0 * U, (top + i * lead) * U));
-  const px = (portrait ? 0.1 : 0.165) * U, ax = (portrait ? Math.max(4.2, x0 + wide(lines[1]) + 0.12) : x0 + wide(lines[1]) + 0.5) * U, ay = (portrait ? 4.05 : 3.1) * U;
+  const px = (portrait ? 0.1 : 0.165) * U, ax = (portrait ? Math.max(4.2, x0 + wide(lines[1]) + 0.12) : x0 + wide(lines[1]) + 0.9) * U, ay = (portrait ? 4.05 : 3.1) * U;
   g.fillStyle = "#78D98A";
   ARROW.forEach((row, j) => [...row].forEach((c, i) => { if (c === "#") g.fillRect(ax + i * px, ay + j * px, px + 0.5, px + 0.5); }));
   return { bitmap: canvas.transferToImageBitmap(), box: [0, 0, w, h], spot: [Math.floor(ax / U), h - 1 - Math.floor(ay / U)] };

@@ -12,8 +12,8 @@ import { FLOOR_Y, portalDistance } from "./portal.js";
 
 export const CELL = 1 / 72; // a cell of the grid, in screen heights
 /** what moves the pixels: `move` 0 stills them (reduced motion), `wind` is how far the scroll drags them, `burst` a click that blows
- *  them off (it dies down), `stir` how fast the pointer moves */
-export const air = { move: uniform(1), wind: uniform(0), burst: uniform(0), stir: uniform(0) };
+ *  them off (it dies down), `stir` how fast the pointer moves, `travel` 1 while the list moves (the colours split only then) */
+export const air = { move: uniform(1), wind: uniform(0), burst: uniform(0), stir: uniform(0), travel: uniform(0) };
 const clock = time.mul(air.move);
 
 /** how worn the border is at a point of it, 0..1: in patches that wander along, and under the pointer */

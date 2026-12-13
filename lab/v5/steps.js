@@ -2,7 +2,7 @@
 // sets off the wall (led-wall.js, BLASTS), which brings the next. The scroll does it too, one turn of the wheel at a time.
 import { CARD_PAGE, START_PAGE, at, easeInOut, smooth, stepAt, stepOf } from "./timeline.js";
 import { glide, MORE } from "./roll.js";
-import { IDLE } from "./gesture.js";
+import { IDLE, wheelDelta } from "./gesture.js";
 import { calm } from "./quality.js";
 import { t } from "./lang.js";
 
@@ -59,10 +59,11 @@ export function createSteps({ lenis, state, unit, names, free, press, wheel, tou
       const i = goal < 0 && state.v < S[0] - 0.02 ? -1 : here();
       low = i - 1; high = i >= 0 && performance.now() - moved < HOLD ? i : i + 1;
     }
-    way += e.deltaY;
+    const dy = wheelDelta(e, false); // (in px, whatever unit the browser counts in)
+    way += dy;
     clearTimeout(timer);
     timer = setTimeout(settle, IDLE);
-    const edge = e.deltaY > 0 ? (v > S[high] ? high : -1) : v < S[low] ? low : -1;
+    const edge = dy > 0 ? (v > S[high] ? high : -1) : v < S[low] ? low : -1;
     if (edge >= 0) lenis.scrollTo(S[edge] * unit(), { programmatic: false });
   }, { passive: true });
   addEventListener("keydown", (e) => {

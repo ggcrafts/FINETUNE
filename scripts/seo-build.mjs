@@ -54,6 +54,7 @@ const abs = (rel = "") => SITE + "/" + rel.replace(/^\/+/, "");
 const C = JSON.parse(read(path.join(DIST, "v4", "content.json")));
 const TEMPLATE = read(path.join(ROOT, "public", "v4", "index.html")); // the source page (dist/v4/index.html becomes a redirect)
 const BUILT = new Date().toISOString().slice(0, 10);
+const PAGES_REV = "2026-12-13"; // bumped by hand when the text pages change (file dates are the checkout time on CI)
 
 /* ───────────── text helpers ───────────── */
 const tx = (v, l) => (v == null ? "" : typeof v === "string" ? v.trim() : ((v[l] || "").trim() || (v.en || "").trim() || (v.pt || "").trim()));
@@ -64,6 +65,8 @@ const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").
 const plain = (s) => String(s ?? "").trim().replace(/\s+[—–]\s+/g, ", ").replaceAll(" · ", ", ").replace(/\s+/g, " ");
 const period = (s) => (s = String(s || "").trim()) && (/[.!?]$/.test(s) ? s : s + ".");
 const unperiod = (s) => String(s || "").trim().replace(/\.$/, "");
+/** the first letter in lower case, unless the word is an acronym ("VFX", "HBO" stay) or a word that keeps its capital; "A VR film" becomes "a VR film" */
+const lc = (s) => (/^\p{Lu}(?:\p{Ll}|\s)/u.test(s) && !/^(I|Christmas|Natal)\b/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 /** whole sentences, as many as fit in n characters; never an ellipsis */
 function clip(s, n = 155) {
   const parts = plain(s).split(/(?<=[.!?])\s+/);
@@ -78,16 +81,18 @@ const SPLIT = /\s+(?:·|-|•)\s+/;
 const LBL = {
   en: { work: "Work", about: "About", skills: "Skills", tools: "Tools", client: "Client", year: "Year", role: "My role", roleShort: "Role", disc: "Disciplines",
     challenge: "Challenge", idea: "Idea", execution: "Execution", outcome: "Outcome", open: "Open case", next: "Next case",
-    selected: "Selected work", contact: "Contact", contactLabel: "// Contact", languages: "Languages", education: "Education", availability: "Availability", breakdown: "Breakdown", video: "Video",
-    image: "image", experience: "of experience", aboutTail: "Skills, software, work and contact.", and: "and", in: "in",
+    selected: "Selected work", contact: "Contact", languages: "Languages", education: "Education", availability: "Availability", breakdown: "Breakdown", video: "Video",
+    still: "still", of: "of", by: "By", experience: "of experience", aboutTail: "Skills, software, work and contact.", and: "and", in: "in",
     rings: { core: "Core: what I'm hired for", adjacent: "Adjacent: delivered at senior level", edge: "Edge: speeds up the pipeline" },
-    notFound: "This page does not exist.", home: "Back to the portfolio", profiles: "Profiles", cv: "About / CV", main: "Main" },
+    notFound: "This page does not exist.", home: "Back to the portfolio", profiles: "Profiles", cv: "About / CV", main: "Main",
+    remote: "Remote and international work.", print: "Save as PDF", more: "More work", brands: "Brands I've worked with" },
   pt: { work: "Trabalhos", about: "Sobre", skills: "Skills", tools: "Ferramentas", client: "Cliente", year: "Ano", role: "Meu papel", roleShort: "Função", disc: "Disciplinas",
     challenge: "Desafio", idea: "Ideia", execution: "Execução", outcome: "Resultado", open: "Abrir case", next: "Próximo case",
-    selected: "Trabalhos selecionados", contact: "Contato", contactLabel: "// Contato", languages: "Idiomas", education: "Formação", availability: "Disponibilidade", breakdown: "Breakdown", video: "Vídeo",
-    image: "imagem", experience: "de experiência", aboutTail: "Skills, software, trabalhos e contato.", and: "e", in: "em",
+    selected: "Trabalhos selecionados", contact: "Contato", languages: "Idiomas", education: "Formação", availability: "Disponibilidade", breakdown: "Breakdown", video: "Vídeo",
+    still: "imagem", of: "de", by: "Por", experience: "de experiência", aboutTail: "Skills, software, trabalhos e contato.", and: "e", in: "em",
     rings: { core: "Núcleo: o que me contratam para fazer", adjacent: "Adjacente: entrego em nível sênior", edge: "Diferencial: acelera o pipeline" },
     notFound: "Esta página não existe.", home: "Voltar ao portfólio", profiles: "Perfis", cv: "Sobre / CV", main: "Principal",
+    remote: "Trabalho remoto e internacional.", print: "Salvar em PDF", more: "Mais trabalhos", brands: "Marcas com que já trabalhei",
     // the discipline and role words the home's dictionary does not have (looked up first; Motion Design, VFX, 3D, WebGL and the like stay as written)
     disc_words: { "Project Direction": "Direção de projeto", "Video Production": "Produção de vídeo", Campaign: "Campanha", Study: "Estudo",
       "Creative Direction": "Direção criativa", "Opening Titles": "Aberturas", Automation: "Automação", "Music Video": "Videoclipe",
@@ -112,10 +117,13 @@ const extraLinks = String(A.links || "").split(/\s+/).map((s) => s.trim()).filte
 const profileLinks = [A.linkedin, A.behance, ...extraLinks].filter(Boolean);
 const usedTools = [...new Set([...skills.flatMap((s) => s.tools || []), ...jobs.flatMap((j) => j.tools || [])])].filter((id) => tools.has(id)).map((id) => tools.get(id).label);
 const UPDATED = (C.updated || new Date().toISOString()).slice(0, 10);
+const LATER = UPDATED > PAGES_REV ? UPDATED : PAGES_REV; // (About and the cases change with the database and with this script)
 /** an About fact by its English label ("Based in", "Working", "Experience") */
 const fact = (en, l) => { const f = (A.facts || []).find((x) => tx(x.label, "en") === en); return f ? { label: tx(f.label, l), value: tx(f.value, l) } : { label: "", value: "" }; };
 const bioHead = (l) => period(tx(A.bio, l).split(/\s+[—–]\s+/)[0]); // (the bio up to its dash: what the ID card on the wall says)
 const roleOf = (l) => tx(A.role, l); // "Senior 3D Motion Designer · Art Director"
+/** the education line, its dash said as parentheses: "Industrial Design (Visual Programming). Postgraduate…" */
+const edu = (l) => tx(A.education, l).replace(/\s+—\s+([^.]+)\./g, " ($1).");
 
 /* the Portuguese of the home's words (lab/v5/lang.js), also for the roles of content.json */
 let V5_PT = {};
@@ -234,7 +242,7 @@ function person(l) {
   const o = {
     "@type": "Person", "@id": PERSON_ID, name: NAME, givenName: NAME.slice(0, cut), familyName: NAME.slice(cut + 1), url: abs(), jobTitle: specialty(l),
     mainEntityOfPage: abs(l === "pt" ? "pt/about/" : "about/"),
-    description: [plain(tx(A.bio, l)), plain(tx(A.education, l))].filter(Boolean).join(" "),
+    description: [plain(tx(A.bio, l)), plain(edu(l))].filter(Boolean).join(" "),
     address: { "@type": "PostalAddress", addressLocality: "Curitiba", addressRegion: "PR", addressCountry: "BR" },
     knowsLanguage: [{ "@type": "Language", name: "Portuguese", alternateName: "pt" }, { "@type": "Language", name: "English", alternateName: "en" }],
     knowsAbout: [...skills.map((s) => tx(s.name, "en")), ...usedTools].filter(Boolean),
@@ -262,7 +270,11 @@ const fontPreload = (up) => `<link rel="preload" href="${up}assets/${FONT.grotes
 
 /* ───────────── shared page chrome ───────────── */
 const LOGO = `<svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 28.87A14.2 14.2 0 1 1 28.87 22" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.8 20.8V11.2h5.76M8.8 16h4.48M16.4 11.2h6.8M19.76 11.2v9.6" fill="none" stroke="currentColor" stroke-width="2.1"/><path class="logo__sq" d="M26.04 22.4 29.68 26.04 26.04 29.68 22.4 26.04Z"/></svg>`;
-const FAVICON = (TEMPLATE.match(/<link rel="icon"[^>]*>/) || [""])[0];
+// the icon as a file of its own (the same drawing as the data address of the source page), so that no page carries it inline
+const ICON_SVG = decodeURIComponent(((TEMPLATE.match(/<link rel="icon"[^>]*href="([^"]*)"/) || [, ""])[1]).replace(/^[^,]*,/, ""));
+if (!ICON_SVG.startsWith("<svg")) stop("favicon: no svg data address in public/v4/index.html");
+write("favicon.svg", ICON_SVG);
+const FAVICON = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
 
 /** the <head>. bare: a page out of search results (404): no canonical, no alternates, no share tags */
 function head({ l, title, desc, canonical, alt, ogImg, ogAlt, type = "website", data, up, extra = "", fonts, bare = false, htmlAttrs = "" }) {
@@ -312,8 +324,8 @@ function topbar(l, up, current, langHref, contactHref = "#contact") {
 }
 const linkedin = () => A.linkedin ? `<a href="${esc(A.linkedin)}" rel="me noopener">LinkedIn<i aria-hidden="true">↗</i></a>` : "";
 const behance = () => A.behance ? `<a href="${esc(A.behance)}" rel="me noopener">Behance<i aria-hidden="true">↗</i></a>` : "";
-/** the e-mail, big, with the two profiles under it */
-const reach = () => `${A.email ? `<a class="reach__mail" href="mailto:${esc(A.email)}">${esc(A.email)}</a>` : ""}<p class="reach__more">${linkedin()}${behance()}</p>`;
+/** the e-mail, big, with the two profiles under it (and on About, the button that prints the page as a CV) */
+const reach = (more = "") => `${A.email ? `<a class="reach__mail" href="mailto:${esc(A.email)}">${esc(A.email)}</a>` : ""}<p class="reach__more">${linkedin()}${behance()}${more}</p>`;
 function footer(l, up) {
   const L = LBL[l], home = l === "pt" ? up + "pt/" : up;
   const links = [A.email && `<a href="mailto:${esc(A.email)}">${esc(A.email)}</a>`, A.linkedin && `<a href="${esc(A.linkedin)}" rel="me noopener">LinkedIn</a>`,
@@ -335,9 +347,16 @@ function caseTitle(v) {
   const long = `${v.title}: ${unperiod(v.line)}${BRAND}`;
   return v.line.includes(": ") || long.length > 75 ? v.title + BRAND : long;
 }
-const caseDesc = (v, l) => [v.line, confirmed(v) && period(confirmed(v)), `${LBL[l].roleShort}: ${period(v.role)}`].filter(Boolean).join(" ");
+function caseDesc(v, l) {
+  const d = [v.line, confirmed(v) && period(confirmed(v)), `${LBL[l].roleShort}: ${period(v.role)}`].filter(Boolean).join(" ");
+  // a short one also says who made it, when that still fits in 155 characters
+  const city = fact("Based in", l).value.split(",")[0].trim();
+  const by = city ? ` ${LBL[l].by} ${NAME}, ${specialty(l)} ${LBL[l].in} ${city}.` : ""; // (no city in content.json: no byline, rather than " in .")
+  return by && d.length < 110 && (d + by).length <= 155 ? d + by : d;
+}
 const homeTitle = (l) => `${NAME} | ${specialty(l)} ${LBL[l].in} ${l === "pt" ? fact("Based in", l).value.split(",")[0].trim() : fact("Based in", l).value.split(",").slice(1).join(",").trim()}`;
-const homeDesc = (l) => { const w = fact("Working", l); return `${specialty(l)} ${LBL[l].in} ${fact("Based in", l).value}. ${bioHead(l)} ${w.label}: ${period(plain(w.value))}`; };
+// (the "Working" fact reads "Remote · International", which said as "Working: Remote, International." is a label, not a sentence)
+const homeDesc = (l) => `${specialty(l)} ${LBL[l].in} ${fact("Based in", l).value}. ${bioHead(l)} ${LBL[l].remote}`;
 const aboutTitle = (l) => `${LBL[l].cv} | ${NAME}, ${specialty(l)}`;
 const aboutDesc = (l) => `${NAME}, ${roleOf(l).split(/\s+·\s+/).join(` ${LBL[l].and} `)} ${LBL[l].in} ${fact("Based in", l).value}. ${fact("Experience", l).value} ${LBL[l].experience}. ${LBL[l].aboutTail}`;
 
@@ -347,10 +366,14 @@ function mediaBlock(j, v, up, l) {
   const poster = j.cover && !isVideo(j.cover) ? rel(up, sitePath(j.cover)) : "";
   if (e && e.kind === "iframe") return `<figure class="media"><iframe src="${esc(e.src)}" title="${title}, ${LBL[l].video}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></figure>`;
   if (e && e.kind === "video") return `<figure class="media"><video src="${rel(up, e.path)}"${poster ? ` poster="${poster}"` : ""} controls preload="metadata" playsinline aria-label="${title}"></video></figure>`;
-  if (poster) return `<figure class="media"><img src="${poster}" alt="${title}" loading="lazy"></figure>`;
+  if (poster) return `<figure class="media"><img src="${poster}" alt="${esc(v.line ? `${v.title}, ${lc(unperiod(v.line))}` : v.title)}" loading="lazy"></figure>`;
   return "";
 }
 const FLAG = new Set(["hbo-bff", "bravecto", "craneleap", "yes"]); // (the cases with a room of their own on the home)
+/** the facts the room shows under its picture (lab/v5/case-copy.js), but the role, which the page says already: { label, value, note } in a language */
+const ROOM_FACTS = new Set(["hbo-bff", "bravecto", "craneleap"]); // (YES! waits for its facts from the owner)
+const roomFacts = (j, l) => (ROOM_FACTS.has(j.id) ? (CASE_COPY[j.id]?.facts || []) : []).filter((f) => pick(f.label, "en") !== "Role")
+  .map((f) => ({ label: pick(f.label, l), value: String(pick(f.value, l) || "").trim(), note: String(pick(f.note, l) || "").trim().replace(/\n/g, ", ") }));
 function jobPage(j, idx, l) {
   const L = LBL[l], up = l === "pt" ? "../../../" : "../../", v = view(j, l);
   const base = (l === "pt" ? "pt/" : "") + `work/${j.id}/`, alt = abs((l === "pt" ? "" : "pt/") + `work/${j.id}/`);
@@ -362,7 +385,8 @@ function jobPage(j, idx, l) {
     creator: { "@id": PERSON_ID }, isPartOf: { "@id": WEBSITE_ID },
     ...(v.yearOk && /^\d{4}$/.test(v.year) ? { dateCreated: v.year } : {}),
     ...(v.clientOk ? { sourceOrganization: { "@type": "Organization", name: v.client } } : {}),
-    keywords: [...sk, ...tl, v.disciplines].filter(Boolean).join(", "),
+    // (one spelling of each: "Art Direction" comes from the skills and from the disciplines)
+    keywords: [...sk, ...tl, ...v.disciplines.split(/\s*,\s*/)].filter((k, n, all) => k && all.findIndex((x) => x.toLowerCase() === k.toLowerCase()) === n).join(", "),
     ...(og ? { image: isExt(og) ? og : abs(og) } : {}),
     ...(v.link ? { sameAs: v.link } : {}),
   };
@@ -378,12 +402,16 @@ function jobPage(j, idx, l) {
   const blocks = ["challenge", "idea", "execution", "outcome"].map((k) => [L[k], plain(tx(j[k], l))]).filter(([, s]) => s)
     .map(([h, s]) => `<section class="block"><h2>${h}</h2><p>${esc(s)}</p></section>`).join("\n    ");
   const facts = [[L.client, v.clientClash ? "" : v.client], [L.year, v.year], [L.role, v.role], [L.disc, v.disciplines]].filter(([, s]) => s)
-    .map(([k, s]) => `<div><dt>${k}</dt><dd>${esc(s)}</dd></div>`).join("");
-  const gallery = (j.gallery || []).filter((g) => g && !isExt(g) && !isVideo(g)).slice(0, 8)
-    .map((g, k) => `<img src="${rel(up, sitePath(g))}" alt="${esc(v.title)}, ${L.image} ${k + 1}" loading="lazy">`).join("");
+    .map(([k, s]) => `<div><dt>${k}</dt><dd>${esc(s)}</dd></div>`).join("")
+    + roomFacts(j, l).map((f) => `<div><dt>${esc(f.label)}</dt><dd>${f.value ? `${esc(f.value)}${f.note ? `<br><small>${esc(f.note)}</small>` : ""}` : esc(f.note)}</dd></div>`).join("");
+  const pics = (j.gallery || []).filter((g) => g && !isExt(g) && !isVideo(g)).slice(0, 8);
+  const picAlt = (k) => `${v.line ? `${v.title}, ${lc(unperiod(v.line))}` : v.title}: ${L.still} ${k + 1} ${L.of} ${pics.length}`;
+  const gallery = pics.map((g, k) => `<img src="${rel(up, sitePath(g))}" alt="${esc(picAlt(k))}" loading="lazy">`).join("");
   const bd = embed(j.breakdown);
+  // (its own poster: a picture of the gallery that is not the cover, which the film above already shows; with none, its first frame)
+  const bdPoster = (j.gallery || []).find((g) => g && !isExt(g) && !isVideo(g) && g !== j.cover);
   const breakdown = bd ? `<section class="block"><h2>${L.breakdown}</h2><div>${bd.kind === "video"
-    ? `<figure class="media" style="margin:0"><video src="${rel(up, bd.path)}"${j.cover && !isVideo(j.cover) ? ` poster="${rel(up, sitePath(j.cover))}"` : ""} controls preload="none" playsinline aria-label="${esc(v.title)}, ${L.breakdown}"></video></figure>`
+    ? `<figure class="media" style="margin:0"><video src="${rel(up, bd.path)}"${bdPoster ? ` poster="${rel(up, sitePath(bdPoster))}" preload="none"` : ' preload="metadata"'} controls playsinline aria-label="${esc(v.title)}, ${L.breakdown}"></video></figure>`
     : `<figure class="media" style="margin:0"><iframe src="${esc(bd.src)}" title="${esc(v.title)}, ${L.breakdown}" loading="lazy" allowfullscreen></iframe></figure>`}</div></section>` : "";
   const credits = [sk.length && `<section class="block"><h2>${L.skills}</h2><p>${esc(sk.join(" · "))}</p></section>`,
     tl.length && `<section class="block"><h2>${L.tools}</h2><p>${esc(tl.join(" · "))}</p></section>`].filter(Boolean).join("\n    ");
@@ -409,7 +437,7 @@ ${topbar(l, up, "work", `${up}${l === "pt" ? "" : "pt/"}work/${j.id}/`)}
     <p class="actions">${openBtn}${v.link ? ` <a class="link" href="${esc(v.link)}" rel="noopener">${esc(tx(j.link.label, l) || "View project")}<i aria-hidden="true">↗</i></a>` : ""}</p>
   </article>
   <section class="reach" id="contact" aria-labelledby="contact-label">
-    <h2 id="contact-label">${L.contactLabel}</h2>
+    <h2 id="contact-label"><span aria-hidden="true">// </span>${L.contact}</h2>
     ${reach()}
   </section>
 </main>
@@ -426,7 +454,7 @@ function aboutPage(l) {
   const L = LBL[l], up = l === "pt" ? "../../" : "../", base = l === "pt" ? "pt/about/" : "about/", alt = abs(l === "pt" ? "about/" : "pt/about/");
   const role = roleOf(l) || specialty(l), bio = plain(tx(A.bio, l));
   const title = aboutTitle(l);
-  const facts = [...(A.facts || []).map((f) => [tx(f.label, l), tx(f.value, l)]), [L.availability, tx(A.availability, l)], [L.languages, tx(A.languages, l)], [L.education, plain(tx(A.education, l))]]
+  const facts = [...(A.facts || []).map((f) => [tx(f.label, l), tx(f.value, l)]), [L.availability, tx(A.availability, l)], [L.languages, tx(A.languages, l)], [L.education, plain(edu(l))]]
     .filter(([k, s]) => k && s).map(([k, s]) => `<div><dt>${esc(k)}</dt><dd>${esc(s)}</dd></div>`).join("");
   let ring = "";
   const skillList = skills.map((s) => {
@@ -434,11 +462,13 @@ function aboutPage(l) {
     const tl = toolLabels(s.tools);
     return `${head}<li><h3>${esc(tx(s.name, l))}</h3>${tx(s.line, l) ? `<p>${esc(plain(tx(s.line, l)))}</p>` : ""}${tl.length ? `<small>${esc(tl.join(" · "))}</small>` : ""}</li>`;
   }).join("");
-  const workList = ordered.map((j) => { const v = view(j, l); return `<li><a href="${up}${l === "pt" ? "pt/" : ""}work/${j.id}/"><b>${esc(v.title)}</b><span>${esc(v.client || v.role)}</span><small>${esc(v.year)}</small></a></li>`; }).join("");
+  // (the client when content.json confirms it; otherwise his role, in the quieter style of the year)
+  const workList = (list) => list.map((j) => { const v = view(j, l); return `<li><a href="${up}${l === "pt" ? "pt/" : ""}work/${j.id}/"><b>${esc(v.title)}</b>${v.clientOk ? `<span>${esc(v.client)}</span>` : `<span class="role">${esc(v.role)}</span>`}<small>${esc(v.year)}</small></a></li>`; }).join("");
+  const selected = [...FLAG].map((id) => ordered.find((j) => j.id === id)).filter(Boolean), more = ordered.filter((j) => !FLAG.has(j.id));
   const contacts = [A.email && `<li><a class="row" href="mailto:${esc(A.email)}"><b>E-mail</b><span>${esc(A.email)}</span><small>→</small></a></li>`,
     ...profileLinks.map((u) => `<li><a class="row" href="${esc(u)}" rel="me noopener"><b>${esc(u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</b><span>${esc(u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</span><small>↗</small></a></li>`)].filter(Boolean).join("");
   const portrait = PORTRAIT ? `<figure class="portrait"><img src="${up}${PORTRAIT.src}" alt="${esc(portraitAlt(l))}" width="${PORTRAIT.w}" height="${PORTRAIT.h}"></figure>` : "";
-  const page = { "@type": "ProfilePage", "@id": abs(base), url: abs(base), name: title, inLanguage: l === "pt" ? "pt-BR" : "en", dateModified: UPDATED, mainEntity: { "@id": PERSON_ID } };
+  const page = { "@type": "ProfilePage", "@id": abs(base), url: abs(base), name: title, inLanguage: l === "pt" ? "pt-BR" : "en", dateModified: LATER, mainEntity: { "@id": PERSON_ID } };
   return `${head({ l, title, desc: aboutDesc(l), canonical: abs(base), alt, ogImg: OG_ABOUT[l], ogAlt: portraitAlt(l), type: "profile", up, data: [page, person(l), website] })}
 <body>
 ${topbar(l, up, "about", l === "pt" ? up + "about/" : up + "pt/about/")}
@@ -446,14 +476,17 @@ ${topbar(l, up, "about", l === "pt" ? up + "about/" : up + "pt/about/")}
   <header class="intro">
     <div><h1>${esc(NAME)}</h1>
     <p class="lead">${esc(role)}${bio ? `<br>${esc(bio)}` : ""}</p>
-    <div class="reach reach--top">${reach()}</div></div>
+    <div class="reach reach--top">${reach(`<button type="button" class="print" onclick="print()">${L.print}</button>`)}</div></div>
     ${portrait}
   </header>
   ${facts ? `<dl class="facts">${facts}</dl>` : ""}
   ${skillList ? `<section class="block"><h2>${L.skills}</h2><ul class="skills">${skillList}</ul></section>` : ""}
   ${usedTools.length ? `<section class="block"><h2>${L.tools}</h2><p>${esc(usedTools.join(" · "))}</p></section>` : ""}
-  <section class="block"><h2>${L.selected}</h2><ul class="list">${workList}</ul></section>
+  <section class="block"><h2>${L.brands}</h2><p class="brands">${esc(BRAND_NAMES.join(" · "))}</p></section>
+  <section class="block"><h2>${L.selected}</h2><ul class="list">${workList(selected)}</ul></section>
+  ${more.length ? `<section class="block"><h2>${L.more}</h2><ul class="list">${workList(more)}</ul></section>` : ""}
   <section class="block" id="contact"><h2>${L.contact}</h2><ul class="list">${contacts}</ul></section>
+  <p class="print-url">${abs(base)}</p>
 </main>
 ${footer(l, up)}
 </body>
@@ -506,10 +539,12 @@ function homeLists(h, l) {
   h = setInner(h, '<p class="all__names"', esc(BRAND_NAMES.join(", ") + "."), "p.all__names");
   const list = /(<aside class="index"[\s\S]*?<ol>)(<\/ol>)/;
   if (!list.test(h)) stop("home: the list of projects was not found in lab/v5/index.html");
-  return h.replace(list, (_, a, b) => a + ordered.map((j) => { const v = view(j, l); return `<li><a href="${pt ? "/pt" : ""}/work/${j.id}/">${esc([v.title, v.client, v.year].filter(Boolean).join(", "))}</a></li>`; }).join("") + b);
+  // (only the cases of the home's own list, in its order: the other jobs are on About)
+  const home = [...FLAG].map((id) => ordered.find((j) => j.id === id)).filter(Boolean);
+  return h.replace(list, (_, a, b) => a + home.map((j) => { const v = view(j, l); return `<li><a href="${pt ? "/pt" : ""}/work/${j.id}/">${esc([v.title, v.client, v.year].filter(Boolean).join(", "))}</a></li>`; }).join("") + b);
 }
 const textNodes = (h) => [...h.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/g, "").matchAll(/>([^<>]+)(?=<)|aria-label="([^"]+)"/g)].map((m) => unent(m[1] ?? m[2]).trim().replace(/\s+/g, " ")).filter(Boolean);
-const SAME_IN_BOTH = new Set([NAME, "FineTune", "Fine", "Tune", "Skills", "EN", "PT", "LinkedIn", "Behance", "3D & VFX", "// Reel 2026", "// Skills", A.email, "HBO Max", "Menu", "Software"]);
+const SAME_IN_BOTH = new Set([NAME, "FineTune", "Fine", "Tune", "Skills", "EN", "PT", "LinkedIn", "Behance", "3D & VFX", "// Reel 2026", "// Reel", "Motion Reel", "// Skills", A.email, "HBO Max", "Menu", "Software"]);
 function home(l) {
   const pt = l === "pt";
   const title = homeTitle(l), desc = homeDesc(l);
@@ -551,12 +586,12 @@ pages.push(["", "pt/", BUILT]);
 
 emit("about/index.html", "en", "about", aboutPage("en"));
 emit("pt/about/index.html", "pt", "about", aboutPage("pt"));
-pages.push(["about/", "pt/about/", UPDATED]);
+pages.push(["about/", "pt/about/", LATER]);
 
 ordered.forEach((j, i) => {
   emit(`work/${j.id}/index.html`, "en", "case", jobPage(j, i, "en"));
   emit(`pt/work/${j.id}/index.html`, "pt", "case", jobPage(j, i, "pt"));
-  pages.push([`work/${j.id}/`, `pt/work/${j.id}/`, UPDATED]);
+  pages.push([`work/${j.id}/`, `pt/work/${j.id}/`, LATER]);
 });
 
 // the version before this one: online, out of search results (no canonical: it is not a copy of the home)
@@ -603,22 +638,23 @@ ${pages.flatMap(([en, pt, mod]) => [en, pt].filter((p) => p != null).map((p) => 
 
 // llms.txt: a plain summary for language models (https://llmstxt.org), English, from the same facts as the pages
 {
-  const w = fact("Working", "en"), fl = ordered.filter((j) => FLAG.has(j.id)), rest = ordered.filter((j) => !FLAG.has(j.id));
+  const fl = ordered.filter((j) => FLAG.has(j.id)), rest = ordered.filter((j) => !FLAG.has(j.id));
   const caseLine = (j, full) => {
     const v = view(j, "en"), bits = full ? [v.clientOk && `Client: ${v.client}.`, v.yearOk && `Year: ${v.year}.`, v.role && `Role: ${period(v.role)}`].filter(Boolean) : [];
-    return `- [${v.title}](${abs(`work/${j.id}/`)}): ${[v.line, ...bits].join(" ")}`;
+    const facts = full ? roomFacts(j, "en").map((f) => `  - ${f.label}: ${[f.value, f.note].filter(Boolean).map(unperiod).join(". ")}.`) : [];
+    return [`- [${v.title}](${abs(`work/${j.id}/`)}): ${[v.line, ...bits].join(" ")}`, ...facts].join("\n");
   };
   const item = (label, value) => (value ? `- ${label}: ${plain(value)}` : null);
   const llms = [
     `# ${NAME}`, "",
-    `> ${plain(roleOf("en"))} in ${fact("Based in", "en").value}. ${bioHead("en")} ${w.label}: ${period(plain(w.value))}`, "",
+    `> ${roleOf("en").split(/\s+·\s+/).join(" and ")} in ${fact("Based in", "en").value}. ${bioHead("en")} ${LBL.en.remote}`, "",
     `- Site: ${abs()}`, `- Portuguese version: ${abs("pt/")}`, `- Site name: ${NAME} (FineTune)`,
     item("E-mail", A.email), item("LinkedIn", A.linkedin), item("Behance", A.behance),
-    item("Languages", tx(A.languages, "en")), item("Education", tx(A.education, "en")), item("Availability", tx(A.availability, "en")), "",
+    item("Languages", tx(A.languages, "en")), item("Education", edu("en")), item("Availability", tx(A.availability, "en")), "",
     "## Selected work", "", ...fl.map((j) => caseLine(j, true)), "",
     "## Brands he has worked with", "", BRAND_NAMES.join(", "), "",
     "## Skills", "", ...skills.map((s) => `- ${tx(s.name, "en")}: ${toolLabels(s.tools).join(", ")}`), "",
-    "## Pages", "", `- [${LBL.en.cv}](${abs("about/")})`, "",
+    "## Pages", "", `- [${LBL.en.cv}](${abs("about/")})`, `- [${LBL.pt.cv} (Portuguese)](${abs("pt/about/")})`, "",
     "## Optional", "", ...rest.map((j) => caseLine(j, false)), "",
   ].filter((x) => x != null).join("\n");
   write("llms.txt", llms);
@@ -686,14 +722,41 @@ for (const [file, re] of [["sitemap.xml", /<loc>([^<]+)<\/loc>|href="([^"]+)"/g]
   for (const m of read(path.join(DIST, file)).matchAll(re)) { const u = m[1] || m[2]; if (u.startsWith(SITE) && !fileOf(u)) bad(file, `address with no file: ${u}`); }
 }
 if (/—/.test(read(path.join(DIST, "llms.txt")))) bad("llms.txt", "em dash");
+if (/\.\.$|: \.$/m.test(read(path.join(DIST, "llms.txt")))) bad("llms.txt", "a line ends in '..' or ': .'");
 // the home's served words: brands, skills, the card, and no empty heading
 for (const p of INFO.filter((q) => q.kind === "home")) {
   const names = attr(p.html, /<p class="all__names"[^>]*>([^<]*)<\/p>/).replace(/\.$/, "").split(", ").filter(Boolean).length;
   const items = (attr(p.html, /<ul class="skills__all"[^>]*>([\s\S]*?)<\/ul>/).match(/<li>/g) || []).length;
   const cardOk = !!attr(p.html, /<p class="card__text"[^>]*>([^<]+)<\/p>/).trim();
-  const empty = [...p.html.matchAll(/<(h[12])\b[^>]*>([\s\S]*?)<\/\1>/g)].filter((m) => !m[2].replace(/<[^>]+>/g, "").trim()).map((m) => m[1]);
+  const empty = [...p.html.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/g)].filter((m) => !m[2].replace(/<[^>]+>/g, "").trim()).map((m) => m[1]);
   if (names !== BRAND_NAMES.length || items !== SKILLS.length || !cardOk || empty.length) bad(p.url, `home: ${names} brands, ${items} skills, card text ${cardOk ? "ok" : "missing"}${empty.length ? `, empty ${empty.join(", ")}` : ""}`);
   else console.log(`  home: ${names} brands, ${items} skills, card text ok (${p.l})`);
+}
+// the home's served list: the cases of its own list, each a page that is there
+for (const p of INFO.filter((q) => q.kind === "home")) {
+  const links = [...attr(p.html, /<aside class="index"[^>]*>([\s\S]*?)<\/aside>/).matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  if (links.length !== FLAG.size || links.some((u) => !fileOf(u, p.rel))) bad(p.url, `home: the served list has ${links.length} links (${FLAG.size} meant), or one leads to no file`);
+}
+// a fact label said as a sentence ("Working: Remote, International.") is not a description
+for (const p of INFO) for (const s of [p.desc, unent(attr(p.html, /<meta property="og:description" content="([^"]*)"/))]) if (/\b(Working|Atuação):/.test(s)) bad(p.url, `fact label in the description: "${s}"`);
+if (/\b(Working|Atuação):/.test(read(path.join(DIST, "llms.txt")))) bad("llms.txt", "fact label 'Working:' in the text");
+// the 2026 wording waits for the new main reel (content.json reels, kind "main", with a video)
+if (!(C.reels || []).some((r) => r.kind === "main" && String(r.video || "").trim())) for (const p of INFO.filter((q) => q.kind === "home")) if (p.html.includes("Reel 2026")) bad(p.url, "Reel 2026 on the home while the main reel is empty");
+// no empty heading on the other pages either, and the icon as a file, never inline
+for (const p of INFO) {
+  if (p.kind !== "home") for (const m of p.html.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/g)) if (!m[2].replace(/<[^>]+>/g, "").trim()) bad(p.url, `empty ${m[1]}`);
+  if (p.html.includes('href="data:image/svg')) bad(p.url, "icon written inline (data:image/svg)");
+}
+if (!fs.existsSync(path.join(DIST, "favicon.svg"))) bad("favicon.svg", "not written");
+// the pictures of the archive: every cover and gallery picture of a job the site shows is a file in dist
+{
+  let n = 0;
+  const shown = (C.jobs || []).filter((j) => j.id && (!j.hidden || FLAG.has(j.id) || j.id === "ggcrafts-ecomerce"));
+  for (const j of shown) for (const u of [j.cover, ...(j.gallery || [])]) {
+    if (typeof u !== "string" || !u || isExt(u) || isVideo(u)) continue;
+    n++; if (!fs.existsSync(path.join(DIST, sitePath(u)))) bad(`missing picture ${j.id}`, u);
+  }
+  console.log(`  [seo] pictures: ${n} checked`);
 }
 // a dash with no spaces in the database text is left as written, and said here
 for (const p of INFO) for (const m of p.html.replace(/<script\b[\s\S]*?<\/script>/g, "").matchAll(/[^\s>]{0,20}—[^\s<]{0,20}/g)) warn(`em dash left in ${p.url}: ${m[0]}`);
