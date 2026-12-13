@@ -2,6 +2,7 @@
 // don't compete with the images; the long texts stay in Portfolio Update (content.json), which also gives the
 // year, the link and the software of each project. Anything set here wins over what is there. { en, pt }: the two languages (lang.js).
 //   line: one plain sentence. role: for the list. facts: { label, value (big), note (small) }, in order.
+//   head: the title of its text page (scripts/seo-build.mjs; the home does not show it).
 //   tools: the software, when content.json does not say. films: their names. most: how many pictures (7, if not said).
 const ROLE = { en: "Role", pt: "Função" }, DELIVERY = { en: "Delivery", pt: "Entrega" }, FORMAT = { en: "Format", pt: "Formato" }, ART = { en: "Art direction", pt: "Direção de arte" };
 /** the last screen of the selected work: there is more to come */
@@ -9,6 +10,7 @@ export const SOON = { title: { en: "Under construction", pt: "Em construção" }
 export const CASE_COPY = {
   "hbo-bff": {
     title: "HBO Max",
+    head: { en: "HBO Max: VFX and opening titles", pt: "HBO Max: VFX e aberturas" },
     line: { en: "VFX and opening titles for three productions.", pt: "VFX e aberturas para três produções." },
     role: "VFX, 3D, motion design",
     facts: [
@@ -18,18 +20,22 @@ export const CASE_COPY = {
     ],
   },
   bravecto: {
+    head: { en: "Bravecto Experience: 360° VR film", pt: "Bravecto Experience: filme em VR 360°" },
     client: { en: "MSD Animal Health", pt: "MSD Saúde Animal" },
     line: { en: "A VR film that puts you in a ship the size of a flea.", pt: "Um filme em VR que coloca você em uma nave do tamanho de uma pulga." },
-    role: { en: "Art direction, 3D, VFX", pt: "Direção de arte, 3D, VFX" },
+    // (content.json: role "Project lead · Art Director · 3D scenes & lighting · Post & VFX"; execution: the team he led; facts: ~45,000 frames)
+    role: { en: "Project lead, art direction, 3D, VFX", pt: "Liderança do projeto, direção de arte, 3D, VFX" },
     facts: [
-      { label: FORMAT, value: { en: "360° VR", pt: "VR 360°" }, note: { en: "8K render, 60 fps", pt: "Render em 8K, 60 fps" } },
+      { label: FORMAT, value: { en: "360° VR", pt: "VR 360°" }, note: { en: "8K render, 60 fps, about 45,000 frames", pt: "Render em 8K, 60 fps, cerca de 45 mil frames" } },
       { label: DELIVERY, value: { en: "2 films", pt: "2 filmes" }, note: { en: "Up to 10 min each", pt: "Até 10 min cada" } },
       { label: { en: "Reach", pt: "Alcance" }, value: "50+ headsets", note: { en: "Clinics and vet congresses", pt: "Clínicas e congressos veterinários" } },
-      { label: ROLE, value: ART, note: { en: "Project lead, 3D, VFX", pt: "Liderança do projeto, 3D, VFX" } },
+      { label: ROLE, value: { en: "Project lead", pt: "Liderança do projeto" },
+        note: { en: "Art direction, 3D, VFX\nTeam: script, storyboard, modelling, animation", pt: "Direção de arte, 3D, VFX\nEquipe: roteiro, storyboard, modelagem, animação" } },
     ],
   },
   craneleap: {
     title: "Crane Craze",
+    head: { en: "Crane Craze: Magic Leap game trailer", pt: "Crane Craze: trailer de game para Magic Leap" },
     client: "Magic Leap",
     line: { en: "Game trailer built from the game's own 3D assets.", pt: "Trailer de game feito com os assets 3D do próprio jogo." },
     role: { en: "Art direction, 3D, VFX", pt: "Direção de arte, 3D, VFX" },
@@ -41,6 +47,7 @@ export const CASE_COPY = {
   },
   yes: {
     title: "YES! Diga Sim ao Mundo",
+    head: { en: "YES! Diga Sim ao Mundo: campaign spot", pt: "YES! Diga Sim ao Mundo: filme de campanha" },
     short: "YES!",
     client: "YES! Idiomas",
     year: "2022",

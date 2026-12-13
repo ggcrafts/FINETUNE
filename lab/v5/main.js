@@ -6,7 +6,7 @@
 
 import Lenis from "lenis";
 import { BRANDS_AT, CARD_PAGE, PACE, TOTAL, at, drop, forTouch, local, roll, smooth, stepAt, stepOf, viewportsForIndex } from "./timeline.js";
-import { pickQuality } from "./quality.js";
+import { calm, pickQuality } from "./quality.js";
 import { createReel } from "./reel.js";
 import { createCaseVideo } from "./case-video.js";
 import { drawText, fontsReady, layoutText } from "./case-text.js";
@@ -19,19 +19,27 @@ import { createChip } from "./chip.js";
 import { createSteps } from "./steps.js";
 import { createNav } from "./nav.js";
 import { createRoll } from "./roll.js";
+import { createGesture } from "./gesture.js";
 import { createFilm, filmsOf } from "./film.js";
 import { STAGES as LAYOUTS } from "./stages.js";
 import { CARD, TURNS, brandDrop, towerFov } from "./framing.js";
 
 const params = new URLSearchParams(location.search);
 const quality = pickQuality(params);
-const reducedMQ = params.has("calm") ? { matches: true } : matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMQ = { get matches() { return calm(); } }; // (quality.js: the setting, or ?calm)
 const $ = (s, r = document) => r.querySelector(s);
 const root = document.documentElement;
 /** the project that an address opens (?case=: as in the version before this one) */
 const asked = (p) => p.get("work") ?? p.get("case");
 
-const REEL = Array.from({ length: 8 }, (_, i) => `/assets/reel/clip-0${i + 1}.webm`);
+// each clip opens and closes on a fade through black: seconds skipped at its head and cut at its tail (clip-01 to clip-08, as
+// measured frame by frame), so the loop cuts from picture to picture. All zeros: the clips whole, as they were
+const REEL_TRIM = [[0.42, 0.3], [0.26, 0.3], [0.05, 0.3], [0.26, 0.56], [0.26, 0.3], [0.26, 0.3], [0.26, 0.3], [0.26, 0.3]];
+const REEL = REEL_TRIM.map(([head, tail], i) => ({ src: `/assets/reel/clip-0${i + 1}.webm`, head, tail }));
+const REEL_STILL = "/assets/reel/still.webp"; // (a frame of clip-01: on the screen until the video has its first picture)
+// the clips of the reel have no sound today (no audio stream in them): the sound control comes back, in the header only,
+// when this is set to true by hand, once they do
+const REEL_SOUND = false;
 const FLAGSHIPS = ["hbo-bff", "bravecto", "craneleap", "yes", "ggcrafts-ecomerce"];
 // short muted loops for the screens (6–10 s, ~1 MB). Provisional: cut here from the case's own video until
 // the real case clips come out of AE. A case without a loop cycles through its stills.
@@ -69,8 +77,13 @@ async function loadCases() {
 function readCases() {
     const C = book, copies = told(CASE_COPY), base = new URL(C.media || "../v3/", new URL("/v4/", location.origin));
     const A = C.about || {};
+    // the hero's facts line is the owner's own (content.json positioning.facts): the words in index.html only hold the place until then
+    if (C.positioning?.facts) document.querySelectorAll("[data-fact='hero']").forEach((el) => { el.textContent = txt(C.positioning.facts); });
     who = { name: A.name || "Luiz Gustavo Czaika", role: txt(A.role), bio: txt(A.bio).split(" — ")[0].replace(/[.,]?$/, "."),
       photo: A.portrait ? new URL(A.portrait, base).href : "" };
+    // what the card on the wall says, in words (scripts/seo-build.mjs writes the same into the served page)
+    const free = txt(A.availability).trim();
+    $(".card__text").textContent = `${who.name}. ${who.role}. ${who.bio}${free ? ` ${free.replace(/\.?$/, ".")}` : ""}`;
     const rolesOf = (s) => s.split(" · ").map((x) => t(x.trim()));
     const toolsOf = (ids) => (ids || []).map((id) => C.tools?.find((x) => x.id === id)).filter(Boolean)
       .map((x) => ({ label: x.label, mono: x.mono || x.label.slice(0, 2), icon: x.icon ? new URL(x.icon, base).href : "" }));
@@ -94,7 +107,8 @@ function readCases() {
       };
     };
     const cut = (C.reels || []).find((r) => r.kind === "main" && r.video) || (C.reels || []).find((r) => r.video);
-    if (cut) showreel = { title: txt(cut.name), films: filmsOf({ id: "reel", video: cut.video }, base) };
+    // main: the reel is the new main one, and then it is the first thing the hero offers (writeHero)
+    if (cut) showreel = { title: txt(cut.name), films: filmsOf({ id: "reel", video: cut.video }, base), main: cut.kind === "main" };
     const { title: more, line: coming } = told(SOON); // (a screen that opens nothing)
     const soon = { id: "soon", soon: true, title: more, short: more, listed: true, client: "", year: "", role: coming, line: "", facts: [], tools: [], slides: STILLS.soon, loop: LOOPS.soon, most: 1, tint: null, link: null, films: [], links: [] };
     const picks = FLAGSHIPS.map((id) => C.jobs.find((j) => j.id === id)).filter(Boolean).map(item);
@@ -131,6 +145,8 @@ function fail(reason) {
   console.warn("3D off, falling back to plain video:", reason);
   root.classList.add("no-gl");
   post = null;
+  worker?.terminate(); worker = null; // (a renderer that failed does not stay alive beside the flat page)
+  rolling.lay();
   flatBrands();
   reveal();
   showFlat();
@@ -142,8 +158,11 @@ let worker = null;
 async function startRenderer() {
   if (params.has("no3d")) return fail("asked for");
   const canvas = $("#gl");
-  // (phones and tablets: WebGL 2. In WebGPU the GPU of a real Android phone leaves holes in every solid thing, only its edges are drawn; ?webgpu tries it again)
-  const webgl = params.has("webgl") || ((touch.matches || quality.touch || quality.tier === "phone") && !params.has("webgpu"));
+  // WebGPU only where it has been seen to work: Chromium on a computer. Phones and tablets: WebGL 2 (in WebGPU the GPU of a real
+  // Android phone leaves holes in every solid thing, only its edges are drawn); Safari and Firefox: WebGL 2 too, until they are
+  // looked at. ?webgpu tries it anyway, ?webgl forces the other
+  const chromium = !!navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium");
+  const webgl = params.has("webgl") || (!params.has("webgpu") && (!chromium || touch.matches || quality.touch || quality.tier === "phone"));
   const common = { ...dims(), quality, forceWebGL: webgl, reducedMotion: reducedMQ.matches, reelFilm: !!showreel?.films.length,
     cases: state.items.slice(1, state.count).map(shown),
     works: state.items.slice(1).map(shown) };
@@ -166,7 +185,8 @@ async function startRenderer() {
       onPick: (p) => onMessage({ type: "pick", ...p }),
       onOpening: (t) => onMessage({ type: "opening", t }),
       onCard: (spot) => onMessage({ type: "card", spot }),
-      onTvs: (boxes) => onMessage({ type: "tvs", boxes }) });
+      onTvs: (boxes) => onMessage({ type: "tvs", boxes }),
+      onClosed: () => onMessage({ type: "closed" }) });
     post = (m) => app.handle(m);
     mainApp = app;
     if (params.has("debug")) window.__app = app;
@@ -245,6 +265,7 @@ function onMessage(m) {
   else if (m.type === "stats") hud(m);
   else if (m.type === "pick") onPick(m);
   else if (m.type === "lost") restartRenderer(m.message);
+  else if (m.type === "closed") closed();
 }
 
 // ---------- loading: a film leader counts down where the picture will be ----------
@@ -280,7 +301,7 @@ function hud(s) {
 const state = { v: 0, px: 0, py: 0, items: null, count: 1, active: -1, slot: -1, tv: -1, brand: -1, peek: -1, skill: -1, clip: null, fast: false };
 const els = {
   hero: $(".hero"), hint: $(".hint"), index: $(".index"), list: $(".index ol"),
-  cap: $(".caption"), capMeta: $(".cap__meta"), capTitle: $(".cap__title"), capRole: $(".cap__role"), capOpen: $(".cap__open"), capFilm: $(".cap__film"),
+  cap: $(".caption"), capAt: $(".cap__at"), capAtN: $(".cap__at-n"), capMeta: $(".cap__meta"), capTitle: $(".cap__title"), capRole: $(".cap__role"), capOpen: $(".cap__open"), capFilm: $(".cap__film"),
 };
 
 const theReel = () => ({ short: "Reel 2026", title: t("3D & VFX Reel 2026"), client: "FineTune", year: "2026", role: t("3D, VFX, compositing, motion"), films: showreel?.films || [] });
@@ -289,10 +310,17 @@ function buildIndex(works) {
   state.items = items;
   state.count = 1 + works.filter((w) => w.listed).length;
   els.list.innerHTML = items.slice(0, state.count).map((c, i) =>
-    `<li><button type="button" data-i="${i}"><span class="n">[${String(i).padStart(2, "0")}]</span> ${c.short}</button></li>`).join("");
+    `<li><button type="button" data-i="${i}"><span class="n">${c.soon ? "" : `[${String(i).padStart(2, "0")}]`}</span> ${c.short}</button></li>`).join("");
   els.list.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-i]");
-    if (b && !rolling.go(+b.dataset.i)) goTo(viewportsForIndex(+b.dataset.i, state.count));
+    if (!b) return;
+    const i = +b.dataset.i;
+    // the row in front acts: a project opens, the reel plays, "Under construction" has nothing to open; any other row rolls to its project
+    if (i === state.slot && i === state.active) {
+      if (i === 0) playFilm(0); else enterCase(i);
+      return;
+    }
+    if (!rolling.go(i)) goTo(viewportsForIndex(i, state.count));
   });
 }
 
@@ -435,8 +463,12 @@ function placeOf(i, from = "list") {
 
 // ---------- skills: the LED wall is tuned to them ----------
 const tuner = { box: $(".skills"), n: $(".skills__n"), name: $("#skillName"), line: $(".skills__line"), tools: $(".skills__tools"), proof: $(".skills__proof"),
-  list: $(".tuner ol") };
-const writeSkills = () => { tuner.list.innerHTML = skills.map((s, k) => `<li><button type="button" data-k="${k}">${s.short.replace("&", "&amp;")}</button></li>`).join(""); };
+  all: $(".skills__all"), list: $(".tuner ol") };
+const writeSkills = () => {
+  tuner.list.innerHTML = skills.map((s, k) => `<li><button type="button" data-k="${k}">${s.short.replace("&", "&amp;")}</button></li>`).join("");
+  // all four in words, for who does not see the wall (scripts/seo-build.mjs writes the same into the served page)
+  tuner.all.replaceChildren(...skills.map((s) => Object.assign(document.createElement("li"), { textContent: `${s.name}. ${s.line} ${s.tools.map((x) => x.label).join(", ")}.` })));
+};
 function buildSkills() {
   tuner.box.style.setProperty("--n", skills.length);
   writeSkills();
@@ -492,7 +524,7 @@ function setActive(i, slot, tv = -1) {
   if ((i === state.active && slot === state.slot && tv === state.tv && brand === state.brand) || !state.items) return;
   const same = i === state.active, at = slot === state.count;
   Object.assign(state, { active: i, slot, tv, brand });
-  els.list.querySelectorAll("button").forEach((b, j) => b.toggleAttribute("data-on", j === slot));
+  els.list.querySelectorAll("button").forEach((b, j) => { b.toggleAttribute("data-on", j === slot); if (j === slot) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
   for (const li of tvs.list.children) li.toggleAttribute("data-on", tv >= 0 && +li.dataset.tv === tv);
   post?.({ type: "feature", tile: at ? tileOf(i) : -1, tv, brand });
   els.cap.toggleAttribute("data-idle", i < 0);
@@ -507,23 +539,57 @@ function writeCaption() {
   const c = state.items[i], b = !c || brands[brand]?.i === i ? brands[brand] : null;
   const words = !at ? [[c.client, c.year], c.title, c.role] : b ? [c ? [!b.label.startsWith(c.short) && c.short, c.year] : [], b.label, c?.role]
     : c ? [[c.client, c.year], c.title, c.role] : [[], `${brands.length} ${t("brands")}`];
+  // (a phone: where in the list this is. The bar counts every entry, the number only those that open a case)
+  const n = state.count, opens = (x) => !x.soon, place = !at && i > 0 && c && opens(c) ? state.items.slice(1, i + 1).filter(opens).length : 0;
+  const two = (k) => String(k).padStart(2, "0");
+  els.capAt.hidden = at;
+  els.cap.style.setProperty("--list-at", at ? "0" : ((i + 1) / n).toFixed(3));
+  els.capAtN.textContent = place ? `${two(place)} / ${two(state.items.slice(1, n).filter(opens).length)}` : "";
   els.capMeta.textContent = words[0].filter(Boolean).join(", ");
   els.capTitle.textContent = words[1];
   els.capRole.textContent = words[2] || "";
-  els.capOpen.href = c?.id ? `?work=${c.id}` : "#";
-  els.capOpen.textContent = i === 0 ? `${soundWord()} ▶` : `${t("Open case")} →`;
-  els.capOpen.toggleAttribute("data-sound", i === 0);
-  els.capOpen.hidden = !!c?.soon;
-  els.capFilm.hidden = !c?.films?.length;
-  els.capFilm.firstChild.textContent = `${t(i === 0 ? "Watch reel" : "Watch film")} `;
+  // the reel plays, "Under construction" leads to an e-mail, a project opens
+  els.capOpen.href = c?.soon ? "mailto:lgczaika@gmail.com" : c?.id ? `?work=${c.id}` : "#";
+  els.capOpen.replaceChildren(t(i === 0 ? "Watch reel" : c?.soon ? "Let's talk" : "Open case"), glyph(i === 0 ? "▶" : "→"));
+  els.capOpen.toggleAttribute("data-soon", !!c?.soon);
+  els.capOpen.hidden = i === 0 && !showreel?.films.length;
+  els.capFilm.hidden = i === 0 || !c?.films?.length; // (on the reel the action above is that already)
+  els.capFilm.firstChild.textContent = `${t("Watch film")} `;
 }
+/** an arrow or a play sign beside a word: not read out, and not part of the word */
+function glyph(g) {
+  const i = document.createElement("i");
+  i.setAttribute("aria-hidden", "true");
+  i.textContent = g;
+  return i;
+}
+/** a phone, or a tablet held upright: the list of names gives way to one block at the foot (style.css, .small); its rows are not to be landed on */
+function setSmall() {
+  const on = phone() || (innerWidth <= 820 && innerHeight > 480);
+  root.classList.toggle("small", on);
+  els.list.querySelectorAll("button").forEach((b) => { if (on) b.tabIndex = -1; else b.removeAttribute("tabindex"); });
+}
+/** where an element is in the window, for the player to grow out of it */
+const boxOf = (el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
+/** the hero's two buttons: the reel goes first, in green, when it is the new main one; with no reel, only the work */
+function writeHero() {
+  const reelBtn = $("[data-reel]"), work = $("[data-work]"), has = !!showreel?.films.length, first = has && showreel.main;
+  reelBtn.hidden = !has;
+  reelBtn.className = first ? "btn" : "btn btn--quiet";
+  work.className = first ? "btn btn--quiet" : "btn";
+  if (first) work.before(reelBtn); else work.after(reelBtn);
+}
+if (params.has("debug")) window.__hero = (main) => { if (showreel) showreel.main = main; writeHero(); };
 /** scrolls to a place of the timeline (in viewports), out of the project first if one is open */
 function goTo(v, { immediate = false } = {}) {
   const inCase = room.open > 0;
   exitCase();
   clearTimeout(room.go);
   const far = Math.abs(v - state.v);
-  room.go = setTimeout(() => lenis.scrollTo(v * unit, immediate || reducedMQ.matches ? { immediate: true, force: true } : { duration: Math.min(2.6, 1.1 + far * 0.16), force: true }), inCase ? 560 : 0);
+  room.go = setTimeout(() => {
+    closed(); // (the list takes the scroll back first: Lenis's start() resets it, so it must come before the jump, not after)
+    lenis.scrollTo(v * unit, immediate || reducedMQ.matches ? { immediate: true, force: true } : { duration: Math.min(2.6, 1.1 + far * 0.16), force: true });
+  }, inCase ? 560 : 0);
 }
 
 /** without 3D: the pictures of the project in focus, as they are */
@@ -541,20 +607,25 @@ function showFlat() {
 const room = { layout: null, zoom: -1, open: -1, from: "list", home: -1, cxT: 0, count: 0, words: 0, snap: 0, dragged: false, closedAt: -1e9, go: 0 };
 const roomEls = {
   meta: $(".case__meta"), title: $(".case__title"), story: $(".case__story"), tags: $(".case__tags"),
-  link: $(".case__link"), stop: $(".case__stop"), count: $(".case__count"), next: $(".case__next"),
+  link: $(".case__link"), stop: $(".case__stop"), count: $(".case__count"), next: $(".case__next"), hint: $(".case__hint"), touch: $(".case__touch"),
 };
+const TOUCH_HINT = "ft5-swipe"; // (sessionStorage: the hint for a finger has been shown in this visit)
 const layoutOf = (c) => (post && !root.classList.contains("no-gl") && LAYOUTS[c.id]) || null;
-const monitorsFor = (c) => layoutOf(c)?.stops.length ?? Math.min(c.most, !c.listed ? Math.max(1, c.slides.length) : root.classList.contains("no-gl") ? c.slides.length : Math.max(3, (c.loop ? 1 : 0) + c.slides.length));
+// as many monitors as the job has pictures (its film counts as one): a picture is never shown twice
+const monitorsFor = (c) => layoutOf(c)?.stops.length ?? Math.min(c.most, root.classList.contains("no-gl") ? Math.max(1, c.slides.length) : Math.max(1, (c.loop && c.listed ? 1 : 0) + c.slides.length));
 
 /** from: the list or the index, whichever its thumbnail is in (if not said, the one on show) */
 function enterCase(i, { push = true, from = i >= state.count || state.slot === state.count ? "index" : "list" } = {}) {
   const c = state.items?.[i];
   if (!c || c.soon || i === 0 || room.open === i) return;
   clearTimeout(room.go);
+  closed(false);
   room.open = i; room.from = from; room.cxT = 0; room.count = monitorsFor(c); room.layout = layoutOf(c); room.zoom = -1;
   root.classList.toggle("own-layout", !!room.layout);
+  root.classList.remove("case-moved");
   updateCount();
   root.classList.toggle("one-pic", room.count < 2);
+  touchHint();
   if (push) history.pushState({ work: c.id }, "", `?work=${c.id}`);
   lenis.stop();
   // settle the list on this screen while its frame opens
@@ -599,10 +670,23 @@ function writeRoom() {
     el.firstChild.textContent = `${l.label} `;
     el.lastElementChild.textContent = l.film ? "▶" : "↗";
   });
+  // how to move and how to leave (with one picture there is nowhere to move to)
+  const one = room.count < 2;
+  roomEls.hint.textContent = t(one ? "Click outside to close" : "Drag or scroll · click outside to close");
+  roomEls.touch.textContent = t(one ? "Tap outside to close" : "Swipe · tap outside to close");
   $(".case__back").textContent = room.home >= 0 ? "← Skills" : t(from === "index" ? "← Brands" : "← All work");
   const ring = state.items.slice(1, from === "index" ? undefined : state.count).flatMap((o, k) => (o.soon ? [] : [k + 1])), nx = ring[(ring.indexOf(i) + 1) % ring.length];
-  roomEls.next.innerHTML = `${t("Next")}<span>: ${state.items[nx].short}</span> →`;
+  roomEls.next.replaceChildren(t("Next"), Object.assign(document.createElement("span"), { textContent: `: ${state.items[nx].short}` }), glyph("→"));
   roomEls.next.dataset.i = String(nx);
+}
+/** on a touch screen, the first project of the visit says how it works there, for 4 s or until the first swipe */
+function touchHint() {
+  clearTimeout(room.hintOff);
+  root.classList.remove("touch-hint");
+  if (!touch.matches) return;
+  try { if (sessionStorage.getItem(TOUCH_HINT)) return; sessionStorage.setItem(TOUCH_HINT, "1"); } catch { /* (shown each time, then) */ }
+  root.classList.add("touch-hint");
+  room.hintOff = setTimeout(() => root.classList.remove("touch-hint"), 4000);
 }
 /** for who asked for less motion: the room is cut to, through black, instead of opening up */
 const fadeIn = () => $("#gl").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease-out" });
@@ -633,6 +717,11 @@ function exitCase({ push = true, next = -1 } = {}) {
   root.classList.remove("up-close");
   stopPieces();
   if (push) history.pushState({}, "", location.pathname);
+  // the list's words stay away until the frame has shut on its picture (the renderer says when: "closed"), and the list holds still till then
+  const shutting = !!post && !reducedMQ.matches;
+  root.classList.toggle("closing", shutting);
+  clearTimeout(room.shut);
+  if (shutting) room.shut = setTimeout(closed, 1100); // (in case the renderer does not say)
   root.classList.remove("in-case");
   const tv = room.from === "index" ? tvs.list.querySelector(`li[data-on] .tv`) : null, inside = $(".case").contains(document.activeElement);
   if (tv && post && !reducedMQ.matches) { // (nothing over the wall until the camera is out of the TV)
@@ -646,12 +735,23 @@ function exitCase({ push = true, next = -1 } = {}) {
   post?.({ type: "exit", next: tileOf(next) });
   if (reducedMQ.matches) fadeIn();
   if (inside) (tv || els.capOpen).focus({ preventScroll: true });
-  lenis.start();
+  if (!shutting) lenis.start();
   const home = room.home;
   room.home = -1;
   if (home >= 0) room.go = setTimeout(() => cut(home), reducedMQ.matches ? 0 : 520);
 }
 
+/** the frame has shut (back: the list comes back now; false: a project opens again before it did) */
+function closed(back = true) {
+  clearTimeout(room.shut);
+  if (!root.classList.contains("closing")) return;
+  root.classList.remove("closing");
+  if (!back || room.open >= 0) return;
+  root.classList.add("reopen"); // (its words fade in, this once: otherwise they follow the scroll as they are)
+  clearTimeout(room.reopen);
+  room.reopen = setTimeout(() => root.classList.remove("reopen"), 400);
+  if (!nav.isOpen && !film.isOpen) lenis.start();
+}
 /** case → case: the frame closes on the thumbnail, the list rolls to the other one, and that one opens */
 function goToCase(i) {
   const { from, home } = room;
@@ -660,6 +760,7 @@ function goToCase(i) {
   room.home = home;
   room.go = setTimeout(() => {
     if (from === "index") return enterCase(i, { from }); // (the camera goes from one TV to the other)
+    closed(); // (as in goTo: Lenis restarts before the roll, or its start() would cut the roll short)
     lenis.scrollTo(placeOf(i, from) * unit, { duration: 0.6, immediate: reducedMQ.matches, force: true });
     room.go = setTimeout(() => enterCase(i, { from }), 620);
   }, 560);
@@ -744,6 +845,7 @@ function updateCount() {
   if (at?.title) { roomEls.stop.firstElementChild.textContent = t(at.title); roomEls.stop.lastElementChild.textContent = t(at.note); }
   root.classList.toggle("at-stop", !!at?.title);
   if (room.open > 0) tunePieces(k);
+  if (room.open > 0 && k !== 0) { root.classList.add("case-moved"); root.classList.remove("touch-hint"); } // (the hints have done their work)
   roomEls.count.textContent = `${String(k + 1).padStart(2, "0")} / ${String(room.count).padStart(2, "0")}`;
 }
 function browse(to, snapLater = true) {
@@ -757,11 +859,15 @@ function browse(to, snapLater = true) {
   if (snapLater) room.snap = setTimeout(() => { room.cxT = room.layout ? (way > 0 ? Math.ceil(room.cxT - 0.12) : Math.floor(room.cxT + 0.12)) : Math.round(room.cxT); updateCount(); }, room.layout ? 220 : 160);
 }
 
-addEventListener("wheel", (e) => {
-  if (room.open < 0 || nav.isOpen || film.isOpen) return;
-  e.preventDefault();
-  browse(room.cxT + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / (room.layout ? 620 : 380));
-}, { passive: false });
+// one turn of the wheel, or one stroke of a trackpad, brings the next picture to the front (a brush of 12 px does not); at the first
+// and the last there is nothing more that way
+createGesture({
+  on: () => room.open >= 0 && !nav.isOpen && !film.isOpen, start: 30, prevent: true,
+  step(dir) {
+    const to = dir > 0 ? Math.floor(room.cxT + 0.001) + 1 : Math.ceil(room.cxT - 0.001) - 1;
+    if (to >= 0 && to < room.count) browse(to, false);
+  },
+});
 let drag = null;
 addEventListener("keydown", () => root.classList.add("by-keys"), true);
 addEventListener("pointerdown", (e) => {
@@ -800,10 +906,17 @@ function jumpToCase(i) { lenis.scrollTo(placeOf(i) * unit, { immediate: true, fo
 
 document.addEventListener("click", (e) => {
   if (e.target.closest(".hdr")) return;
+  const reelBtn = e.target.closest("[data-reel]");
+  if (reelBtn) { e.preventDefault(); playFilm(0, boxOf(reelBtn)); return; }
   if (e.target.closest(".cap__film")) { playFilm(state.active); return; }
   if (e.target.closest("[data-film]")) { e.preventDefault(); playFilm(room.open); return; }
-  const open = e.target.closest(".cap__open:not([data-sound])");
-  if (open) { e.preventDefault(); enterCase(state.active); return; }
+  const open = e.target.closest(".cap__open");
+  if (open) {
+    if (open.hasAttribute("data-soon")) return; // (the e-mail opens)
+    e.preventDefault();
+    if (state.active === 0) playFilm(0); else enterCase(state.active);
+    return;
+  }
   if (e.target.closest(".case__back")) { e.preventDefault(); exitCase(); return; }
   const nb = e.target.closest(".case__next");
   if (nb) { e.preventDefault(); goToCase(+nb.dataset.i); return; }
@@ -822,7 +935,8 @@ document.addEventListener("click", (e) => {
   const spot = aim(e), tap = () => post?.({ type: "tap", ...spot }); // (elsewhere it stirs things up: scene.js)
   if (room.open < 0 && root.classList.contains("list-on") && state.slot < state.count) {
     const x = e.clientX / innerWidth, y = e.clientY / innerHeight, i = state.active;
-    const go = () => { if (i > 0 && !state.items[i].soon && x > 0.3 && x < 0.9 && y > 0.25 && y < 0.75) enterCase(i); else tap(); };
+    const mid = x > 0.3 && x < 0.9 && y > 0.25 && y < 0.75;
+    const go = () => { if (i > 0 && !state.items[i].soon && mid) enterCase(i); else if (i === 0 && mid && state.items[0].films?.length) playFilm(0); else tap(); };
     if (!post) return go();
     listClick = () => rolling.click(e) || (rolling.on ? tap() : go());
     post({ type: "pick", ...spot }); // (the play button is in the picture: the renderer knows)
@@ -835,11 +949,13 @@ const vars = {};
 /** a value for the style sheet (only when it changes: the whole page is styled anew each time) */
 const put = (name, x) => { if (vars[name] !== x) root.style.setProperty(name, vars[name] = x); };
 function updateOverlay(v) {
-  const heroOut = smooth(at("reel", 0.3), at("dive", 0.45), v);
+  // (on a phone the words are gone sooner: the dive goes on without them)
+  const heroOut = smooth(at("reel", 0.3), at("dive", touch.matches ? 0.2 : 0.45), v);
   els.hero.style.opacity = String(1 - heroOut);
   els.hero.style.transform = `translate3d(0, ${(-heroOut * 6).toFixed(2)}vh, 0)`;
-  els.hero.style.visibility = heroOut >= 1 ? "hidden" : "visible";
-  els.hint.style.opacity = String(1 - smooth(0.02, at("reel", 0.4), v));
+  els.hero.style.visibility = heroOut > 0.96 ? "hidden" : "visible";
+  els.hero.inert = heroOut > 0.5; // (its buttons, fading, can no longer be hit or reached)
+  els.hint.style.opacity = String((1 - smooth(0.02, at("reel", 0.4), v)) * 0.85);
   const listIn = smooth(at("shrink", 0.6), at("shrink", 1), v);
   // the brands hand over to the computer under them, then the LED wall's text comes in once the camera is there
   const leave = smooth(at("core", 0), at("core", 0.22), v);
@@ -902,7 +1018,10 @@ let unit = innerHeight, unitW = innerWidth;
 const sizeTrack = () => { track.style.height = `${(TOTAL + 1) * unit}px`; };
 sizeTrack();
 
-const lenis = new Lenis({ autoRaf: false, lerp: reducedMQ.matches ? 1 : 0.09, smoothWheel: !reducedMQ.matches });
+// (roll.js: while a turn of the wheel takes the list to a place, the same turn does not also scroll the page)
+let holdWheel = () => false;
+const lenis = new Lenis({ autoRaf: false, lerp: reducedMQ.matches ? 1 : 0.09, smoothWheel: !reducedMQ.matches,
+  virtualScroll: ({ event }) => { if (!holdWheel(event)) return true; if (event.cancelable) event.preventDefault(); return false; } });
 addEventListener("pointermove", (e) => {
   const { px, py } = aim(e);
   state.px = px; state.py = py;
@@ -917,6 +1036,7 @@ addEventListener("resize", () => {
   lenis.scrollTo(v * unit, { immediate: true, force: true });
   post?.({ type: "resize", ...dims() });
   rolling.lay();
+  setSmall();
   clearTimeout(room.relay);
   layTvs();
   root.classList.toggle("phone", phone());
@@ -943,9 +1063,10 @@ const nav = createNav({
 const chip = touch.matches ? null : createChip(root);
 const steps = createSteps({ lenis, state, unit: () => unit, names: () => skills.map((s) => s.name), press: () => post?.({ type: "press" }), wheel: !touch.matches && !quality.lean, touch: touch.matches,
   free: () => room.open < 0 && !nav.isOpen && !film.isOpen && !!post && !!state.items && !root.classList.contains("no-gl") });
-const rolling = createRoll({ root, lenis, state, unit: () => unit, p: chip?.p, off: touch.matches || quality.lean || root.classList.contains("no-gl") || params.has("no3d"), open: (i) => enterCase(i),
+const rolling = createRoll({ root, lenis, state, unit: () => unit, p: chip?.p, off: touch.matches || quality.lean || root.classList.contains("no-gl") || params.has("no3d"), open: (i) => (i === 0 ? playFilm(0) : enterCase(i)),
   end: () => steps.stop(0), beyond: () => steps.here() >= 0,
-  free: () => room.open < 0 && !nav.isOpen && !film.isOpen && !!post && !!state.items });
+  free: () => room.open < 0 && !nav.isOpen && !film.isOpen && !!post && !!state.items && !root.classList.contains("closing") });
+holdWheel = rolling.holds;
 
 let lastT = 0;
 function frame(t) {
@@ -973,6 +1094,7 @@ function rewrite() {
   [theReel(), ...readCases()].forEach((it, i) => Object.assign(state.items[i], it));
   els.list.querySelectorAll("button").forEach((b, i) => { b.lastChild.nodeValue = ` ${state.items[i].short}`; });
   writeSound();
+  writeHero();
   writeCaption();
   writeSkills();
   state.skill = -1;
@@ -987,20 +1109,34 @@ let reel = null;
 let caseVideo = null, wallVideo = null;
 function toggleSound(e) {
   e?.preventDefault();
-  if (!reel) return;
+  if (!reel || !REEL_SOUND) return;
   reel.setMuted(!reel.muted);
   root.classList.toggle("sound-on", !reel.muted);
   writeSound();
 }
 const soundWord = () => t(!reel || reel.muted ? "Sound on" : "Sound off"); // (what the button does)
 function writeSound() {
-  const label = soundWord();
-  if (state.active === 0) els.capOpen.textContent = `${label} ▶`;
+  if (!REEL_SOUND) return; // (the control stays hidden: there is nothing to hear)
+  const label = soundWord(), b = $(".hdr__sound");
   document.querySelectorAll("[data-sound-label]").forEach((el) => { el.textContent = label; });
-  $(".hdr__sound").setAttribute("aria-label", label);
+  b.hidden = false;
+  b.setAttribute("aria-label", label);
 }
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-sound]")) toggleSound(e);
+});
+
+// ---------- the e-mail of the contact: it opens the mail program, and is copied too (for who has none) ----------
+let copied = 0;
+document.addEventListener("click", (e) => {
+  const mail = e.target.closest(".contact__mail");
+  if (!mail || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const status = mail.parentNode.querySelector(".contact__status");
+  navigator.clipboard?.writeText(mail.getAttribute("href").replace(/^mailto:/, "")).then(() => {
+    status.textContent = t("E-mail copied");
+    clearTimeout(copied);
+    copied = setTimeout(() => { status.textContent = ""; }, 2000);
+  }, () => {}); // (not allowed: the mail program is enough)
 });
 
 // ---------- boot ----------
@@ -1008,6 +1144,9 @@ document.addEventListener("click", (e) => {
   fontsReady();
   startLang(rewrite);
   buildIndex(await loadCases());
+  setSmall();
+  writeHero();
+  writeSound();
   buildAll();
   buildSkills();
   requestAnimationFrame(frame);
@@ -1015,9 +1154,9 @@ document.addEventListener("click", (e) => {
   postCard();
   postTvs();
   reel = createReel(REEL, {
-    thrift: quality.lean,
-    onFrame(frame) {
-      if (post && !root.classList.contains("no-gl")) post({ type: "frame", frame }, [frame]);
+    thrift: quality.lean, still: REEL_STILL, probe: params.has("debug"),
+    onFrame(frame, still = false) {
+      if (post && !root.classList.contains("no-gl")) post({ type: "frame", frame, still }, [frame]);
       else frame.close?.();
     },
   });

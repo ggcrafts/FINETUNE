@@ -10,19 +10,20 @@ const PT = {
   "Skip to work": "Ir para os trabalhos", "Main": "Principal", "Work": "Trabalhos", "Brands": "Marcas", "About": "Sobre", "Let's talk": "Vamos conversar",
   "Sound on": "Ligar som", "Sound off": "Desligar som", "Close menu": "Fechar menu",
   // the hero
-  "Senior 3D": "Motion Designer", "Motion Designer": "3D Sênior", "Scroll": "Role",
+  "Senior 3D": "Motion Designer", "Motion Designer": "3D Sênior", "Scroll": "Rolar",
   "Cinematic CG, VFX and compositing for brands and entertainment.": "CG cinematográfico, VFX e composição para marcas e entretenimento.",
   // the list, the brands
   "Selected work": "Trabalhos selecionados", "Brands I've worked with": "Marcas com que já trabalhei", "brands": "marcas",
-  "Open case": "Abrir case", "Watch film": "Ver filme", "Watch reel": "Ver reel", "3D & VFX Reel 2026": "Reel 3D & VFX 2026", "3D, VFX, compositing, motion": "3D, VFX, composição, motion",
+  "Open case": "Abrir case", "All skills": "Todas as skills", "Watch film": "Ver filme", "Watch reel": "Ver reel", "3D & VFX Reel 2026": "Reel 3D & VFX 2026", "3D, VFX, compositing, motion": "3D, VFX, composição, motion",
   // the LED wall, the contact
   "Click to": "Clique para", "interact": "interagir",
-  "Contact": "Contato", "// Contact": "// Contato", "Find your": "Encontre seu", "motion.": "movimento.", "See": "Ver",
+  "Contact": "Contato", "// Contact": "// Contato", "E-mail copied": "E-mail copiado", "About / CV": "Sobre / CV", "Find your": "Encontre seu", "motion.": "movimento.", "See": "Ver",
   "AVAILABLE · REMOTE": "DISPONÍVEL · REMOTO", "OBSERVE. CREATE. REFINE.": "OBSERVAR. CRIAR. REFINAR.",
   "Motion Design & Creative Technology": "Motion Design & Tecnologia Criativa", "Curitiba, Brazil · © 2026": "Curitiba, Brasil · © 2026",
   // a project
   "← Brands": "← Marcas", "← All work": "← Trabalhos", "Next": "Próximo", "Previous": "Anterior", "View project": "Ver projeto", "picture": "imagem",
-  "Drag or scroll · click outside to close": "Arraste ou role · clique fora para fechar", "Role": "Função",
+  "Drag or scroll · click outside to close": "Arraste ou role · clique fora para fechar", "Click outside to close": "Clique fora para fechar",
+  "Swipe · tap outside to close": "Deslize · toque fora para fechar", "Tap outside to close": "Toque fora para fechar", "Role": "Função",
   "Playmat and GGBOX": "Playmat e GGBOX", "Site and banner": "Site e banner", "Carousel and stories": "Carrossel e stories", "Videos": "Vídeos",
   // the film player
   "Close": "Fechar", "Loading": "Carregando", "This film could not be loaded.": "Não foi possível carregar o filme.", "Previous film": "Filme anterior", "Next film": "Próximo filme",
@@ -35,12 +36,25 @@ const PT = {
 const KEY = "ft5-lang";
 const HOME = /^\/(pt\/)?(index\.html)?$/;
 const served = document.documentElement.lang.startsWith("pt"); // (its words are in Portuguese already)
-let now = new URLSearchParams(location.search).get("lang") || (served ? "pt" : "");
-try { if (now && !served) localStorage.setItem(KEY, now); else now ||= localStorage.getItem(KEY); } catch { /* (it is not kept, then) */ }
+// the address decides first: /pt/ is Portuguese, ?lang= is a choice (kept); on / the kept choice, or English
+const said = new URLSearchParams(location.search).get("lang");
+let now = said || (served ? "pt" : "");
+try { if (said) localStorage.setItem(KEY, said); else now ||= localStorage.getItem(KEY); } catch { /* (it is not kept, then) */ }
 if (now !== "pt") now = "en";
+/** the home's address for the language on show: /pt/ or /, with the rest of the address as it was (and no ?lang) */
+function readdress() {
+  if (!HOME.test(location.pathname)) return; // (the dev address /lab/v5/ stays as it is)
+  const q = new URLSearchParams(location.search);
+  q.delete("lang");
+  const rest = q.toString(), there = (now === "pt" ? "/pt/" : "/") + (rest ? "?" + rest : "") + location.hash;
+  if (there !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", there);
+}
+readdress();
 const BACK = served ? Object.fromEntries(Object.entries(PT).map(([en, pt]) => [pt, en])) : {};
 /** the English of some words of the page, if they are here */
 const english = (s) => BACK[s] ?? (PT[s] ? s : "");
+/** a word with an arrow or a play sign stuck to it: the sign apart, so that the word is found (new markup has it in an <i>) */
+const GLYPH = /^([→←↓▶↗] )?(.*?)( [→←↓▶↗])?$/;
 
 export const lang = () => now;
 /** these English words of the page, in the language it is in */
@@ -59,8 +73,10 @@ function collect() {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
   for (let n = walk.currentNode; n; n = walk.nextNode()) {
     if (n.nodeType === 3) {
-      const en = english(n.nodeValue.trim().replace(/\s+/g, " "));
-      if (en) marks.push({ set: (s) => (n.nodeValue = s), en, pre: n.nodeValue.match(/^\s*/)[0], post: n.nodeValue.match(/\s*$/)[0] });
+      if (n.parentNode.closest("[data-fact]")) continue; // (the owner's own words, from content.json, in both languages)
+      const s = n.nodeValue.trim().replace(/\s+/g, " "), [, lead = "", word, trail = ""] = s.match(GLYPH);
+      const whole = english(s), en = whole || english(word);
+      if (en) marks.push({ set: (x) => (n.nodeValue = x), en, pre: n.nodeValue.match(/^\s*/)[0] + (whole ? "" : lead), post: (whole ? "" : trail) + n.nodeValue.match(/\s*$/)[0] });
     } else {
       const en = english(n.getAttribute("aria-label"));
       if (en) marks.push({ set: (s) => n.setAttribute("aria-label", s), en, pre: "", post: "" });
@@ -68,12 +84,29 @@ function collect() {
   }
 }
 function write() {
-  document.documentElement.lang = now === "pt" ? "pt-BR" : "en";
+  const html = document.documentElement;
+  html.lang = now === "pt" ? "pt-BR" : "en";
+  // the tab's title and the page's own address follow the language (the served home carries both titles)
+  const title = html.dataset[now === "pt" ? "titlePt" : "titleEn"];
+  if (title) document.title = title;
+  if (HOME.test(location.pathname)) {
+    const page = (now === "pt" ? "/pt/" : "/");
+    const canonical = document.querySelector("link[rel=canonical]"), og = document.querySelector("meta[property='og:url']");
+    if (canonical) canonical.href = new URL(page, canonical.href).href;
+    if (og) og.content = new URL(page, og.content).href;
+  }
   for (const { set, en, pre, post } of marks) set(pre + t(en) + post);
+  // the links to the text pages go to those in the language on show
+  for (const a of document.querySelectorAll("a[href]")) {
+    const m = a.getAttribute("href").match(/^\/(?:pt\/)?((?:about|work)\/.*)$/);
+    if (m) a.setAttribute("href", (now === "pt" ? "/pt/" : "/") + m[1]);
+  }
+  // the controls are links to the page in the other language (a new tab follows them); a plain click switches in place
+  const toPt = now !== "pt";
   for (const b of document.querySelectorAll("[data-lang]")) {
-    const other = now === "pt" ? "English" : "Português";
-    b.lang = now === "pt" ? "en" : "pt-BR";
-    if (b.matches(".lang")) { b.dataset.lang = now; b.setAttribute("aria-label", other); } else b.textContent = other;
+    b.lang = toPt ? "pt-BR" : "en";
+    if (b.tagName === "A") { b.setAttribute("href", toPt ? "/pt/" : "/"); b.hreflang = toPt ? "pt-BR" : "en"; }
+    if (b.matches(".lang")) { b.dataset.lang = now; b.setAttribute("aria-label", toPt ? "Mudar para português" : "Switch to English"); } else b.textContent = toPt ? "Português" : "English";
   }
 }
 /** onChange(): the rest of the page has to be written again. Call it once everything in index.html is there */
@@ -82,9 +115,11 @@ export function startLang(onChange) {
   write();
   document.addEventListener("click", (e) => {
     if (!e.target.closest("[data-lang]")) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // (a new tab or window: the link takes it there)
+    e.preventDefault();
     now = now === "pt" ? "en" : "pt";
     try { localStorage.setItem(KEY, now); } catch { /* (it is not kept, then) */ }
-    if (HOME.test(location.pathname)) history.replaceState(history.state, "", (now === "pt" ? "/pt/" : "/") + location.search.replace(/([?&])lang=\w+&?/, "$1").replace(/[?&]$/, "") + location.hash);
+    readdress();
     write();
     onChange();
   });

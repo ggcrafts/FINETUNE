@@ -1,7 +1,9 @@
 // FineTune V5 lab — the end of the page goes by clicks on the LED wall: its invitation, the four skills, the contact. A click
 // sets off the wall (led-wall.js, BLASTS), which brings the next. The scroll does it too, one turn of the wheel at a time.
 import { CARD_PAGE, START_PAGE, at, easeInOut, smooth, stepAt, stepOf } from "./timeline.js";
-import { glide, IDLE, MORE } from "./roll.js";
+import { glide, MORE } from "./roll.js";
+import { IDLE } from "./gesture.js";
+import { calm } from "./quality.js";
 import { t } from "./lang.js";
 
 const ONE = 1.2, LAST = 2.6; // seconds from one to the next; to the contact, which waits for the brain to cool down
@@ -12,7 +14,6 @@ const HOLD = 900;            // ms before the wheel goes on to the one after
  *  is over it. press(): sets the wall off. wheel: does the scroll stop at each? touch: it is all done by scrolling, without the invitation */
 export function createSteps({ lenis, state, unit, names, free, press, wheel, touch }) {
   const stops = () => { const n = names().length; return n ? [at("wall", touch ? 0.16 : 0.5), ...names().map((_, k) => stepAt("skills", k, n)), at("contact", 0.95)] : []; };
-  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   let goal = -1, until = 0, last = -AGAIN, moved = -HOLD, cold = -1e5; // (goal: the step it is on its way to, −1: none; moved: when it set off, or got to the invitation; cold: when the brain began to cool down)
 
   /** the step it is at (−1: not there yet) */

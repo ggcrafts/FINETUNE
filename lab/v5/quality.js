@@ -21,6 +21,14 @@ export function pickQuality(params = new URLSearchParams(location.search)) {
   return { ...PROFILES[tier], touch };
 }
 
+let reduce = null;
+/** less motion, please: the visitor's setting, or ?calm in the address (to see here what those visitors get). For the page only
+ *  (the renderer is told by it); the query is made once, on the first ask */
+export function calm() {
+  reduce ??= { asked: new URLSearchParams(location.search).has("calm"), query: matchMedia("(prefers-reduced-motion: reduce)") };
+  return reduce.asked || reduce.query.matches;
+}
+
 /** has a mirror (a reflector node) drawn only every `n` frames: what is in it is blurred, and one frame old at the most or so */
 export function sparing(refl, n = 1, without = () => []) {
   const base = refl.reflector, draw = base.updateBefore;

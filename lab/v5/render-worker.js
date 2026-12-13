@@ -14,7 +14,8 @@ self.onmessage = async (e) => {
         onPick: (p) => self.postMessage({ type: "pick", ...p }),
         onOpening: (t) => self.postMessage({ type: "opening", t }),
         onCard: (spot) => self.postMessage({ type: "card", spot }),
-        onTvs: (boxes) => self.postMessage({ type: "tvs", boxes }) });
+        onTvs: (boxes) => self.postMessage({ type: "tvs", boxes }),
+        onClosed: () => self.postMessage({ type: "closed" }) });
       self.postMessage({ type: "ready", backend: app.backend });
       for (const q of queue.splice(0)) app.handle(q);
     } catch (err) {
@@ -23,6 +24,6 @@ self.onmessage = async (e) => {
     return;
   }
   if (app) app.handle(m);
-  else if (m.frame) m.frame.close?.(); // not ready yet: drop video frames, keep the rest
+  else if (m.frame && !m.still) m.frame.close?.(); // not ready yet: drop video frames, keep the rest (and the reel's still)
   else queue.push(m);
 };

@@ -95,9 +95,12 @@ const KINDS = {
     };
   },
   behance({ id }, say) {
-    const el = frame(`https://www-ccv.adobe.io/v1/player/ccv/${id}/embed?bgcolor=%2305090E&autoplay=true&api_key=BehancePro2View`, "autoplay; fullscreen; encrypted-media");
+    const src = `https://www-ccv.adobe.io/v1/player/ccv/${id}/embed?bgcolor=%2305090E&autoplay=true&api_key=BehancePro2View`;
+    const el = frame(src, "autoplay; fullscreen; encrypted-media");
     el.allowFullscreen = true;
     el.addEventListener("load", () => say({ ready: true }));
+    // (a frame that could not be loaded still says "load" in Chromium: the same address, asked once at the same moment, is refused then)
+    fetch(src, { mode: "no-cors", credentials: "omit" }).catch(() => say({ failed: true }));
     return { el, own: true };
   },
 };
@@ -124,7 +127,7 @@ export function createFilm({ calm = () => false, onToggle = () => {} } = {}) {
   const $ = (s) => box.querySelector(s), does = (k) => $(`[data-do="${k}"]`);
   const el = { inner: $(".film__box"), title: $(".film__title"), pick: $(".film__pick"), pic: $(".film__pic"), stage: $(".film__stage"), wait: $(".film__wait"), bar: $("input"), now: $("output"), all: $(".film__bar output:last-of-type") };
   const shape = (ar) => { if (ar > 0) el.stage.style.setProperty("--ar", ar.toFixed(4)); };
-  const F = { list: [], k: 0, p: null, title: "", poster: "", time: 0, length: 0, playing: false, ready: false, muted: false, held: false, seeking: 0, idle: 0, late: 0, open: false };
+  const F = { list: [], k: 0, p: null, title: "", poster: "", time: 0, length: 0, playing: false, ready: false, failed: false, soft: false, muted: false, held: false, seeking: 0, idle: 0, late: 0, open: false, back: null };
   const iPhone = () => !el.inner.requestFullscreen && HTMLVideoElement.prototype.webkitEnterFullscreen;
 
   function draw() {
@@ -140,10 +143,24 @@ export function createFilm({ calm = () => false, onToggle = () => {} } = {}) {
     box.toggleAttribute("data-playing", F.playing);
     box.toggleAttribute("data-ready", F.ready);
   }
+  /** it did not come: says so, and the way out is where the keyboard is. soft: only slow or offline so far, so a late "ready" still counts */
+  function failed(soft = false) {
+    clearTimeout(F.late);
+    Object.assign(F, { failed: true, soft, ready: false, playing: false });
+    el.wait.textContent = t("This film could not be loaded.");
+    does("close").focus({ preventScroll: true });
+    draw();
+  }
   function say(m) {
-    if (m.failed) { el.wait.textContent = t("This film could not be loaded."); clearTimeout(F.late); return; }
+    if (F.failed) {
+      if (!(F.soft && m.ready)) return;
+      Object.assign(F, { failed: false, soft: false }); // (it came after all: the picture shows and the buttons work again)
+      el.wait.textContent = "";
+    }
+    if (m.failed) return failed();
     if (m.time !== undefined && performance.now() < F.seeking) delete m.time; // (it has not got there yet)
     if (m.ar) { F.list[F.k].ar = m.ar; shape(m.ar); delete m.ar; }
+    if (m.ready && !F.ready) { el.wait.textContent = ""; clearTimeout(F.late); } // (a frame with its own buttons says nothing more after this)
     Object.assign(F, m);
     if (F.playing && F.time > 0) { box.setAttribute("data-started", ""); el.wait.textContent = ""; clearTimeout(F.late); }
     draw();
@@ -151,7 +168,7 @@ export function createFilm({ calm = () => false, onToggle = () => {} } = {}) {
   function load(k) {
     const f = F.list[k];
     F.p?.stop?.();
-    Object.assign(F, { k, time: 0, length: 0, playing: false, ready: false });
+    Object.assign(F, { k, time: 0, length: 0, playing: false, ready: false, failed: false, soft: false });
     box.removeAttribute("data-started");
     shape(f.ar || 16 / 9);
     const p = F.p = KINDS[f.kind](f, (m) => { if (F.p === p) say(m); });
@@ -161,9 +178,11 @@ export function createFilm({ calm = () => false, onToggle = () => {} } = {}) {
     el.pick.hidden = F.list.length < 2;
     el.pick.querySelector("span").textContent = `${k + 1}/${F.list.length}`;
     does("full").hidden = !!p.own || !(el.inner.requestFullscreen || (iPhone() && f.kind === "file"));
-    el.wait.textContent = p.own ? "" : t("Loading");
+    el.wait.textContent = t("Loading");
     clearTimeout(F.late);
-    F.late = setTimeout(() => { if (F.ready) el.wait.textContent = ""; }, 4000);
+    // offline, or nothing after 8 s: it is not coming
+    if (!navigator.onLine) setTimeout(() => { if (F.p === p) failed(true); });
+    else F.late = setTimeout(() => { if (F.p === p && !F.ready) failed(true); }, 8000);
     p.mute?.(F.muted);
     if (f.kind === "file") p.play();
     draw();
@@ -185,7 +204,7 @@ export function createFilm({ calm = () => false, onToggle = () => {} } = {}) {
   };
   function open({ films, title, poster = "", start = 0, from = null }) {
     if (F.open || !films?.length) return;
-    Object.assign(F, { list: films, title, open: true, muted: false, from });
+    Object.assign(F, { list: films, title, open: true, muted: false, from, back: document.activeElement });
     el.stage.style.backgroundImage = poster ? `linear-gradient(rgba(5,9,14,.72),rgba(5,9,14,.72)),url("${poster}")` : "";
     box.showModal();
     load(start);
@@ -216,6 +235,8 @@ export function createFilm({ calm = () => false, onToggle = () => {} } = {}) {
     F.p = null; F.open = going = false;
     box.close();
     onToggle(false);
+    if (F.back?.isConnected && F.back !== document.body) F.back.focus({ preventScroll: true }); // (back where it was opened from)
+    F.back = null;
     if (!popped && history.state?.film) { api.leaving = true; history.back(); }
   }
 

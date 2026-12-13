@@ -76,7 +76,7 @@ function makeDust(count) {
 }
 
 export async function createApp(opts) {
-  const { canvas, quality, onStats = () => {}, onPick = () => {}, onLost = () => {}, onOpening = () => {}, onTvs = () => {}, onCard = () => {} } = opts;
+  const { canvas, quality, onStats = () => {}, onPick = () => {}, onLost = () => {}, onOpening = () => {}, onTvs = () => {}, onCard = () => {}, onClosed = () => {} } = opts;
   let { width, height, dpr } = opts;
   if (quality.touch) forTouch();
 
@@ -829,8 +829,10 @@ export async function createApp(opts) {
 
     // ---- into / out of the project room ----
     const eGoal = C.ET === 1 && (!tv || !tvs.ready || (T.z >= 1 && before)) ? 1 : 0;
+    const wasE = C.E;
     if (S.reduced) C.E = eGoal; // (the page fades it in)
     C.E = eGoal > C.E ? Math.min(eGoal, C.E + dt * C.pace / OPEN_S) : Math.max(eGoal, C.E - dt * C.pace / (CLOSE_S + (C.stage ? 0.35 * Math.min(1, C.far) : 0)));
+    if (wasE > 0 && C.E <= 0 && C.ET === 0) onClosed(); // (the frame has shut on the list: the page brings its words back)
     C.R = C.ET > 0 && C.E > 0.4 ? Math.min(1, C.R + dt * C.pace / 0.8) : Math.max(0, C.R - dt * C.pace / 0.2);
     const opening = C.E > 0 && C.E < 1;
     for (const s of screens) s.u.clip.value = opening ? -1 : 0;

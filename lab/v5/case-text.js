@@ -1,4 +1,4 @@
-// FineTune V5 lab — the words of a project (page side): a title, one sentence, a few facts and the software.
+// FineTune V5 lab — the words of a project (page side): a title, one sentence, a few facts and the software (its names, in words).
 // They are set here, drawn into one picture, and the renderer hangs that picture in the room (room-text.js),
 // so the camera moves them like everything else in it.
 //
@@ -7,7 +7,7 @@
 import { frameHeight, roomPictureY } from "./framing.js";
 import { t } from "./lang.js";
 
-const PEARL = "#E9F0F4", MIST = "#9BAAB5", GREEN = "#78D98A", LINE = "#2B3944";
+const PEARL = "#E9F0F4", MIST = "#9BAAB5", GREEN = "#78D98A";
 const HEAD = '"Space Grotesk", sans-serif', BODY = '"Inter", sans-serif', MONO = '"IBM Plex Mono", monospace';
 const ATLAS = 2048;  // width of the picture the words are drawn into
 const SS = 2;        // its pixels per CSS pixel
@@ -36,15 +36,18 @@ function wrap(text, width, font, spacing) {
 /**
  * Sets a case for a view of W × H CSS pixels: { panels, … } in those pixels.
  * seen: how much of that height is in sight (a phone's address bar may be over the rest).
- * A panel is { x, y, w, h, delay, marks, links }, marks being the bits of text and the icons to draw in it.
+ * A panel is { x, y, w, h, delay, marks, links }, marks being the bits of text to draw in it.
  */
 export function layoutText(c, W, H, seen = H) {
-  const cells = [...c.facts, ...(c.tools.length ? [{ label: "Software", tools: c.tools }] : [])];
+  // the software as it is stored for the job, every name in words (readable without pointing at anything)
+  const soft = c.tools.length ? [{ label: "Software", note: c.tools.map((x) => x.label).join(", "), soft: true }] : [];
+  const cells = [...c.facts, ...soft];
   if (W >= H) return set(c, W, H, cells, Math.min(17, Math.max(13, H * 0.0178)));
-  // a phone: as big as fits over the arrows; the role goes first (the list shows it too)
+  // a phone: as big as fits over the arrows; if it does not, the software goes first, then the role (the list shows it too)
+  const without = (...drop) => cells.filter((f) => !(drop.includes("soft") && f.soft) && !(drop.includes("role") && f.label === t("Role")));
   let L;
-  for (const [fs, full] of [[14, true], [13, true], [13, false], [12, false]]) {
-    L = set(c, W, H, full ? cells : cells.filter((f) => f.label !== t("Role")), fs);
+  for (const [fs, cut] of [[14, []], [13, []], [12, []], [13, ["soft"]], [12, ["soft"]], [12, ["soft", "role"]]]) {
+    L = set(c, W, H, without(...cut), fs);
     if (L.bottom < seen - 70) break;
   }
   return L;
@@ -79,18 +82,21 @@ function set(c, W, H, cells, fs) {
         p.links.push({ x: -8, y: p.h - 8, w: measure(mono, spacing)(t) + 16, h: small + 18, href: l.url });
         p.h += small * 1.6;
       },
-      icons: (tools) => {
-        const g = fs * (portrait ? 0.4 : 0.5); // on a phone they shrink to stay in one row
-        const s = portrait ? Math.max(22, Math.min(fs * 2.1, (w + g) / tools.length - g)) : fs * 2.3, per = Math.max(1, Math.floor((w + g) / (s + g) + 1e-3));
-        tools.forEach((tool, i) => p.marks.push({ tool, s, x: (i % per) * (s + g), y: p.h + Math.floor(i / per) * (s + g) }));
-        p.h += Math.ceil(tools.length / per) * (s + g) - g;
-      },
     });
   };
 
   // ---- the project ----
   const colW = portrait ? (avail - gap) / 2 : Math.min(fs * 11.5, (avail - cells.length * gap) / (cells.length + 1.9));
-  const rowW = cells.length * (colW + gap);
+  // the software in three lines at most, any other fact in five: such a cell may grow by a fifth, taken from the title's column
+  const rows = (f, w) => (f.value ? wrap(f.value, w, `600 ${fs * 1.3}px ${HEAD}`, -0.015 * fs * 1.3).length : 0) + (f.note ? wrap(f.note, w, `400 ${fs * 0.9}px ${BODY}`, 0).length : 0);
+  const widths = cells.map((f) => {
+    const most = f.soft ? 3 : 5;
+    if (portrait || rows(f, colW) <= most) return colW;
+    for (let w = colW; w <= colW * 1.2; w += 2) if (rows(f, w) <= most) return w;
+    return colW * 1.2;
+  });
+  const lefts = widths.map((_, i) => widths.slice(0, i).reduce((a, w) => a + w + gap, 0));
+  const rowW = widths.reduce((a, w) => a + w + gap, 0);
   const head = column(pad, top, portrait ? avail : Math.min(fs * 25, avail - rowW), 0);
   const meta = [c.client, c.year].filter(Boolean).join(", ");
   if (meta) head.label(meta);
@@ -104,51 +110,18 @@ function set(c, W, H, cells, fs) {
   cells.forEach((f, i) => {
     const k = portrait ? i % 2 : i;
     if (portrait && k === 0 && i) { y += rowH + fs * 1.15; rowH = 0; }
-    const p = column(portrait ? pad + k * (colW + gap) : W - pad - rowW + gap + k * (colW + gap), y, portrait && k === 0 && i === cells.length - 1 ? avail : colW, (i + 1) * 0.08);
+    const p = column(portrait ? pad + k * (colW + gap) : W - pad - rowW + gap + lefts[i], y, portrait && k === 0 && i === cells.length - 1 ? avail : widths[i], (i + 1) * 0.08);
     p.label(f.label);
     if (f.value) p.value(f.value);
     if (f.note) p.note(f.note, f.value ? MIST : PEARL);
-    if (f.tools) p.icons(f.tools);
     rowH = Math.max(rowH, p.h);
     panels.push(p);
   });
   return { W, H, panels, bottom: y + rowH, scrim: top - (portrait ? 40 : H * 0.075) };
 }
 
-// ---- the software icons: the site's own (one colour); the ones without a drawing get their letters ----
-const icons = new Map();
-function icon(url) {
-  if (!icons.has(url)) icons.set(url, fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then(async (svg) => {
-    const img = new Image(); // (a size of its own, or not every browser draws it)
-    img.src = URL.createObjectURL(new Blob([svg.replace(/<svg/, '<svg width="96" height="96"')], { type: "image/svg+xml" }));
-    await img.decode();
-    URL.revokeObjectURL(img.src);
-    const pic = document.createElement("canvas"), g = pic.getContext("2d");
-    pic.width = pic.height = 96;
-    g.drawImage(img, 0, 0, 96, 96);
-    g.globalCompositeOperation = "source-in";
-    g.fillStyle = PEARL;
-    g.fillRect(0, 0, 96, 96);
-    return pic;
-  }).catch((e) => { console.warn("software icon", url, e); return null; }));
-  return icons.get(url);
-}
-function drawTool(g, m, pic) {
-  const { s } = m;
-  g.beginPath();
-  g.roundRect(m.x + 0.5, m.y + 0.5, s - 1, s - 1, s * 0.2);
-  g.fillStyle = "#10181F"; g.fill();
-  g.strokeStyle = LINE; g.stroke();
-  if (pic) { const d = s * 0.54; g.drawImage(pic, m.x + (s - d) / 2, m.y + (s - d) / 2, d, d); return; }
-  g.fillStyle = PEARL; g.font = `600 ${s * 0.42}px ${HEAD}`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText(m.tool.mono, m.x + s / 2, m.y + s * 0.53);
-  g.textAlign = "left"; g.textBaseline = "alphabetic";
-}
-
 /** draws the panels into one picture: resolves to { bitmap, quads } for the renderer */
 export async function drawText(L) {
-  const marks = L.panels.flatMap((p) => p.marks);
-  const pics = new Map(await Promise.all(marks.filter((m) => m.tool?.icon).map(async (m) => [m, await icon(m.tool.icon)])));
   await fontsReady();
   // shelves: the panels side by side, as many as fit, then the next row
   const M = 4, shelves = [];
@@ -171,7 +144,6 @@ export async function drawText(L) {
     g.scale(SS, SS);
     for (const m of p.marks) {
       if ("letterSpacing" in g) g.letterSpacing = `${(m.spacing || 0).toFixed(2)}px`;
-      if (m.tool) { drawTool(g, m, pics.get(m)); continue; }
       g.font = m.font; g.fillStyle = m.color;
       g.fillText(m.t, m.x, m.y);
     }
