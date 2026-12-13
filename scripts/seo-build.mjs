@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
@@ -109,9 +110,16 @@ function ogImage(name, mediaPath, { top = 0.5 } = {}) {
     return out;
   } catch (e) { warn(`share image failed for ${name}: ${String(e.message).split("\n")[0]}`); return src; }
 }
-const OG_HOME = ogImage("home", P.poster || (ordered[0] && ordered[0].cover));
-const OG_ABOUT = A.portrait ? ogImage("about", A.portrait, { top: 0.22 }) : OG_HOME;
-const OG_JOB = new Map(ordered.map((j) => [j.id, (j.cover && ogImage("work-" + j.id, j.cover)) || OG_HOME]));
+// the home's and About's own picture: the ID card, laid out for a shared link (made by lab/v5/source/share/card.html), in each
+// language; its address changes with it, so that a new one is not taken for the old. Without it: the reel's poster, the portrait
+function card(l) {
+  const rel = `assets/brand/share-${l}.jpg`, file = path.join(DIST, rel);
+  return fs.existsSync(file) ? `${rel}?v=${createHash("md5").update(fs.readFileSync(file)).digest("hex").slice(0, 8)}` : "";
+}
+const OG_REEL = ogImage("home", P.poster || (ordered[0] && ordered[0].cover));
+const OG_HOME = { en: card("en") || OG_REEL, pt: card("pt") || card("en") || OG_REEL };
+const OG_ABOUT = { en: card("en") || (A.portrait ? ogImage("about", A.portrait, { top: 0.22 }) : OG_REEL), pt: card("pt") || card("en") || OG_REEL };
+const OG_JOB = new Map(ordered.map((j) => [j.id, (j.cover && ogImage("work-" + j.id, j.cover)) || OG_HOME.en]));
 
 /* ───────────── structured data ───────────── */
 const PERSON_ID = abs("#person");
@@ -137,7 +145,7 @@ const FONTS = (TEMPLATE.match(/<link rel="preconnect"[\s\S]*?display=swap" rel="
 
 function head({ l, title, desc, canonical, alt, ogImg, type = "website", data, up, extra = "", fonts = FONTS }) {
   const other = l === "en" ? "pt" : "en";
-  const ogAbs = ogImg ? (isExt(ogImg) ? ogImg : abs(ogImg)) : "";
+  const ogAbs = ogImg ? (isExt(ogImg) ? ogImg : abs(ogImg)) : "", sized = /^(og\/|assets\/brand\/share-)/.test(ogImg || ""); // (those are 1200 × 630)
   return `<!DOCTYPE html>
 <html lang="${l === "pt" ? "pt-BR" : "en"}">
 <head>
@@ -157,7 +165,7 @@ function head({ l, title, desc, canonical, alt, ogImg, type = "website", data, u
 <meta property="og:url" content="${canonical}">
 <meta property="og:locale" content="${l === "pt" ? "pt_BR" : "en_US"}">
 <meta property="og:locale:alternate" content="${other === "pt" ? "pt_BR" : "en_US"}">
-${ogAbs ? `<meta property="og:image" content="${ogAbs}">\n<meta property="og:image:alt" content="${esc(title)}">\n` : ""}<meta name="twitter:card" content="summary_large_image">
+${ogAbs ? `<meta property="og:image" content="${ogAbs}">\n${sized ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' : ""}<meta property="og:image:alt" content="${esc(title)}">\n` : ""}<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(clip(desc, 200))}">
 ${ogAbs ? `<meta name="twitter:image" content="${ogAbs}">\n` : ""}<meta name="theme-color" content="#05090E">
@@ -278,7 +286,7 @@ function aboutPage(l) {
     ...profileLinks.map((u) => `<li><a class="row" href="${esc(u)}" rel="me noopener"><b>${esc(u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</b><span>${esc(u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</span><small>↗</small></a></li>`)].filter(Boolean).join("");
   const portrait = A.portrait ? `<figure class="portrait"><img src="${rel(up, sitePath(A.portrait))}" alt="${esc(NAME)}" width="960" height="1200"></figure>` : "";
   const page = { "@type": "ProfilePage", "@id": abs(base), url: abs(base), name: title, inLanguage: l === "pt" ? "pt-BR" : "en", dateModified: UPDATED, mainEntity: { "@id": PERSON_ID } };
-  return `${head({ l, title, desc: `${NAME}, ${role}. ${bio}`, canonical: abs(base), alt, ogImg: OG_ABOUT, type: "profile", up, data: [page, person(l), website] })}
+  return `${head({ l, title, desc: `${NAME}, ${role}. ${bio}`, canonical: abs(base), alt, ogImg: OG_ABOUT[l], type: "profile", up, data: [page, person(l), website] })}
 <body>
 ${topbar(l, up, "about")}
 <main>
@@ -313,7 +321,7 @@ function home(l) {
   const [, inHead, body] = V5_PAGE.match(/<head>([\s\S]*?)<\/head>([\s\S]*)$/);
   // what the page itself loads (its scripts, styles and fonts); the rest of the head is written again
   const loads = [...inHead.matchAll(/<link\b[^>]*>|<script\b[^>]*>[\s\S]*?<\/script>/g)].map((m) => m[0]).filter((x) => !x.includes('rel="icon"'));
-  const top = head({ l, title, desc, canonical: abs(pt ? "pt/" : ""), alt: abs(pt ? "" : "pt/"), ogImg: OG_HOME, up: null, fonts: "", data: [website, person(l)] })
+  const top = head({ l, title, desc, canonical: abs(pt ? "pt/" : ""), alt: abs(pt ? "" : "pt/"), ogImg: OG_HOME[l], up: null, fonts: "", data: [website, person(l)] })
     .replace("<html ", '<html class="loading" ').replace('initial-scale=1">', 'initial-scale=1, viewport-fit=cover">').replace("</head>", () => `${loads.join("\n")}\n</head>`);
   let h = body;
   if (pt) {
@@ -365,7 +373,7 @@ fs.rmSync(path.join(DIST, "lab"), { recursive: true });
 write("static/page.css", read(path.join(ROOT, "scripts", "seo", "page.css")));
 
 // 404 (GitHub Pages serves /404.html for any missing path; absolute links on purpose)
-write("404.html", `${head({ l: "en", title: `404 — ${NAME}`, desc: LBL.en.notFound, canonical: abs("404.html"), alt: abs("404.html"), ogImg: OG_HOME, up: "/", data: [website] })
+write("404.html", `${head({ l: "en", title: `404 — ${NAME}`, desc: LBL.en.notFound, canonical: abs("404.html"), alt: abs("404.html"), ogImg: OG_HOME.en, up: "/", data: [website] })
   .replace('<link rel="alternate" hreflang', '<meta name="robots" content="noindex">\n<link rel="alternate" hreflang')}
 <body>
 ${topbar("en", "/", "").replace('href="#lang"', 'href="/pt/"')}
