@@ -30,6 +30,10 @@ export function createReel(sources, { onFrame, thrift = false, still = "", probe
   const hasVF = typeof VideoFrame === "function";
   const hasRVFC = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
   const clip = (el) => sources[el._i % n];
+  // (the clip after next is fetched this long before the cut to it, not as soon as the cut before: a visit that stays a few
+  //  seconds downloads only the clips it plays)
+  const LEAD = 3;
+  let later = null; // [element, clip]: the load that waits for that
 
   /** element `el` takes clip `i` (or the first after it that has not failed) */
   function load(el, i) {
@@ -72,6 +76,7 @@ export function createReel(sources, { onFrame, thrift = false, still = "", probe
 
   /** each frame of the playing clip: into its tail, the cut to the next one (if that is not ready, the last picture holds) */
   function onTime(el, time) {
+    if (later && (!Number.isFinite(el.duration) || el.duration - (clip(el).tail || 0) - time <= LEAD)) { const [o, i] = later; later = null; load(o, i); }
     if (inTail(el, time)) { if (ready(els[1 - cur])) advance(false); return; }
     grab(el);
   }
@@ -98,12 +103,13 @@ export function createReel(sources, { onFrame, thrift = false, still = "", probe
   /** to the next clip; ended: the one playing has stopped by itself (or failed) */
   function advance(ended) {
     if (failed.size >= n) return;
+    if (later) { const [o, i] = later; later = null; load(o, i); } // (the clip it goes to had not been fetched yet)
     const old = els[cur], next = els[1 - cur];
     if (probe) cutAt = { from: old.src.split("/").pop(), to: next.src.split("/").pop(), before: lastY };
     cur = 1 - cur;
     if (!ended) old.pause();
     playCurrent();
-    load(old, next._i + 1); // the one that just played now preloads the clip after next
+    later = [old, next._i + 1]; // the one that just played preloads the clip after next, LEAD s before it is needed (onTime)
   }
 
   // ?debug: how bright the last picture sent before a cut and the first sent after it are (16..235, as a video measures it; 16 is black)

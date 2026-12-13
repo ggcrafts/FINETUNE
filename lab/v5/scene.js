@@ -27,7 +27,7 @@ import { picture, watchOpening } from "./load.js";
 import { AROUND, CARD_PAGE, DARK_PAGE, FASTER, PACE, START_PAGE, at, beyond, drop, dwell, local, roll, damp, smooth, easeInOut, forTouch } from "./timeline.js";
 import { createEnvironment } from "./environment.js";
 import { createRoomText } from "./room-text.js";
-import { LIST_FOV, frameHeight, roomFov, roomPictureY } from "./framing.js";
+import { LIST_FOV, frameHeight, listPictureY, roomFov, roomPictureY } from "./framing.js";
 import { portal, portalDistance } from "./portal.js";
 import { CALM, createLedWall } from "./led-wall.js";
 import { PLACE, STILL, createCore } from "./core.js";
@@ -743,7 +743,8 @@ export async function createApp(opts) {
     S.pull = damp(S.pull, S.reduced || C.E > 0 ? 0 : going * S.rolls * ts * (1 - turn), going > S.pull ? 7 : 4, dt);
     const d = THREE.MathUtils.lerp(dFull, dList, ts) + 0.34 * S.pull;
     const shiftX = portrait ? 0 : -hList * aspect * 0.085 * ts;
-    const shiftY = (portrait ? -0.2 : 0.0) * hList * ts;
+    // (on a tall view the picture sits above the middle, with room for its block under it; from the brands on, at 0.3 as before)
+    const shiftY = (portrait ? -(0.5 - THREE.MathUtils.lerp(listPictureY(width, height), 0.3, tvIn)) : 0.0) * hList * ts;
 
     camera.position.set(shiftX + S.sx * 0.12 * ts, shiftY + S.sy * 0.08 * ts, d);
     camera.rotation.set(S.sy * 0.03, -S.sx * 0.042, 0);

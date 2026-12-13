@@ -99,8 +99,7 @@ const KINDS = {
     const el = frame(src, "autoplay; fullscreen; encrypted-media");
     el.allowFullscreen = true;
     el.addEventListener("load", () => say({ ready: true }));
-    // (a frame that could not be loaded still says "load" in Chromium: the same address, asked once at the same moment, is refused then)
-    fetch(src, { mode: "no-cors", credentials: "omit" }).catch(() => say({ failed: true }));
+    // (no second request to see whether it came: offline, the player says so at once, and otherwise after 8 s with nothing)
     return { el, own: true };
   },
 };

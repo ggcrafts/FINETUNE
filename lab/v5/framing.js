@@ -14,6 +14,18 @@ export function frameHeight(aspect) {
   return Math.max(1 / (portrait ? 0.34 : 0.56), PICTURE / (aspect * (portrait ? 0.9 : 0.6)));
 }
 
+/** where the centre of the picture in focus of the list sits on a tall view, from the top (0 to 1). On a phone (up to 820 px
+ *  wide: main.js, setSmall) the picture and the block under it (style.css .small, about BLOCK px with the gap) sit together
+ *  round the middle, the block's action ending near 0.8 of the height; never higher than 0.3. Both sides use it: the renderer
+ *  places the camera with it and the page lays the block under the picture (roll.js, layPicture). width, height: CSS px */
+const BLOCK = 205;
+export function listPictureY(width, height) {
+  if (width >= height) return 0.5;
+  if (width > 820) return 0.3;
+  const h = height / frameHeight(width / height);
+  return Math.min(0.44, Math.max(0.3, (0.8 * height - BLOCK - h / 2) / height));
+}
+
 /** the brands' cards, in the picture that has them all (brands.js draws it): pixels, and how many to a row */
 export const CARD = { w: 384, h: 288, across: 6 };
 

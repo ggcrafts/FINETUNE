@@ -464,7 +464,7 @@ html:not(.no-gl) .case__body{position:absolute;width:1px;height:1px;overflow:hid
 .small:not(.ix-on) .cap__open{display:inline-flex;align-items:center;height:48px;padding:0 18px;border:1px solid rgba(120,217,138,.5);background:rgba(5,9,14,.6);font-size:.75rem}
 /* (the shade under the block, in px: it stays off the picture in focus) */
 .small .ui::before{background:linear-gradient(0deg,rgba(5,9,14,.94) 0,rgba(5,9,14,.82) 240px,rgba(5,9,14,0) 340px)}
-/* (with the 3D: the block sits right under the picture in focus, and the shade starts at its lower edge, so the next picture stays dark) */
+/* (with the 3D: the block sits right under the picture in focus, and the shade starts at its lower edge) */
 .small:not(.ix-on):not(.no-gl) .caption{top:min(calc(var(--pic-b) + 20px),calc(100% - 300px));bottom:auto;opacity:calc(var(--list) * (1 - var(--leave)) * var(--near,1))}
 /* a phone lying down (main.js, setSmall): the block goes to the left column, off the picture and its play button; the names leave */
 .short .index ol{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -472,7 +472,8 @@ html:not(.no-gl) .case__body{position:absolute;width:1px;height:1px;overflow:hid
 .short:not(.ix-on):not(.no-gl) .cap__title{font-size:1.5rem;line-height:1.05}
 .short:not(.ix-on):not(.no-gl) .cap__open{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid rgba(120,217,138,.5);background:rgba(5,9,14,.6)}
 /* (as the list leaves, --sel takes it back to the shade above, the one of the brands and the contact) */
-.small:not(.no-gl) .ui::before{background:linear-gradient(180deg,rgba(5,9,14,0) calc((var(--pic-b) - 6px) * var(--sel) + (100% - 340px) * (1 - var(--sel))),rgba(5,9,14,calc(.82 + .08 * var(--sel))) calc((var(--pic-b) + 36px) * var(--sel) + (100% - 240px) * (1 - var(--sel))),rgba(5,9,14,calc(.94 + .01 * var(--sel))) 100%)}
+/* (in the list it is darkest behind the block and lighter under it, so the next picture still shows faintly at the foot) */
+.small:not(.no-gl) .ui::before{background:linear-gradient(180deg,rgba(5,9,14,0) calc((var(--pic-b) - 6px) * var(--sel) + (100% - 340px) * (1 - var(--sel))),rgba(5,9,14,calc(.82 + .02 * var(--sel))) calc((var(--pic-b) + 36px) * var(--sel) + (100% - 240px) * (1 - var(--sel))),rgba(5,9,14,calc(.88 - .04 * var(--sel))) calc((var(--pic-b) + 215px) * var(--sel) + (100% - 120px) * (1 - var(--sel))),rgba(5,9,14,calc(.94 - .4 * var(--sel))) 100%)}
 @media (max-width:379px){
   .contact__rows{column-gap:14px}
   .contact__links li+li a,.contact__more{letter-spacing:.08em}

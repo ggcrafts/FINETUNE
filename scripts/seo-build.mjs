@@ -201,6 +201,24 @@ function ogImage(name, mediaPath, { top = 0.5 } = {}) {
     return out;
   } catch (e) { warn(`share image failed for ${name}: ${String(e.message).split("\n")[0]}`); return src; }
 }
+// a film's poster further down a page: a smaller copy of its picture under a name of its own, so that it is not the same
+// file as a lazy still of the gallery, and weighs little when the browser fetches it with the page. Without ffmpeg: none
+const POSTERS = new Map();
+function posterOf(name, mediaPath) {
+  const src = sitePath(mediaPath); if (!src || isExt(src) || !FFMPEG) return "";
+  if (POSTERS.has(name)) return POSTERS.get(name);
+  const file = path.join(DIST, src), out = `posters/${name}.jpg`;
+  let got = "";
+  if (fs.existsSync(file)) {
+    try {
+      fs.mkdirSync(path.join(DIST, "posters"), { recursive: true });
+      derive(["-i", file, "-frames:v", "1", "-vf", "scale='min(960,iw)':-2", "-q:v", "5", path.join(DIST, out)]);
+      got = out;
+    } catch (e) { warn(`poster failed for ${name}: ${String(e.message).split("\n")[0]}`); }
+  }
+  POSTERS.set(name, got);
+  return got;
+}
 // the home's and About's own picture: the ID card, laid out for a shared link (made by lab/v5/source/share/card.html), in each
 // language; its address changes with it, so that a new one is not taken for the old. Without it: the reel's poster, the portrait
 function card(l) {
@@ -408,10 +426,11 @@ function jobPage(j, idx, l) {
   const picAlt = (k) => `${v.line ? `${v.title}, ${lc(unperiod(v.line))}` : v.title}: ${L.still} ${k + 1} ${L.of} ${pics.length}`;
   const gallery = pics.map((g, k) => `<img src="${rel(up, sitePath(g))}" alt="${esc(picAlt(k))}" loading="lazy">`).join("");
   const bd = embed(j.breakdown);
-  // (its own poster: a picture of the gallery that is not the cover, which the film above already shows; with none, its first frame)
-  const bdPoster = (j.gallery || []).find((g) => g && !isExt(g) && !isVideo(g) && g !== j.cover);
+  // (its own poster: a small copy of a picture of the gallery that is not the cover, which the film above already shows; with none,
+  //  its first frame)
+  const bdPic = (j.gallery || []).find((g) => g && !isExt(g) && !isVideo(g) && g !== j.cover), bdPoster = bdPic && bd?.kind === "video" ? posterOf(`${j.id}-breakdown`, bdPic) : "";
   const breakdown = bd ? `<section class="block"><h2>${L.breakdown}</h2><div>${bd.kind === "video"
-    ? `<figure class="media" style="margin:0"><video src="${rel(up, bd.path)}"${bdPoster ? ` poster="${rel(up, sitePath(bdPoster))}" preload="none"` : ' preload="metadata"'} controls playsinline aria-label="${esc(v.title)}, ${L.breakdown}"></video></figure>`
+    ? `<figure class="media" style="margin:0"><video src="${rel(up, bd.path)}"${bdPoster ? ` poster="${up}${bdPoster}" preload="none"` : ' preload="metadata"'} controls playsinline aria-label="${esc(v.title)}, ${L.breakdown}"></video></figure>`
     : `<figure class="media" style="margin:0"><iframe src="${esc(bd.src)}" title="${esc(v.title)}, ${L.breakdown}" loading="lazy" allowfullscreen></iframe></figure>`}</div></section>` : "";
   const credits = [sk.length && `<section class="block"><h2>${L.skills}</h2><p>${esc(sk.join(" · "))}</p></section>`,
     tl.length && `<section class="block"><h2>${L.tools}</h2><p>${esc(tl.join(" · "))}</p></section>`].filter(Boolean).join("\n    ");
@@ -455,7 +474,7 @@ function aboutPage(l) {
   const role = roleOf(l) || specialty(l), bio = plain(tx(A.bio, l));
   const title = aboutTitle(l);
   const facts = [...(A.facts || []).map((f) => [tx(f.label, l), tx(f.value, l)]), [L.availability, tx(A.availability, l)], [L.languages, tx(A.languages, l)], [L.education, plain(edu(l))]]
-    .filter(([k, s]) => k && s).map(([k, s]) => `<div><dt>${esc(k)}</dt><dd>${esc(s)}</dd></div>`).join("");
+    .filter(([k, s]) => k && s).map(([k, s]) => `<div${k === L.education ? ' class="wide"' : ""}><dt>${esc(k)}</dt><dd>${esc(s)}</dd></div>`).join(""); // (the education line is long: a row of its own)
   let ring = "";
   const skillList = skills.map((s) => {
     const head = s.ring !== ring ? `<li class="ring">${esc(L.rings[(ring = s.ring)])}</li>` : "";

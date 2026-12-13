@@ -4,7 +4,7 @@
 // words go under the picture, the list has a needle that goes with the scroll, and the pointer says what a click does. (On a phone
 // it all scrolls freely.)
 import { BRANDS_AT, at, dwell, roll, smooth, viewportsForIndex } from "./timeline.js";
-import { frameHeight } from "./framing.js";
+import { frameHeight, listPictureY } from "./framing.js";
 import { t } from "./lang.js";
 import { AGAIN, createGesture } from "./gesture.js";
 import { calm } from "./quality.js";
@@ -29,11 +29,25 @@ export function glide(lenis, to, unit, speed, floor = 0, done = undefined) {
   lenis.scrollTo(to, { programmatic: false, duration: lasts, easing: (t) => at(t * lasts) / end, onComplete: done });
 }
 
+const DIVE = at("dive", 1); // (viewports) the end of the dive: the projection fills the window
+const HOLD = 0.6;  // s: a glide down across it drifts through the full projection this long before it pulls back to the list
+/** a glide down from the hero across the end of the dive (glide(), with the same start): it slows into the full projection, drifts
+ *  through it for about HOLD s, then goes on and slows down into `to`. Still one gesture and no stop: only the timing changes */
+function diveGlide(lenis, to, unit, speed, done) {
+  const a = lenis.animatedScroll, b = to, d = 0.025 * unit, m0 = DIVE * unit - d, m1 = DIVE * unit + d, drift = (m1 - m0) / HOLD;
+  const t1 = Math.min(0.8, Math.max(0.4, (m0 - a) / (unit * 1.5))), t3 = Math.min(1.2, Math.max(0.6, ((b - m1) / unit) * 1.4));
+  const v0 = Math.min(2.5 * (m0 - a) / t1, Math.max(speed, START * (b - a))); // (px a second; under 3x the mean, so it never runs back)
+  const herm = (s, p0, p1, w0, w1, T) => { const s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * p0 + (s3 - 2 * s2 + s) * T * w0 + (-2 * s3 + 3 * s2) * p1 + (s3 - s2) * T * w1; };
+  const lasts = t1 + HOLD + t3;
+  const pos = (s) => s < t1 ? herm(s / t1, a, m0, v0, drift, t1) : s < t1 + HOLD ? m0 + (s - t1) * drift : herm((s - t1 - HOLD) / t3, m1, b, drift, 0, t3);
+  lenis.scrollTo(to, { programmatic: false, duration: lasts, easing: (t) => (pos(t * lasts) - a) / (b - a), onComplete: done });
+}
+
 /** where the picture in focus of the list is in the window, as the renderer frames it (scene.js: on a tall window the camera
- *  stands lower, so the picture is at 0.3 of the height); the page lays words round it. { x, y, w, h } in px */
+ *  stands lower, so the picture is above the middle: framing.js, listPictureY); the page lays words round it. { x, y, w, h } in px */
 export function layPicture(root) {
   const W = innerWidth, H = innerHeight, portrait = W < H;
-  const h = H / frameHeight(W / H), w = h * PICTURE, x = (portrait ? 0.5 : 0.585) * W - w / 2, y = (portrait ? 0.3 : 0.5) * H - h / 2;
+  const h = H / frameHeight(W / H), w = h * PICTURE, x = (portrait ? 0.5 : 0.585) * W - w / 2, y = listPictureY(W, H) * H - h / 2;
   root.style.setProperty("--pic-x", `${x.toFixed(1)}px`); root.style.setProperty("--pic-w", `${w.toFixed(1)}px`);
   root.style.setProperty("--pic-b", `${(y + h).toFixed(1)}px`);
   return { x, y, w, h };
@@ -66,7 +80,8 @@ export function createRoll({ root, lenis, state, unit, p, free, open, end, beyon
     if (Math.abs(y - lenis.animatedScroll) < 2) return;
     toward = v; since = performance.now(); way = Math.sign(y - lenis.animatedScroll);
     const done = () => { if (toward === v) toward = -1; };
-    if (calm()) { lenis.scrollTo(y, { immediate: true, force: true }); toward = -1; } else glide(lenis, y, unit(), speed, START, done);
+    const dives = way > 0 && lenis.animatedScroll < (DIVE - 0.1) * unit() && v > DIVE + 0.1; // (down from the hero, past the full projection)
+    if (calm()) { lenis.scrollTo(y, { immediate: true, force: true }); toward = -1; } else if (dives) diveGlide(lenis, y, unit(), speed, done); else glide(lenis, y, unit(), speed, START, done);
   }
   /** to a project */
   function go(i) {
