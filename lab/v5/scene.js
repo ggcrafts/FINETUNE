@@ -52,6 +52,7 @@ const TEXT_NEAR = 0.16;  // where the words hang: this much of the way from the 
 const DRUM_R = 2.4;      // radius of the vertical arc of screens
 const DRUM_STEP = 0.5;   // angle between two screens (rad)
 const TURN = -1.7; // past the list (in viewports; below 0: the last of the brands): the view starts to turn, little by little, to how the LED wall's set is seen
+const TURN_TALL = 0.12; // (the same, in a tall view)
 const ARRIVE = 1.05, LAND = 3.05; // past the list (in viewports): where the camera moves to the LED wall's set, and where it comes to rest there
 // the light round the screen in focus, and the pixels its edge comes apart in, age with it: a lamp's amber, a tube's phosphor, the LEDs' green
 // right after the skills, while the jar cools down: the colour of the LEDs (kept low, so the wall never goes pale), and of the liquid
@@ -360,8 +361,9 @@ export async function createApp(opts) {
     if (core.ready && tower.kit && !W.building) { W.building = true; buildEnd(); }
 
     let rise = 32, soft = 9, out = false;
-    J.by = smooth(TURN, 0.4, x);
-    if (x > TURN) {
+    const from = portrait ? TURN_TALL : TURN; // (a tall view has the brands in one column: it waits until the last of them has gone up)
+    J.by = smooth(from, portrait ? 0.9 : 0.4, x);
+    if (x > from) {
       // where it comes to rest: the mockup's framing, a slow sweep round the middle of the wall with the scroll, and the mouse
       const mid = smooth(at("wall", 0.2), at("skills", 1), v) - 0.5;
       // the contact section comes round to the front of it, for the card. A tall view has room for one thing at a time: it
@@ -377,7 +379,7 @@ export async function createApp(opts) {
       const tan = Math.tan(THREE.MathUtils.degToRad(fov / 2)), view = tower.view(aspect);
       core.at(0, 14, 0, J.pos);
       // on the way there it turns from how the cables are seen among the brands (level, the trunk where the tower has it)
-      const turned = smooth(TURN, LAND, x);
+      const turned = smooth(from, LAND, x);
       if (turned < 1) {
         const heading = Math.atan2(W.pos.x - J.pos.x, W.pos.z - J.pos.z) + Math.atan(tower.trunkX(aspect) * tan * aspect);
         J.level.setFromAxisAngle(UP, heading);

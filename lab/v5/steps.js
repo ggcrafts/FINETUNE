@@ -66,6 +66,55 @@ export function createSteps({ lenis, state, unit, names, free, press, wheel, tou
     const edge = dy > 0 ? (v > S[high] ? high : -1) : v < S[low] ? low : -1;
     if (edge >= 0) lenis.scrollTo(S[edge] * unit(), { programmatic: false });
   }, { passive: true });
+  // ---- a finger: one swipe = one step (from the brain to the contact), and a fling from above stops at the brain ----
+  let finger = false, mine = false, y0 = 0, v0 = 0, dir = 0, i0 = 0, caught = 0;
+  const nearest = (v) => { const S = stops(); let k = 0; S.forEach((s, j) => { if (Math.abs(s - v) < Math.abs(S[k] - v)) k = j; }); return k; };
+  if (touch) {
+    addEventListener("touchstart", (e) => {
+      finger = true; mine = false; dir = 0;
+      const S = stops();
+      if (!S.length || !free() || e.touches.length > 1) return;
+      const v = lenis.animatedScroll / unit();
+      if (v < S[0] - 0.12 || v > S.at(-1) + 0.03) return;
+      mine = true; y0 = e.touches[0].clientY; v0 = v; i0 = goal >= 0 ? goal : nearest(v);
+    }, { passive: true });
+    addEventListener("touchmove", (e) => {
+      if (!mine) return;
+      const dy = y0 - e.touches[0].clientY, S = stops(); // (more than 0: down the page)
+      if (!dir) {
+        if (!dy) { if (e.cancelable) e.preventDefault(); return; } // (the first move decides: a browser that has begun to scroll no longer lets it be stopped)
+        dir = Math.sign(dy);
+        // out of it as before: up from the brain, down from the contact
+        if ((dir < 0 && i0 === 0 && v0 <= S[0] + 0.03) || (dir > 0 && i0 === S.length - 1)) { mine = false; return; }
+      }
+      if (e.cancelable) e.preventDefault();
+      const lo = S[Math.max(0, i0 - 1)], hi = S[Math.min(S.length - 1, i0 + 1)];
+      goal = -1;
+      lenis.scrollTo(Math.min(hi, Math.max(lo, v0 + dy / unit())) * unit(), { immediate: true, force: true });
+    }, { passive: false });
+    const end = (e) => {
+      finger = e.touches?.length > 0;
+      if (!mine) return;
+      mine = false;
+      if (!dir) return;
+      const v = lenis.animatedScroll / unit(), S = stops(), far = Math.abs(v - v0) * unit();
+      to(Math.max(0, Math.min(S.length - 1, far > 36 ? i0 + dir : i0)));
+    };
+    addEventListener("touchend", end, { passive: true });
+    addEventListener("touchcancel", end, { passive: true });
+  }
+  /** a fling let go above the brain (or under the contact) would carry the page past the steps: it stops there */
+  function catchFling(v) {
+    const S = stops();
+    if (!touch || finger || mine || goal >= 0 || !S.length || lenis.isScrolling !== "native" || Math.abs(v - was) > 0.4 || performance.now() - caught < 800) return; // (a jump is not a fling)
+    const k = was < S[0] && v >= S[0] ? 0 : was > S.at(-1) && v <= S.at(-1) ? S.length - 1 : -1;
+    if (k < 0) return;
+    caught = performance.now();
+    const html = document.documentElement;
+    html.style.overflow = "hidden"; // (that is what ends the fling)
+    requestAnimationFrame(() => { html.style.overflow = ""; to(k); });
+  }
+
   addEventListener("keydown", (e) => {
     const i = here();
     if (i < 0 || !free() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.("input,textarea,dialog")) return;
@@ -90,6 +139,7 @@ export function createSteps({ lenis, state, unit, names, free, press, wheel, tou
     says() { const i = here(); return i > 0 ? `${names()[i] || t("Contact")} →` : ""; },
     update(v, dt) {
       if (dt > 0) speed = ((v - was) * unit()) / dt;
+      catchFling(v);
       if (was < at("wall", 0.46) && v >= at("wall", 0.46)) moved = performance.now();
       was = v;
       if (goal >= 0 && (Math.abs(v - stops()[goal]) < 0.004 || performance.now() > until) && !timer) goal = -1;
