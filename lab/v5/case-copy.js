@@ -23,6 +23,7 @@ export const CASE_COPY = {
     head: { en: "Bravecto Experience: 360° VR film", pt: "Bravecto Experience: filme em VR 360°" },
     client: { en: "MSD Animal Health", pt: "MSD Saúde Animal" },
     line: { en: "A VR film that puts you in a ship the size of a flea.", pt: "Um filme em VR que coloca você em uma nave do tamanho de uma pulga." },
+    most: 12,
     // (content.json: role "Project lead · Art Director · 3D scenes & lighting · Post & VFX"; execution: the team he led; facts: ~45,000 frames)
     role: { en: "Project lead, art direction, 3D, VFX", pt: "Liderança do projeto, direção de arte, 3D, VFX" },
     facts: [
