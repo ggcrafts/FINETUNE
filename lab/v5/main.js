@@ -40,7 +40,7 @@ const REEL_STILL = "/assets/reel/still.webp"; // (a frame of clip-01: on the scr
 // the clips of the reel have no sound today (no audio stream in them): the sound control comes back, in the header only,
 // when this is set to true by hand, once they do
 const REEL_SOUND = false;
-const FLAGSHIPS = ["hbo-bff", "bravecto", "craneleap", "yes", "ggcrafts-ecomerce"];
+const FLAGSHIPS = ["hbo-bff", "bravecto", "craneleap", "yes", "ggcrafts-ecomerce", "combalista-making-of"];
 // short muted loops for the screens (6–10 s, ~1 MB). Provisional: cut here from the case's own video until
 // the real case clips come out of AE. A case without a loop cycles through its stills.
 const LOOPS = {
