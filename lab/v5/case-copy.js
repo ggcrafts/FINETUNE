@@ -89,7 +89,7 @@ export const CASE_COPY = {
       { label: { en: "Live rig", pt: "Rig ao vivo" }, value: { en: "300+ parts", pt: "300+ partes" }, note: { en: "12 eyes, 25 mouths, hair physics", pt: "12 olhos, 25 bocas, física no cabelo" } },
       { label: ROLE, value: { en: "Direction", pt: "Direção" }, note: { en: "Design, 3D, motion, pipeline", pt: "Design, 3D, motion, pipeline" } },
     ],
-    films: [{ en: "Making of, part 2", pt: "Making of, parte 2" }, { en: "Making of, part 1", pt: "Making of, parte 1" }], // (in the order of media/films/combalista-making-of)
+    films: [{ en: "Making of, part 2", pt: "Making of, parte 2" }, { en: "Making of, part 1", pt: "Making of, parte 1" }, { en: "Live rig, expressions", pt: "Live rig, expressões" }, { en: "Live rig, turn", pt: "Live rig, giro" }, { en: "Live rig, talking", pt: "Live rig, fala" }, { en: "Holofoil", pt: "Holofoil" }], // (in the order of media/films/combalista-making-of)
     most: 12,
   },
   "implanta-it-solution-explainer-video": { title: "Implanta IT", client: "Implanta IT Solutions", line: { en: "Explainer video for an IT company.", pt: "Vídeo explicativo para uma empresa de TI." } },

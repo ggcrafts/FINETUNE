@@ -64,9 +64,9 @@ export const STAGES = {
     ],
     pieces: [
       // three takes of her, standing in a row
-      { stop: 1, loop: C("rig-expressoes.webm"), src: C("rig-expressoes.webp"), film: "part-2", ar: 672 / 900, h: 1.4, pos: [-1.12, -0.02, 0.22], rot: [0, 0.32, 0], round: 0.04, from: { pos: [-2.4, -1.8, 0.4], rot: [0.6, 1.2, 0] }, out: { pos: [-2.2, 0, 0.6], rot: [0, 0.8, 0] } },
-      { stop: 1, loop: C("rig-giro.webm"), src: C("rig-giro.webp"), film: "part-2", ar: 672 / 900, h: 1.52, pos: [0, 0.04, 0], rot: [0, 0, 0], round: 0.04, from: { pos: [0, -2.4, -0.6], rot: [0.9, 0, 0] }, out: { pos: [0, 1.8, 0], rot: [0.5, 0, 0] } },
-      { stop: 1, loop: C("lr-fala.webm"), src: C("lr-fala.webp"), film: "part-2", ar: 672 / 900, h: 1.4, pos: [1.12, -0.02, 0.22], rot: [0, -0.32, 0], round: 0.04, from: { pos: [2.4, -1.8, 0.4], rot: [0.6, -1.2, 0] }, out: { pos: [2.2, 0, 0.6], rot: [0, -0.8, 0] } },
+      { stop: 1, loop: C("rig-expressoes.webm"), src: C("rig-expressoes.webp"), film: "rig-expressions", ar: 672 / 900, h: 1.4, pos: [-1.12, -0.02, 0.22], rot: [0, 0.32, 0], round: 0.04, from: { pos: [-2.4, -1.8, 0.4], rot: [0.6, 1.2, 0] }, out: { pos: [-2.2, 0, 0.6], rot: [0, 0.8, 0] } },
+      { stop: 1, loop: C("rig-giro.webm"), src: C("rig-giro.webp"), film: "rig-turn", ar: 672 / 900, h: 1.52, pos: [0, 0.04, 0], rot: [0, 0, 0], round: 0.04, from: { pos: [0, -2.4, -0.6], rot: [0.9, 0, 0] }, out: { pos: [0, 1.8, 0], rot: [0.5, 0, 0] } },
+      { stop: 1, loop: C("lr-fala.webm"), src: C("lr-fala.webp"), film: "rig-talking", ar: 672 / 900, h: 1.4, pos: [1.12, -0.02, 0.22], rot: [0, -0.32, 0], round: 0.04, from: { pos: [2.4, -1.8, 0.4], rot: [0.6, -1.2, 0] }, out: { pos: [2.2, 0, 0.6], rot: [0, -0.8, 0] } },
       // sheets on a drawing table, one over the other
       { stop: 2, src: C("poses.webp"), ar: 1200 / 1205, h: 1.2, pos: [-0.95, 0.02, 0.06], rot: [-0.62, 0.12, 0.08], from: { pos: [-2.2, 1.6, -0.8], rot: [-1.4, 0.8, 0.6] }, out: { pos: [-2.4, -0.4, 0.8], rot: [-0.8, 0.6, 0.3] } },
       { stop: 2, src: C("atlas.webp"), ar: 1100 / 1210, h: 1.24, pos: [0.12, 0.08, -0.12], rot: [-0.62, -0.02, -0.05], order: 1, from: { pos: [0.2, 2.2, -1.4], rot: [-1.5, 0, -0.4] }, out: { pos: [0, -1.2, 0.9], rot: [-0.9, 0, 0.2] } },
@@ -74,8 +74,8 @@ export const STAGES = {
       // the holofoil: the pattern and the mask it makes, her card under the lights, and the studio that tunes it
       { stop: 3, src: C("holo-pattern.webp"), ar: 672 / 836, h: 0.88, pos: [-1.46, 0.08, -0.08], rot: [0, 0.46, 0.04], from: { pos: [-2.6, 1.8, -0.8], rot: [-0.8, 1.2, 0.3] }, out: { pos: [-2.6, 0.2, 0.6], rot: [0, 1, 0] } },
       { stop: 3, src: C("holo-mask.webp"), ar: 672 / 836, h: 0.96, pos: [-0.86, -0.02, 0.06], rot: [0, 0.34, -0.03], order: 1, from: { pos: [-1.8, -1.9, 0.2], rot: [0.8, 1, -0.3] }, out: { pos: [-2.2, -0.2, 0.8], rot: [0, 0.8, 0] } },
-      { stop: 3, loop: C("holo-card.webm"), src: C("holo-card.webp"), film: "part-2", ar: 672 / 836, h: 1.3, pos: [0.1, 0, 0.12], rot: [0, -0.04, 0], round: 0.03, order: 2, from: { pos: [0, -2.4, -0.6], rot: [0.9, 0, 0] }, out: { pos: [0, 1.8, 0.2], rot: [0.5, 0, 0] } },
-      { stop: 3, loop: C("holo-studio.webm"), src: C("holo-studio.webp"), film: "part-2", ar: 16 / 9, h: 0.76, pos: [1.36, 0.06, -0.02], rot: [0, -0.48, 0], bend: -0.04, from: { pos: [2.6, 1.8, -0.6], rot: [-0.6, -1.2, 0] }, out: { pos: [2.6, 0.1, 0.8], rot: [0, -1, 0] } },
+      { stop: 3, loop: C("holo-card.webm"), src: C("holo-card.webp"), film: "holofoil", ar: 672 / 836, h: 1.3, pos: [0.1, 0, 0.12], rot: [0, -0.04, 0], round: 0.03, order: 2, from: { pos: [0, -2.4, -0.6], rot: [0.9, 0, 0] }, out: { pos: [0, 1.8, 0.2], rot: [0.5, 0, 0] } },
+      { stop: 3, loop: C("holo-studio.webm"), src: C("holo-studio.webp"), film: "holofoil", ar: 16 / 9, h: 0.76, pos: [1.36, 0.06, -0.02], rot: [0, -0.48, 0], bend: -0.04, from: { pos: [2.6, 1.8, -0.6], rot: [-0.6, -1.2, 0] }, out: { pos: [2.6, 0.1, 0.8], rot: [0, -1, 0] } },
       // the panel that runs her, on a curved desk of screens
       { stop: 4, src: C("inicio.webp"), ar: 16 / 10, h: 0.8, pos: [-1.3, 0.1, 0.36], rot: [0, 0.5, 0], bend: -0.04, from: { pos: [-2.6, 1.8, -0.4], rot: [-0.6, 1.2, 0] }, out: { pos: [-2.6, 0.1, 0.8], rot: [0, 1, 0] } },
       { stop: 4, src: C("rig-calibrador.webp"), ar: 16 / 10, h: 1.08, pos: [0, 0.1, 0], rot: [0, 0, 0], bend: -0.05, order: 1, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
