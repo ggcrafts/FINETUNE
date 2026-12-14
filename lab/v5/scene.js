@@ -22,7 +22,7 @@
 
 import * as THREE from "three/webgpu";
 import { Fn, uniform, vec2, vec3, vec4, float, smoothstep, mix, length, dot, color, screenUV, screenSize, pass, rand, time, exp, abs, max, sin, step, texture, If } from "three/tsl";
-import { ASPECT, PAL, Screen, frameTexture, frames as films } from "./screen.js";
+import { ASPECT, PAL, SHAPE, Screen, frameTexture, frames as films } from "./screen.js";
 import { picture, watchOpening } from "./load.js";
 import { AROUND, CARD_PAGE, DARK_PAGE, FASTER, PACE, START_PAGE, at, beyond, drop, dwell, local, roll, damp, smooth, easeInOut, forTouch } from "./timeline.js";
 import { createEnvironment } from "./environment.js";
@@ -264,7 +264,7 @@ export async function createApp(opts) {
     const tall = height / frameHeight(width / height);
     const all = room || C.E > 0 ? [...screens, ...Array.from({ length: env.count }, (_, k) => env.monitor(k))] : screens;
     for (const b of all) {
-      const on = b === s && b.film && (room ? !C.stage || C.cx < 0.3 : (S.at > -1 && screens[0].u.bend.value > 0.15 && Math.abs(S.at - Math.round(S.at)) < 0.36 && S.at < screens.length - (ix ? 1.64 : 0.64)));
+      const on = b === s && b.film && (room ? !C.stage || C.cx < 0.3 : (S.at > -1 && screens[0].u.bend.value > 0.94 * SHAPE.bend && Math.abs(S.at - Math.round(S.at)) < 0.36 && S.at < screens.length - (ix ? 1.64 : 0.64)));
       if (!on && b.play.k <= 0) continue;
       b.play.want = on;
       b.play.place(ASPECT, 1, tall);
@@ -661,7 +661,7 @@ export async function createApp(opts) {
     const sat = mix(vec3(dot(s, vec3(0.3, 0.59, 0.11))), s, 0.94);
     return sat.mul(tint).add(vec3(0.012, 0.02, 0.018)).max(0).pow(2.2); // (its black is not quite black)
   };
-  const uAb = uniform(quality.aberration ? 1 : 0), uWords = uniform(0), uWordsTop = uniform(0.6);
+  const uAb = uniform(0), /* (no colour fringes at the edges) */ uWords = uniform(0), uWordsTop = uniform(0.6);
   pipeline.outputNode = Fn(() => {
     const st = screenUV;
     const c = st.sub(0.5);
@@ -669,7 +669,7 @@ export async function createApp(opts) {
     // (not where a project's words are: the fringes would eat the letters)
     const clear = smoothstep(uWordsTop, uWordsTop.add(0.1), st.y).mul(uWords).mul(0.9).oneMinus().toVar();
     const off = c.mul(k).mul(uFx.mul(0.012).add(0.014)).mul(uAb).mul(clear).mul(uHero.mul(0.45).oneMinus()).mul(uTvs.mul(0.5).oneMinus());
-    const lod = smoothstep(0.14, 0.5, k).mul(1.7).mul(max(uFilm, uFx.mul(clear))); // an old lens: soft towards the corners
+    const lod = smoothstep(0.14, 0.5, k).mul(0.5).mul(max(uFilm, uFx.mul(clear))); // an old lens: soft towards the corners
     const raw = (quality.lean ? tx.sample(st) : tx.sample(st).level(0)).toVar(); // (a: none of it is a picture's: keepTrue in screen.js)
     const pure = smoothstep(0.3, 0.9, raw.a.oneMinus()).mul(uTrue).toVar();
     const col = (quality.lean ? raw.rgb : vec3(tx.sample(st.add(off)).level(lod).r, tx.sample(st).level(lod).g, tx.sample(st.sub(off)).level(lod).b)).toVar();
@@ -784,9 +784,9 @@ export async function createApp(opts) {
       s.mesh.frustumCulled = !early;
       if (early) s.mesh.visible = s.drawn = true;
       s.u.active.value = i === 0 && ts < 0.5 ? 1 : 1 - smooth(0.2, 0.8, near) * ts;
-      s.u.bend.value = 0.16 * ts;
-      s.u.bulge.value = 0.07 * ts;
-      s.u.radius.value = THREE.MathUtils.lerp(0.004, 0.045, ts);
+      s.u.bend.value = SHAPE.bend * ts;
+      s.u.bulge.value = SHAPE.bulge * ts;
+      s.u.radius.value = THREE.MathUtils.lerp(0.004, SHAPE.radius, ts);
       s.focus(ts * (1 - smooth(0.0, 0.6, near)));
       const age = listed > 1 ? Math.min(2, (i / (listed - 1)) * 2) : 0, k0 = Math.min(1, Math.floor(age));
       s.u.rimColor.value.copy(rims[k0]).lerp(rims[k0 + 1], age - k0);

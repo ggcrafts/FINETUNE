@@ -86,7 +86,7 @@ export const STAGES = {
       { stop: 5, loop: C("part-2.webm"), src: C("part-2.webp"), film: "part-2", ar: 16 / 9, h: 0.96, pos: [0.9, 0.02, 0.12], rot: [0, -0.2, 0], from: { pos: [1.8, 2.2, -0.8], rot: [-0.6, -0.9, 0] }, out: { pos: [2.2, 0, 0.5], rot: [0, -0.7, 0] } },
     ],
   },
-  // a launch Reels for a beer made for game night: its five beats, the phone footage that guided the generation, the bottle's turn,
+  // a launch Reels for a beer made for game night: its five beats, the bottle's turn,
   // the 3D closeups, the edit, and the two films
   fuga: {
     // a Miami sunset in the brand's four colours, far behind, as in the film's own references
@@ -94,34 +94,30 @@ export const STAGES = {
     stops: [
       {},
       { title: "Script", note: "Five beats in 15 seconds", at: [0, 0, -6], yaw: 0.06, w: 4.6, h: 2.64, eye: [0.06, 0.02] },
-      { title: "Motion references", note: "Phone footage that guided the gestures", at: [0, 0, -12.5], yaw: -0.04, w: 4.4, h: 2.54, eye: [0.06, 0.02] },
-      { title: "The bottle's turn", note: "Studio reference, Blender, the film", at: [0, 0, -19], yaw: 0.06, w: 4.4, h: 2.54, eye: [0.06, 0.02] },
-      { title: "3D closeups", note: "Frost and a drop, keyframed in Blender", at: [0, 0, -25.5], yaw: -0.06, w: 5.2, h: 2.98, eye: [0.06, 0.02] },
-      { title: "Edit and color", note: "AI studies, the cut on the beat, one look", at: [0, 0, -32], yaw: 0.04, w: 5.8, h: 3.3, eye: [0.08, 0.02] },
-      { title: "Films", note: "Reels and Stories, 9:16", at: [0, 0, -38.5], yaw: 0, w: 4.2, h: 2.42, eye: [0, 0.02] },
+      { title: "The bottle's turn", note: "Studio reference, Blender, the film", at: [0, 0, -12.5], yaw: 0.06, w: 4.4, h: 2.54, eye: [0.06, 0.02] },
+      { title: "3D closeups", note: "Frost and a drop, keyframed in Blender", at: [0, 0, -19], yaw: -0.06, w: 5.2, h: 2.98, eye: [0.06, 0.02] },
+      { title: "Edit and color", note: "AI studies, the cut on the beat, one look", at: [0, 0, -25.5], yaw: 0.04, w: 5.8, h: 3.3, eye: [0.08, 0.02] },
+      { title: "Films", note: "Reels and Stories, 9:16", at: [0, 0, -32], yaw: 0, w: 4.2, h: 2.42, eye: [0, 0.02] },
     ],
     pieces: [
       // the five beats of the script, in a row
       ...[1, 2, 3, 4, 5].map((n, i) => ({ stop: 1, src: F(`beat-${n}.webp`), ar: 9 / 16, h: 1.2, pos: [(i - 2) * 0.82, 0, -Math.abs(i - 2) * 0.12], rot: [0, (2 - i) * 0.14, 0], round: 0.04,
         from: { pos: [(i - 2) * 1.2, 2.2, -1.4], rot: [-0.9, (2 - i) * 0.8, 0] }, out: { pos: [(i - 2) * 1.6, 0.3, 0.6], rot: [0, (i - 2) * -0.5, 0] } })),
-      // three gestures filmed on a phone
-      ...["mg_a", "mg_b", "mg_c"].map((f, i) => ({ stop: 2, loop: F(`${f}.webm`), src: F(`${f}.webp`), film: "motion-references", ar: 9 / 16, h: 0.86, pos: [(i - 1) * 0.62, -0.12, -0.5 + (i === 1 ? 0 : 0.08)], rot: [0, (1 - i) * 0.2, 0], round: 0.04,
-        from: { pos: [(i - 1) * 1.8, -2.2, -0.6], rot: [0.8, (1 - i) * 1.1, 0] }, out: { pos: [(i - 1) * 2.4, 0, 0.5], rot: [0, (i - 1) * -0.7, 0] } })),
       // the turn: studio reference, the Blender animation, the shot in the film
-      { stop: 3, loop: F("ref_estudio.webm"), src: F("ref_estudio.webp"), film: "bottle-turn", ar: 360 / 652, h: 1.4, pos: [-1.0, 0, 0.2], rot: [0, 0.3, 0], round: 0.04, from: { pos: [-2.2, 1.8, -0.6], rot: [-0.6, 1.1, 0] }, out: { pos: [-2.4, 0, 0.5], rot: [0, 0.8, 0] } },
-      { stop: 3, loop: F("giro_blender.webm"), src: F("giro_blender.webp"), film: "bottle-turn", ar: 9 / 16, h: 1.4, pos: [0, 0, 0], rot: [0, 0, 0], round: 0.04, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
-      { stop: 3, loop: F("seg_c.webm"), src: F("seg_c.webp"), film: "bottle-turn", ar: 9 / 16, h: 1.4, pos: [1.0, 0, 0.2], rot: [0, -0.3, 0], round: 0.04, from: { pos: [2.2, 1.8, -0.6], rot: [-0.6, -1.1, 0] }, out: { pos: [2.4, 0, 0.5], rot: [0, -0.8, 0] } },
+      { stop: 2, loop: F("ref_estudio.webm"), src: F("ref_estudio.webp"), film: "bottle-turn", ar: 360 / 652, h: 1.4, pos: [-1.0, 0, 0.2], rot: [0, 0.3, 0], round: 0.04, from: { pos: [-2.2, 1.8, -0.6], rot: [-0.6, 1.1, 0] }, out: { pos: [-2.4, 0, 0.5], rot: [0, 0.8, 0] } },
+      { stop: 2, loop: F("giro_blender.webm"), src: F("giro_blender.webp"), film: "bottle-turn", ar: 9 / 16, h: 1.4, pos: [0, 0, 0], rot: [0, 0, 0], round: 0.04, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
+      { stop: 2, loop: F("seg_c.webm"), src: F("seg_c.webp"), film: "bottle-turn", ar: 9 / 16, h: 1.4, pos: [1.0, 0, 0.2], rot: [0, -0.3, 0], round: 0.04, from: { pos: [2.2, 1.8, -0.6], rot: [-0.6, -1.1, 0] }, out: { pos: [2.4, 0, 0.5], rot: [0, -0.8, 0] } },
       // the closeups, and the scene they were made in
-      { stop: 4, loop: F("geada_gota.webm"), src: F("geada_gota.webp"), film: "blender", ar: 1280 / 704, h: 1.15, pos: [-0.78, 0.04, 0.1], rot: [0, 0.2, 0], bend: -0.04, from: { pos: [-2.4, 1.6, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
-      { stop: 4, loop: F("vid_blender.webm"), src: F("vid_blender.webp"), film: "blender", ar: 1280 / 804, h: 0.86, pos: [1.12, 0.36, -0.04], rot: [0, -0.32, 0], from: { pos: [2.4, 2, -0.6], rot: [-0.6, -1, 0] }, out: { pos: [2.6, 0.4, 0.6], rot: [0, -0.8, 0] } },
-      { stop: 4, src: F("bl_B.webp"), ar: 1300 / 731, h: 0.66, pos: [1.1, -0.52, 0.16], rot: [0, -0.32, 0], from: { pos: [2.2, -2, -0.4], rot: [0.6, -1, 0] }, out: { pos: [2.6, -0.6, 0.6], rot: [0, -0.8, 0] } },
+      { stop: 3, loop: F("geada_gota.webm"), src: F("geada_gota.webp"), film: "blender", ar: 1280 / 704, h: 1.15, pos: [-0.78, 0.04, 0.1], rot: [0, 0.2, 0], bend: -0.04, from: { pos: [-2.4, 1.6, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
+      { stop: 3, loop: F("vid_blender.webm"), src: F("vid_blender.webp"), film: "blender", ar: 1280 / 804, h: 0.86, pos: [1.12, 0.36, -0.04], rot: [0, -0.32, 0], from: { pos: [2.4, 2, -0.6], rot: [-0.6, -1, 0] }, out: { pos: [2.6, 0.4, 0.6], rot: [0, -0.8, 0] } },
+      { stop: 3, src: F("bl_B.webp"), ar: 1300 / 731, h: 0.66, pos: [1.1, -0.52, 0.16], rot: [0, -0.32, 0], from: { pos: [2.2, -2, -0.4], rot: [0.6, -1, 0] }, out: { pos: [2.6, -0.6, 0.6], rot: [0, -0.8, 0] } },
       // the studies, the comp with its scopes, and the timeline on the desk
-      { stop: 5, src: F("higgs.webp"), ar: 1500 / 633, h: 0.62, pos: [-1.6, 0.42, 0.2], rot: [0, 0.46, 0], from: { pos: [-2.8, 1.8, -0.6], rot: [-0.6, 1.2, 0] }, out: { pos: [-2.8, 0.4, 0.8], rot: [0, 1, 0] } },
-      { stop: 5, src: F("ae_main.webp"), ar: 2000 / 1064, h: 1.3, pos: [0.36, 0.18, 0], rot: [0, -0.06, 0], bend: -0.04, from: { pos: [0.4, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0.4, 1.7, 0], rot: [0.5, 0, 0] } },
-      { stop: 5, src: F("ae_timeline.webp"), ar: 2000 / 403, h: 0.42, pos: [0.3, -0.84, 0.36], rot: [-0.6, -0.04, 0], order: 1, from: { pos: [0.3, -2.2, -0.4], rot: [-1.4, 0, 0] }, out: { pos: [0.3, -1.4, 0.9], rot: [-0.9, 0, 0] } },
+      { stop: 4, src: F("higgs.webp"), ar: 1500 / 633, h: 0.62, pos: [-1.6, 0.42, 0.2], rot: [0, 0.46, 0], from: { pos: [-2.8, 1.8, -0.6], rot: [-0.6, 1.2, 0] }, out: { pos: [-2.8, 0.4, 0.8], rot: [0, 1, 0] } },
+      { stop: 4, src: F("ae_main.webp"), ar: 2000 / 1064, h: 1.3, pos: [0.36, 0.18, 0], rot: [0, -0.06, 0], bend: -0.04, from: { pos: [0.4, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0.4, 1.7, 0], rot: [0.5, 0, 0] } },
+      { stop: 4, src: F("ae_timeline.webp"), ar: 2000 / 403, h: 0.42, pos: [0.3, -0.84, 0.36], rot: [-0.6, -0.04, 0], order: 1, from: { pos: [0.3, -2.2, -0.4], rot: [-1.4, 0, 0] }, out: { pos: [0.3, -1.4, 0.9], rot: [-0.9, 0, 0] } },
       // the two films, standing side by side
-      { stop: 6, loop: F("reels_loop.webm"), src: F("reels_loop.webp"), film: "reels", ar: 9 / 16, h: 1.5, pos: [-0.6, 0, 0.1], rot: [0, 0.2, 0], round: 0.04, from: { pos: [-1.6, 2.2, -0.8], rot: [-0.6, 0.9, 0] }, out: { pos: [-2.2, 0, 0.5], rot: [0, 0.7, 0] } },
-      { stop: 6, loop: F("stories_loop.webm"), src: F("stories_loop.webp"), film: "stories", ar: 9 / 16, h: 1.5, pos: [0.6, 0, 0.1], rot: [0, -0.2, 0], round: 0.04, from: { pos: [1.6, 2.2, -0.8], rot: [-0.6, -0.9, 0] }, out: { pos: [2.2, 0, 0.5], rot: [0, -0.7, 0] } },
+      { stop: 5, loop: F("reels_loop.webm"), src: F("reels_loop.webp"), film: "reels", ar: 9 / 16, h: 1.5, pos: [-0.6, 0, 0.1], rot: [0, 0.2, 0], round: 0.04, from: { pos: [-1.6, 2.2, -0.8], rot: [-0.6, 0.9, 0] }, out: { pos: [-2.2, 0, 0.5], rot: [0, 0.7, 0] } },
+      { stop: 5, loop: F("stories_loop.webm"), src: F("stories_loop.webp"), film: "stories", ar: 9 / 16, h: 1.5, pos: [0.6, 0, 0.1], rot: [0, -0.2, 0], round: 0.04, from: { pos: [1.6, 2.2, -0.8], rot: [-0.6, -0.9, 0] }, out: { pos: [2.2, 0, 0.5], rot: [0, -0.7, 0] } },
     ],
   },
 };

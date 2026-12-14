@@ -13,6 +13,37 @@ const EDGE = 0.09;      // round each piece, room for its shadow
 const REST = 0.5;       // seconds a hovered piece takes, about, to come forward
 const UP = new THREE.Vector3(0, 1, 0);
 const out3 = (t) => 1 - Math.pow(1 - t, 3);
+// a screen held upright (narrower than TALL): each stop lays its pieces out again, in rows down the view, as large as
+// the part of it between the buttons and the words allows (BAND: its share of the width and height, and where its middle is)
+const TALL = 0.8, BAND = { w: 0.92, h: 0.64, y: 0 }, GAP = 0.045, WIDE = 2.4;
+
+/** rows of `cols`, in order, each as wide as the set; the last no larger than the others. In units of that width */
+function rows(set, cols) {
+  const out = [];
+  let top = 0, full = Infinity;
+  for (let r = 0; r * cols < set.length; r++) {
+    const row = set.slice(r * cols, r * cols + cols), sum = row.reduce((a, p) => a + p.def.ar, 0);
+    const hr = Math.min(full, (1 - GAP * (row.length - 1)) / sum);
+    if (row.length === cols) full = Math.min(full, hr);
+    let x = -(hr * sum + GAP * (row.length - 1)) / 2;
+    for (const p of row) { const w = hr * p.def.ar; out.push({ p, x: x + w / 2, y: top + hr / 2, hr }); x += w + GAP; }
+    top += hr + GAP;
+  }
+  return { out, H: top - GAP };
+}
+/** the upright layout of a stop: how many to a row makes the pieces about largest, in the band of a view of `aspect` */
+function tallPlan(set, aspect) {
+  const band = (BAND.w * aspect) / BAND.h; // width / height of the band
+  const all = set.map((_, i) => {
+    const r = rows(set, i + 1), f = Math.min(1, 1 / (band * r.H)); // (its width, in widths of the band)
+    return { ...r, area: f * f * r.out.reduce((a, o) => a + o.hr * o.hr * o.p.def.ar, 0) };
+  });
+  // the fewest to a row that is nearly as large as the largest: down the screen, more than across
+  const most = Math.max(...all.map((r) => r.area)), best = all.find((r) => r.area >= 0.8 * most);
+  const at = new Map();
+  for (const o of best.out) at.set(o.p, { x: o.x * WIDE, y: (best.H / 2 - o.y) * WIDE, s: (o.hr * WIDE) / o.p.h });
+  return { at, w: WIDE / BAND.w, h: (best.H * WIDE) / BAND.h };
+}
 
 function makePiece(p, back, i) {
   const h = p.h, w = h * p.ar, W = w + 2 * EDGE, H = h + 2 * EDGE, half = vec2(w / 2, h / 2), rad = (p.round ?? 0.03) * h;
@@ -79,10 +110,17 @@ export function createStage(def, quality) {
   const V = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, "YXZ"), E2 = new THREE.Euler(), one = new THREE.Vector3(), inv = new THREE.Matrix4(), O = new THREE.Vector3(), D = new THREE.Vector3();
   const A = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), hub: new THREE.Vector3() }, B = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), hub: new THREE.Vector3() };
   const ease = (f) => f * f * (3 - 2 * f);
+  let plans = null, planned = 0;
+  /** stop `k` held upright, or null */
+  const tall = (k, aspect) => {
+    if (aspect >= TALL || !groups[k]?.length) return null;
+    if (planned !== aspect) { plans = []; planned = aspect; }
+    return (plans[k] ||= tallPlan(groups[k], aspect));
+  };
 
   /** the camera at stop `k` (1…), at rest: where it is, how it is turned, and what it turns around with the mouse */
   function restAt(k, aspect, tan, o) {
-    const s = def.stops[k], d = Math.max(s.h, s.w / aspect) / (2 * tan), [y, look] = s.eye;
+    const s = def.stops[k], t = tall(k, aspect), d = (t ? Math.max(t.h, t.w / aspect) : Math.max(s.h, s.w / aspect)) / (2 * tan), [y, look] = s.eye;
     E.set(Math.atan2(look - y, d), s.yaw, 0);
     o.quat.setFromEuler(E);
     o.hub.fromArray(s.at);
@@ -167,17 +205,21 @@ export function createStage(def, quality) {
         if (!p.mesh.visible) { p.play.want = false; p.play.k = 0; continue; }
         // in the stop's own space
         const from = g.from, float_ = calm ? 0 : 1, ph = p.i * 1.7;
-        const mix3 = (k, f0) => THREE.MathUtils.lerp(f0[k], g.pos[k], a);
+        // upright: its place in the rows, facing the view, at the band's middle
+        const plan = tall(g.stop, aspect), T = plan?.at.get(p);
+        const span = plan ? Math.max(plan.h, plan.w / aspect) : 0, mid = plan ? s.eye[1] + BAND.y * span : 0;
+        const gpos = T ? [T.x, T.y + mid, 0.02 * p.j] : g.pos, grot = T ? [0, g.rot[1] * 0.15, 0] : g.rot, gs = T ? T.s : 1;
+        const mix3 = (k, f0) => THREE.MathUtils.lerp(f0[k], gpos[k], a);
         p.pos.set(mix3(0, from.pos) + g.out.pos[0] * b, mix3(1, from.pos) + g.out.pos[1] * b, mix3(2, from.pos) + g.out.pos[2] * b);
         p.pos.y += Math.sin(now * 0.8 + ph) * 0.008 * float_;
-        const r = (k) => THREE.MathUtils.lerp(from.rot[k], g.rot[k], a) + g.out.rot[k] * b;
+        const r = (k) => THREE.MathUtils.lerp(from.rot[k], grot[k], a) + g.out.rot[k] * b;
         E2.set(r(0) + Math.sin(now * 0.6 + ph) * 0.008 * float_, r(1) + Math.sin(now * 0.5 + ph * 2) * 0.014 * float_, r(2), "YXZ");
         p.quat.setFromEuler(E2);
         // pointed at, it comes forward, and out of the hand
         const hot = p.hot * (1 - p.up);
         V.set(0, g.card ? 0.13 * hot : 0, 0).applyQuaternion(p.quat);
         p.pos.add(V); p.pos.z += 0.1 * hot;
-        let size = THREE.MathUtils.lerp(from.size ?? 1, 1, a) * (1 + 0.03 * hot);
+        let size = THREE.MathUtils.lerp((from.size ?? 1) * gs, gs, a) * (1 + 0.03 * hot);
         // into the world
         Q2.setFromAxisAngle(UP, s.yaw);
         p.pos.applyQuaternion(Q2); p.pos.x += s.at[0]; p.pos.y += s.at[1]; p.pos.z += s.at[2];
@@ -188,6 +230,7 @@ export function createStage(def, quality) {
           V.set(0, 0, -dist).applyQuaternion(rest.quat).add(rest.pos);
           p.pos.lerp(V, k);
           p.quat.slerp(Q.copy(rest.quat), k);
+          size = THREE.MathUtils.lerp(size, 1, k);
         }
         p.mesh.renderOrder = p.up > 0 ? 3 : p.order + (g.card && p.hot > 0.5 ? 0.05 : 0);
         p.mesh.matrix.compose(p.pos, p.quat, one.setScalar(size));
@@ -204,7 +247,7 @@ export function createStage(def, quality) {
         if (g.loop) {
           const d = p.pos.distanceTo(rest.pos);
           p.play.want = on && Math.abs(t) < 0.3 && zoom < 0;
-          p.play.place(p.w, p.h, height / (2 * tan * d));
+          p.play.place(p.w, p.h, (size * height) / (2 * tan * d));
           p.play.step(dt, over ? p.x : null, p.y, { calm, prog: p.prog });
         }
       }

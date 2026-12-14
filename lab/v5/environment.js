@@ -9,7 +9,7 @@
 import * as THREE from "three/webgpu";
 import { Fn, uniform, attribute, vec2, vec3, float, smoothstep, mix, select, length, normalize, max, abs, fract, exp, sin, cos, time, color, cameraPosition, positionLocal, positionWorld, texture, uv } from "three/tsl";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { ASPECT, PAL, Screen } from "./screen.js";
+import { ASPECT, PAL, SHAPE, Screen } from "./screen.js";
 import { smooth } from "./timeline.js";
 import { FLOOR_Y, insidePortal } from "./portal.js";
 import { picture } from "./load.js";
@@ -279,9 +279,9 @@ export function createEnvironment(quality) {
         mirror.rotation.set(-s.mesh.rotation.x, s.mesh.rotation.y, 0);
         s.u.opacity.value = vis;
         s.u.active.value = 1 - smooth(0.25, 0.9, near);
-        s.u.bend.value = 0.16;
-        s.u.bulge.value = 0.07;
-        s.u.radius.value = 0.045;
+        s.u.bend.value = SHAPE.bend;
+        s.u.bulge.value = SHAPE.bulge;
+        s.u.radius.value = SHAPE.radius;
         s.focus(1 - smooth(0.0, 0.6, near));
         if (lead && k === 0) { s.u.opacity.value *= lead.op; s.focus(Math.max(0, 1 - 3 * lead.ry)); s.mesh.visible = mirror.visible = lead.op > 0.004; }
       }

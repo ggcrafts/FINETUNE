@@ -10,6 +10,8 @@ import { PlayButton } from "./play-button.js";
 
 export const ASPECT = 16 / 9;   // every screen is 16:9, height = 1 world unit
 const GLOW = 0.07;       // margin around a screen for the LED rim light
+// the shape of a screen at rest (the list, the rooms): a little curved, its corners a little round, the picture flat
+export const SHAPE = { bend: 0.07, bulge: 0, radius: 0.026 };
 
 // v4 palette — the only colours this scene uses
 export const PAL = { black: "#05090E", midnight: "#0A1320", deep: "#0f1d33", pearl: "#E9F0F4", green: "#78D98A" };
@@ -66,7 +68,7 @@ export class Screen {
       rimColor: uniform(new THREE.Color(PAL.green)),
       opacity: uniform(1),
       blend: uniform(0),       // 0 = picture A, 1 = picture B
-      aberr: uniform(quality.aberration ? 0.012 : 0),
+      aberr: uniform(0),       // (colour fringes at the edges: none now)
       sat: uniform(1.12),      // saturation of the picture (1 = as encoded)
       pure: uniform(0),        // 1 = the picture exactly as it is: none of the above, nor the glass
       // the frame a project opens through (portal.js): 0 = ignore it, 1 = show only inside it, -1 = only outside,
@@ -101,9 +103,8 @@ export class Screen {
       const c = p.div(vec2(ASPECT, 1)).toVar();                         // -0.5..0.5 across the picture
       const k = dot(c, c);
       const cb = c.mul(float(1).add(u.bulge.mul(k))).toVar();
-      // the pointer, going over it, drags the picture along like water
+      // (the pointer no longer drags the picture along)
       const to = p.sub(u.hand).toVar(), pull = exp(dot(to, to).mul(-14)).mul(air.stir).toVar();
-      cb.subAssign(to.mul(pull).mul(0.42).div(vec2(ASPECT, 1)));
       const flip = (v) => vec2(v.x, float(1).sub(v.y));
       const off = cb.mul(u.aberr).mul(u.pure.oneMinus()).mul(k.mul(4).mul(air.travel).add(pull.mul(5))).mul(air.burst.mul(9).add(1));
       const picOf = (sl) => {
@@ -188,10 +189,10 @@ export class Screen {
     this.u.blend.value = 0;
   }
 
-  /** 1 = the one in focus: its edge glows a little, and comes apart in pixels */
+  /** 1 = the one in focus: its edge glows a little (it no longer comes apart in pixels) */
   focus(k) {
     this.u.rim.value = 0.22 * k;
-    this.u.wear.value = k;
+    this.u.wear.value = 0;
   }
 
   /** where a ray meets the glass, in the picture's own units (null: behind it) */

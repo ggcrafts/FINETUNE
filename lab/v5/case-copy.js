@@ -95,7 +95,7 @@ export const CASE_COPY = {
       { label: ROLE, value: ART, note: { en: "3D, motion, edit, finish", pt: "3D, motion, edição, finalização" } },
     ],
     tools: ["blender", "after-effects", "illustrator", "photoshop", "higgsfield", "magnific"],
-    films: [{ en: "Reels, 15 s", pt: "Reels, 15 s" }, { en: "Stories, 10 s", pt: "Stories, 10 s" }, { en: "Motion references", pt: "Referências de movimento" }, { en: "The bottle's turn", pt: "O giro da garrafa" }, { en: "Blender closeups", pt: "Closeups no Blender" }], // (in the order of media/films/fuga)
+    films: [{ en: "Reels, 15 s", pt: "Reels, 15 s" }, { en: "Stories, 10 s", pt: "Stories, 10 s" }, { en: "The bottle's turn", pt: "O giro da garrafa" }, { en: "Blender closeups", pt: "Closeups no Blender" }], // (in the order of media/films/fuga)
     most: 8,
   },
   "combalista-making-of": {
