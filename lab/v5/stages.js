@@ -94,7 +94,7 @@ export const STAGES = {
     stops: [
       {},
       { title: "Script", note: "Five beats in 15 seconds", at: [0, 0, -6], yaw: 0.06, w: 4.6, h: 2.64, eye: [0.06, 0.02] },
-      { title: "The bottle's turn", note: "Studio reference, Blender, the film", at: [0, 0, -12.5], yaw: 0.06, w: 4.4, h: 2.54, eye: [0.06, 0.02] },
+      { title: "The bottle's turn", note: "Blender, the film", at: [0, 0, -12.5], yaw: 0.06, w: 4.4, h: 2.54, eye: [0.06, 0.02] },
       { title: "3D closeups", note: "Frost and a drop, keyframed in Blender", at: [0, 0, -19], yaw: -0.06, w: 5.2, h: 2.98, eye: [0.06, 0.02] },
       { title: "Edit and color", note: "AI studies, the cut on the beat, one look", at: [0, 0, -25.5], yaw: 0.04, w: 5.8, h: 3.3, eye: [0.08, 0.02] },
       { title: "Films", note: "Reels and Stories, 9:16", at: [0, 0, -32], yaw: 0, w: 4.2, h: 2.42, eye: [0, 0.02] },
@@ -103,10 +103,9 @@ export const STAGES = {
       // the five beats of the script, in a row
       ...[1, 2, 3, 4, 5].map((n, i) => ({ stop: 1, src: F(`beat-${n}.webp`), ar: 9 / 16, h: 1.2, pos: [(i - 2) * 0.82, 0, -Math.abs(i - 2) * 0.12], rot: [0, (2 - i) * 0.14, 0], round: 0.04,
         from: { pos: [(i - 2) * 1.2, 2.2, -1.4], rot: [-0.9, (2 - i) * 0.8, 0] }, out: { pos: [(i - 2) * 1.6, 0.3, 0.6], rot: [0, (i - 2) * -0.5, 0] } })),
-      // the turn: studio reference, the Blender animation, the shot in the film
-      { stop: 2, loop: F("ref_estudio.webm"), src: F("ref_estudio.webp"), film: "bottle-turn", ar: 360 / 652, h: 1.4, pos: [-1.0, 0, 0.2], rot: [0, 0.3, 0], round: 0.04, from: { pos: [-2.2, 1.8, -0.6], rot: [-0.6, 1.1, 0] }, out: { pos: [-2.4, 0, 0.5], rot: [0, 0.8, 0] } },
-      { stop: 2, loop: F("giro_blender.webm"), src: F("giro_blender.webp"), film: "bottle-turn", ar: 9 / 16, h: 1.4, pos: [0, 0, 0], rot: [0, 0, 0], round: 0.04, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
-      { stop: 2, loop: F("seg_c.webm"), src: F("seg_c.webp"), film: "bottle-turn", ar: 9 / 16, h: 1.4, pos: [1.0, 0, 0.2], rot: [0, -0.3, 0], round: 0.04, from: { pos: [2.2, 1.8, -0.6], rot: [-0.6, -1.1, 0] }, out: { pos: [2.4, 0, 0.5], rot: [0, -0.8, 0] } },
+      // the turn: the Blender animation, the shot in the film
+      { stop: 2, loop: F("giro_blender.webm"), src: F("giro_blender.webp"), film: "bottle-turn", ar: 9 / 16, h: 1.4, pos: [-0.52, 0, 0.1], rot: [0, 0.14, 0], round: 0.04, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
+      { stop: 2, loop: F("seg_c.webm"), src: F("seg_c.webp"), film: "bottle-turn", ar: 9 / 16, h: 1.4, pos: [0.52, 0, 0.1], rot: [0, -0.14, 0], round: 0.04, from: { pos: [2.2, 1.8, -0.6], rot: [-0.6, -1.1, 0] }, out: { pos: [2.4, 0, 0.5], rot: [0, -0.8, 0] } },
       // the closeups, and the scene they were made in
       { stop: 3, loop: F("geada_gota.webm"), src: F("geada_gota.webp"), film: "blender", ar: 1280 / 704, h: 1.15, pos: [-0.78, 0.04, 0.1], rot: [0, 0.2, 0], bend: -0.04, from: { pos: [-2.4, 1.6, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
       { stop: 3, loop: F("vid_blender.webm"), src: F("vid_blender.webp"), film: "blender", ar: 1280 / 804, h: 0.86, pos: [1.12, 0.36, -0.04], rot: [0, -0.32, 0], from: { pos: [2.4, 2, -0.6], rot: [-0.6, -1, 0] }, out: { pos: [2.6, 0.4, 0.6], rot: [0, -0.8, 0] } },
