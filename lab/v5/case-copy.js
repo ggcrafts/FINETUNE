@@ -81,7 +81,17 @@ export const CASE_COPY = {
   conectivo: { client: "SAE Digital", line: { en: "Enrollment campaign.", pt: "Campanha de matrículas." } },
   cleopatra: { line: { en: "Parallax animation for a mobile game.", pt: "Animação em parallax para um jogo mobile." } },
   "finetune-making-of": { title: "FineTune Making Of", line: { en: "This portfolio, directed by a designer and built with AI.", pt: "Este portfólio, dirigido por um designer e feito com IA." } },
-  "combalista-making-of": { title: "Combalista Making Of", line: { en: "A pipeline that makes Magic: The Gathering shorts.", pt: "Uma pipeline que produz shorts de Magic: The Gathering." } },
+  "combalista-making-of": {
+    title: "Combalista Making Of",
+    line: { en: "A pipeline that makes Magic: The Gathering shorts, and the live rig of the mascot who presents them.", pt: "Uma pipeline que produz shorts de Magic: The Gathering, e o rig ao vivo da mascote que os apresenta." },
+    facts: [
+      { label: DELIVERY, value: { en: "2 films", pt: "2 filmes" }, note: { en: "Making of, parts 1 and 2", pt: "Making of, partes 1 e 2" } },
+      { label: { en: "Live rig", pt: "Rig ao vivo" }, value: { en: "300+ parts", pt: "300+ partes" }, note: { en: "12 eyes, 25 mouths, hair physics", pt: "12 olhos, 25 bocas, física no cabelo" } },
+      { label: ROLE, value: { en: "Direction", pt: "Direção" }, note: { en: "Design, 3D, motion, pipeline", pt: "Design, 3D, motion, pipeline" } },
+    ],
+    films: [{ en: "Making of, part 2", pt: "Making of, parte 2" }, { en: "Making of, part 1", pt: "Making of, parte 1" }], // (in the order of media/films/combalista-making-of)
+    most: 12,
+  },
   "implanta-it-solution-explainer-video": { title: "Implanta IT", client: "Implanta IT Solutions", line: { en: "Explainer video for an IT company.", pt: "Vídeo explicativo para uma empresa de TI." } },
   "do-re-mundo-animacao-infantil": { title: "Dó-Ré Mundo", line: { en: "Children's animation.", pt: "Animação infantil." } },
   "gloria-e-aleluia-christmas-lyric-video": { title: "Glória e Aleluia", line: { en: "Christmas lyric video.", pt: "Lyric video de Natal." } },

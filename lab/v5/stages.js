@@ -9,6 +9,7 @@
 //           from: { pos, rot, size } where it comes from. out: where it goes as the visitor moves on. order: over the others
 const M = (f) => new URL(`./media/pieces/ggcrafts-ecomerce/${f}`, import.meta.url).href;
 const S = (f) => new URL(`./media/stills/ggcrafts-ecomerce/${f}`, import.meta.url).href;
+const C = (f) => new URL(`./media/pieces/combalista-making-of/${f}`, import.meta.url).href;
 
 /** a hand of cards: `n` of them round a point under the view */
 const hand = (n, { radius, step, y, h }) => Array.from({ length: n }, (_, i) => {
@@ -19,6 +20,7 @@ const hand = (n, { radius, step, y, h }) => Array.from({ length: n }, (_, i) => 
 });
 
 const POSTS = hand(8, { radius: 2.2, step: 0.15, y: -0.2, h: 0.88 });
+const MOODS = hand(6, { radius: 2.2, step: 0.18, y: -0.02, h: 0.86 });
 
 export const STAGES = {
   // the store sells what card players carry their decks in: the campaigns are played like cards, down the avenue of boxes
@@ -48,6 +50,37 @@ export const STAGES = {
       { stop: 4, loop: M("bf.webm"), src: M("bf.webp"), film: "black-friday", ar: 9 / 16, h: 1.48, pos: [-1.04, -0.03, 0.2], rot: [0, 0.3, 0], from: { pos: [-1.4, 2.3, -0.6], rot: [-0.5, 1, 0] }, out: { pos: [-1.6, 0, 0.4], rot: [0, 0.6, 0] } },
       { stop: 4, loop: M("ggbox.webm"), src: M("ggbox.webp"), film: "ggbox-launch", ar: 9 / 16, h: 1.48, pos: [0, -0.03, 0], rot: [0, 0, 0], from: { pos: [0, 2.5, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.6, 0], rot: [0.5, 0, 0] } },
       { stop: 4, loop: M("mochila.webm"), src: M("mochila.webp"), film: "mochila-viajante", ar: 9 / 16, h: 1.48, pos: [1.04, -0.03, 0.2], rot: [0, -0.3, 0], from: { pos: [1.4, 2.3, -0.6], rot: [-0.5, -1, 0] }, out: { pos: [1.6, 0, 0.4], rot: [0, -0.6, 0] } },
+    ],
+  },
+  // a channel run as a system, and the mascot who performs in it: from the live rig to her drawings, her moods, the panel that runs her and the films
+  "combalista-making-of": {
+    back: C("back.webp"), // of the cards
+    stops: [
+      {},
+      { title: "Live rig", note: "No Live2D, no plugins", at: [0, 0, -6], yaw: 0.08, w: 4.6, h: 2.64, eye: [0.08, 0.04] },
+      { title: "Drawn by hand", note: "Poses, mouths and guides", at: [0, 0, -12.5], yaw: -0.1, w: 4.4, h: 2.5, eye: [0.3, -0.02] },
+      { title: "Her moods", note: "Stickers from the same drawings", at: [0, 0, -19], yaw: 0.06, w: 4.5, h: 2.6, eye: [0.16, 0.12] },
+      { title: "Production panel", note: "Pipeline, rig tuner, lip sync", at: [0, 0, -25.5], yaw: -0.06, w: 4.8, h: 2.76, eye: [0.04, 0.06] },
+      { title: "Films", note: "Making of, parts 1 and 2", at: [0, 0, -32], yaw: 0, w: 4.3, h: 2.46, eye: [0, 0.04] },
+    ],
+    pieces: [
+      // three takes of her, standing in a row
+      { stop: 1, loop: C("rig-expressoes.webm"), src: C("rig-expressoes.webp"), film: "part-2", ar: 672 / 900, h: 1.4, pos: [-1.12, -0.02, 0.22], rot: [0, 0.32, 0], round: 0.04, from: { pos: [-2.4, -1.8, 0.4], rot: [0.6, 1.2, 0] }, out: { pos: [-2.2, 0, 0.6], rot: [0, 0.8, 0] } },
+      { stop: 1, loop: C("rig-giro.webm"), src: C("rig-giro.webp"), film: "part-2", ar: 672 / 900, h: 1.52, pos: [0, 0.04, 0], rot: [0, 0, 0], round: 0.04, from: { pos: [0, -2.4, -0.6], rot: [0.9, 0, 0] }, out: { pos: [0, 1.8, 0], rot: [0.5, 0, 0] } },
+      { stop: 1, loop: C("lr-fala.webm"), src: C("lr-fala.webp"), film: "part-2", ar: 672 / 900, h: 1.4, pos: [1.12, -0.02, 0.22], rot: [0, -0.32, 0], round: 0.04, from: { pos: [2.4, -1.8, 0.4], rot: [0.6, -1.2, 0] }, out: { pos: [2.2, 0, 0.6], rot: [0, -0.8, 0] } },
+      // sheets on a drawing table, one over the other
+      { stop: 2, src: C("poses.webp"), ar: 1200 / 1205, h: 1.2, pos: [-0.95, 0.02, 0.06], rot: [-0.62, 0.12, 0.08], from: { pos: [-2.2, 1.6, -0.8], rot: [-1.4, 0.8, 0.6] }, out: { pos: [-2.4, -0.4, 0.8], rot: [-0.8, 0.6, 0.3] } },
+      { stop: 2, src: C("atlas.webp"), ar: 1100 / 1210, h: 1.24, pos: [0.12, 0.08, -0.12], rot: [-0.62, -0.02, -0.05], order: 1, from: { pos: [0.2, 2.2, -1.4], rot: [-1.5, 0, -0.4] }, out: { pos: [0, -1.2, 0.9], rot: [-0.9, 0, 0.2] } },
+      { stop: 2, src: C("guides.webp"), ar: 1200 / 1072, h: 1.02, pos: [1.12, -0.06, 0.14], rot: [-0.62, -0.14, -0.1], order: 2, from: { pos: [2.4, 1.4, -0.6], rot: [-1.4, -0.8, -0.6] }, out: { pos: [2.4, -0.4, 0.8], rot: [-0.8, -0.6, -0.3] } },
+      // her moods, dealt as a hand of cards
+      ...MOODS.map((p, i) => ({ stop: 3, src: C(`mood-${i + 1}.webp`), ar: 4 / 5, round: 0.05, card: true, ...p })),
+      // the panel that runs her, on a curved desk of screens
+      { stop: 4, src: C("inicio.webp"), ar: 16 / 10, h: 0.8, pos: [-1.3, 0.1, 0.36], rot: [0, 0.5, 0], bend: -0.04, from: { pos: [-2.6, 1.8, -0.4], rot: [-0.6, 1.2, 0] }, out: { pos: [-2.6, 0.1, 0.8], rot: [0, 1, 0] } },
+      { stop: 4, src: C("rig-calibrador.webp"), ar: 16 / 10, h: 1.08, pos: [0, 0.1, 0], rot: [0, 0, 0], bend: -0.05, order: 1, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
+      { stop: 4, src: C("rig-afinador.webp"), ar: 16 / 10, h: 0.8, pos: [1.3, 0.1, 0.36], rot: [0, -0.5, 0], bend: -0.04, from: { pos: [2.6, 1.8, -0.4], rot: [-0.6, -1.2, 0] }, out: { pos: [2.6, 0.1, 0.8], rot: [0, -1, 0] } },
+      // the two films, side by side
+      { stop: 5, loop: C("part-1.webm"), src: C("part-1.webp"), film: "part-1", ar: 16 / 9, h: 0.96, pos: [-0.9, 0.02, 0.12], rot: [0, 0.2, 0], from: { pos: [-1.8, 2.2, -0.8], rot: [-0.6, 0.9, 0] }, out: { pos: [-2.2, 0, 0.5], rot: [0, 0.7, 0] } },
+      { stop: 5, loop: C("part-2.webm"), src: C("part-2.webp"), film: "part-2", ar: 16 / 9, h: 0.96, pos: [0.9, 0.02, 0.12], rot: [0, -0.2, 0], from: { pos: [1.8, 2.2, -0.8], rot: [-0.6, -0.9, 0] }, out: { pos: [2.2, 0, 0.5], rot: [0, -0.7, 0] } },
     ],
   },
 };
