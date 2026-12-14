@@ -40,7 +40,9 @@ const REEL_STILL = "/assets/reel/still.webp"; // (a frame of clip-01: on the scr
 // the clips of the reel have no sound today (no audio stream in them): the sound control comes back, in the header only,
 // when this is set to true by hand, once they do
 const REEL_SOUND = false;
-const FLAGSHIPS = ["hbo-bff", "bravecto", "craneleap", "yes", "ggcrafts-ecomerce", "combalista-making-of"];
+const FLAGSHIPS = ["hbo-bff", "bravecto", "craneleap", "yes", "ggcrafts-ecomerce", "combalista-making-of", "fuga"];
+// jobs the site shows that content.json does not have (yet): their words are in case-copy.js, their pictures and films in media/
+const SITE_JOBS = [{ id: "fuga", title: "FUGA Tropical Lager", year: "2026", tint: "#c72368", hidden: true }];
 // short muted loops for the screens (6–10 s, ~1 MB). Provisional: cut here from the case's own video until
 // the real case clips come out of AE. A case without a loop cycles through its stills.
 const LOOPS = {
@@ -112,6 +114,7 @@ function readCases() {
     if (cut) showreel = { title: txt(cut.name), films: filmsOf({ id: "reel", video: cut.video }, base), main: reelMain ?? cut.kind === "main" };
     const { title: more, line: coming } = told(SOON); // (a screen that opens nothing)
     const soon = { id: "soon", soon: true, title: more, short: more, listed: true, client: "", year: "", role: coming, line: "", facts: [], tools: [], slides: STILLS.soon, loop: LOOPS.soon, most: 1, tint: null, link: null, films: [], links: [] };
+    for (const j of SITE_JOBS) if (!C.jobs.some((x) => x.id === j.id)) C.jobs.push(j);
     const picks = FLAGSHIPS.map((id) => C.jobs.find((j) => j.id === id)).filter(Boolean).map(item);
     // the selected ones first, in this order, then every other one that is not hidden
     const items = [...picks, soon, ...C.jobs.filter((j) => !j.hidden && !FLAGSHIPS.includes(j.id)).map(item)];

@@ -82,6 +82,22 @@ export const CASE_COPY = {
   conectivo: { client: "SAE Digital", line: { en: "Enrollment campaign.", pt: "Campanha de matrículas." } },
   cleopatra: { line: { en: "Parallax animation for a mobile game.", pt: "Animação em parallax para um jogo mobile." } },
   "finetune-making-of": { title: "FineTune Making Of", line: { en: "This portfolio, directed by a designer and built with AI.", pt: "Este portfólio, dirigido por um designer e feito com IA." } },
+  fuga: {
+    title: "FUGA Tropical Lager",
+    short: "FUGA",
+    client: "FUGA",
+    year: "2026",
+    role: { en: "Art direction, 3D, motion, edit", pt: "Direção de arte, 3D, motion, edição" },
+    line: { en: "Launch Reels for a tropical lager in an aluminium bottle, made for game night. AI generation guided by phone footage, and 3D closeups in Blender.", pt: "Reels de lançamento de uma lager tropical em garrafa de alumínio, feita para a noite de jogo. Geração com IA guiada por vídeos de celular, e closeups em 3D no Blender." },
+    facts: [
+      { label: DELIVERY, value: { en: "2 films", pt: "2 filmes" }, note: { en: "Reels 15 s, Stories 10 s", pt: "Reels 15 s, Stories 10 s" } },
+      { label: FORMAT, value: "9:16", note: { en: "1080×1920, 30 fps", pt: "1080×1920, 30 fps" } },
+      { label: ROLE, value: ART, note: { en: "3D, motion, edit, finish", pt: "3D, motion, edição, finalização" } },
+    ],
+    tools: ["blender", "after-effects", "illustrator", "photoshop", "higgsfield", "magnific"],
+    films: [{ en: "Reels, 15 s", pt: "Reels, 15 s" }, { en: "Stories, 10 s", pt: "Stories, 10 s" }, { en: "Motion references", pt: "Referências de movimento" }, { en: "The bottle's turn", pt: "O giro da garrafa" }, { en: "Blender closeups", pt: "Closeups no Blender" }], // (in the order of media/films/fuga)
+    most: 8,
+  },
   "combalista-making-of": {
     title: "Combalista Making Of",
     line: { en: "A pipeline that makes Magic: The Gathering shorts, and the live rig of the mascot who presents them.", pt: "Uma pipeline que produz shorts de Magic: The Gathering, e o rig ao vivo da mascote que os apresenta." },

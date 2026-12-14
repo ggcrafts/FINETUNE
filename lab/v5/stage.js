@@ -47,6 +47,22 @@ function makePiece(p, back, i) {
     pos: new THREE.Vector3(), quat: new THREE.Quaternion(), size: 1 };
 }
 
+/** what is far behind a room (stages.js: scenery): one picture that keeps its distance from the camera, so it does not move */
+function makeScenery(s) {
+  const h = s.h, w = h * s.ar, u = { op: uniform(0), lit: uniform(1) };
+  const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+  blank.needsUpdate = true;
+  const pic = texture(blank, uv());
+  const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, depthTest: false });
+  keepTrue(mat);
+  const c = pic.sample(vec2(uv().x, uv().y.oneMinus())); // (pictures come in top first)
+  mat.colorNode = c.rgb.mul(u.lit); mat.opacityNode = c.a.mul(u.op);
+  mat.maskNode = insidePortal();
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.visible = false; mesh.renderOrder = -0.5;
+  return { def: s, u, pic, mesh };
+}
+
 export function createStage(def, quality) {
   const group = new THREE.Group();
   group.visible = false;
@@ -54,6 +70,8 @@ export function createStage(def, quality) {
   back.colorSpace = THREE.SRGBColorSpace; back.needsUpdate = true;
   const pieces = def.pieces.map((p, i) => makePiece(p, back, i));
   for (const p of pieces) group.add(p.mirror, p.mesh);
+  const sky = def.scenery ? makeScenery(def.scenery) : null;
+  if (sky) group.add(sky.mesh);
   const groups = def.stops.map((_, k) => pieces.filter((p) => p.def.stop === k));
   groups.forEach((set, k) => set.forEach((p, j) => { p.j = j; p.n = set.length; p.order = 1.9 - k * 0.1 + j * 0.005; }));
 
@@ -87,6 +105,7 @@ export function createStage(def, quality) {
     load() {
       return (loading ||= (async () => {
         const get = (src) => picture(src, { widest: quality.widest, anisotropy: 8 });
+        if (sky) get(sky.def.src).then((t) => { sky.pic.value = t; }).catch(() => {});
         get(def.back).then((t) => { for (const p of pieces) if (p.def.card) p.setBack?.(t); }).catch(() => {});
         for (const p of pieces) await get(p.def.src).then((t) => { p.cover = t; if (!p.frames) p.pic.value = t; }).catch((e) => console.warn("piece", p.def.src, e.message));
       })());
@@ -122,6 +141,16 @@ export function createStage(def, quality) {
       let closest = 0;
       for (const p of pieces) closest = Math.max(closest, p.up);
       this.near = closest;
+      if (sky) { // behind the room, where the camera looks; it comes in as the room opens
+        const op = (sky.def.op ?? 0.5) * (calm ? +(cx > 0.5) : smooth(0.25, 0.9, cx));
+        sky.mesh.visible = op > 0.004;
+        sky.u.op.value = op; sky.u.lit.value = 1 - 0.7 * closest;
+        E2.setFromQuaternion(rest.quat, "YXZ");
+        Q2.setFromAxisAngle(UP, E2.y);
+        V.set(0, sky.def.y ?? 0, -(sky.def.back ?? 6)).applyQuaternion(Q2).add(rest.hub);
+        sky.mesh.matrix.compose(V, Q2, one.setScalar(1));
+        sky.mesh.matrixWorldNeedsUpdate = true;
+      }
       for (const p of pieces) {
         const { def: g } = p, s = def.stops[g.stop], t = cx - g.stop;
         const isUp = zoom === p.i;
