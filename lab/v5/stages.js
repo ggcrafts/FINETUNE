@@ -66,7 +66,8 @@ export const STAGES = {
     pieces: [
       // three takes of her, standing in a row
       { stop: 1, loop: C("rig-expressoes.webm"), src: C("rig-expressoes.webp"), film: "rig-expressions", ar: 672 / 900, h: 1.4, pos: [-1.12, -0.02, 0.22], rot: [0, 0.32, 0], round: 0.04, from: { pos: [-2.4, -1.8, 0.4], rot: [0.6, 1.2, 0] }, out: { pos: [-2.2, 0, 0.6], rot: [0, 0.8, 0] } },
-      { stop: 1, loop: C("rig-giro.webm"), src: C("rig-giro.webp"), film: "rig-turn", ar: 672 / 900, h: 1.52, pos: [0, 0.04, 0], rot: [0, 0, 0], round: 0.04, from: { pos: [0, -2.4, -0.6], rot: [0.9, 0, 0] }, out: { pos: [0, 1.8, 0], rot: [0.5, 0, 0] } },
+      // (the one in the middle opens the rig itself, live, where there is a mouse: live-rig.js)
+      { stop: 1, loop: C("rig-giro.webm"), src: C("rig-giro.webp"), film: "rig-turn", live: { riv: C("rig.riv") }, ar: 672 / 900, h: 1.52, pos: [0, 0.04, 0], rot: [0, 0, 0], round: 0.04, from: { pos: [0, -2.4, -0.6], rot: [0.9, 0, 0] }, out: { pos: [0, 1.8, 0], rot: [0.5, 0, 0] } },
       { stop: 1, loop: C("lr-fala.webm"), src: C("lr-fala.webp"), film: "rig-talking", ar: 672 / 900, h: 1.4, pos: [1.12, -0.02, 0.22], rot: [0, -0.32, 0], round: 0.04, from: { pos: [2.4, -1.8, 0.4], rot: [0.6, -1.2, 0] }, out: { pos: [2.2, 0, 0.6], rot: [0, -0.8, 0] } },
       // sheets on a drawing table, one over the other
       { stop: 2, src: C("poses.webp"), ar: 1200 / 1205, h: 1.2, pos: [-0.95, 0.02, 0.06], rot: [-0.62, 0.12, 0.08], from: { pos: [-2.2, 1.6, -0.8], rot: [-1.4, 0.8, 0.6] }, out: { pos: [-2.4, -0.4, 0.8], rot: [-0.8, 0.6, 0.3] } },

@@ -28,6 +28,13 @@ const PT = {
   // the film player
   "Close": "Fechar", "Loading": "Carregando", "This film could not be loaded.": "Não foi possível carregar o filme.", "Previous film": "Filme anterior", "Next film": "Próximo filme",
   "Position": "Posição", "Full screen": "Tela cheia", "Play": "Reproduzir", "Pause": "Pausar", "of": "de",
+  // the live rig (live-rig.js): the words of the rig's own panel
+  "Combalista, live rig": "Combalista, rig ao vivo", "Speak": "Fala", "Test line": "Locução de teste", "Expression": "Expressão", "Free": "Livre",
+  "Head": "Cabeça", "Turn the head": "Girar a cabeça", "Roll": "Roll", "Ping down": "Ping baixo", "Ping tilt": "Ping inclina", "Center": "Centralizar",
+  "Settings": "Ajustes", "Posterize": "Posterizar", "Zoom": "Zoom", "Emphasis": "Ênfase", "Wind": "Vento", "Anticipation": "Antecipação", "FPS": "FPS",
+  "Talking": "Falando", "Confident": "Confiante", "Sulking": "Emburrada", "Holding a laugh": "Riso contido", "Laughing": "Gargalhada", "Suspicious": "Desconfiada",
+  "Shocked": "Chocada", "Excited": "Empolgada", "Thinking": "Pensativa", "Mocking": "Debochada", "Villain": "Vilã", "Secret": "Segredo", "Pointing": "Apontando",
+  "Facepalm": "Facepalm", "Angry": "Brava", "Wink": "Piscadela", "Thrilled": "Muito animada", "Full rage": "Fúria total", "Full shock": "Choque total", "Full laugh": "Gargalhada total",
   // roles, as content.json has them
   "Edit": "Edição", "Animation": "Animação", "Direction": "Direção", "Art direction": "Direção de arte", "Project management": "Gestão de projeto", "2D animation": "Animação 2D",
   "Illustration": "Ilustração", "Character animation": "Animação de personagem",

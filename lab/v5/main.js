@@ -787,18 +787,30 @@ function goToCase(i) {
 }
 
 // ---------- the films ----------
-const film = createFilm({
-  calm: () => reducedMQ.matches,
-  onToggle(open) { // the page under it holds still, and is quiet
-    root.classList.toggle("film-on", open);
-    if (open) lenis.stop(); else if (room.open < 0 && !nav.isOpen) lenis.start();
-    reel?.setPaused(open);
-    caseVideo?.setWanted(!open);
-    wallVideo?.setWanted(!open);
-    for (const v of live) v.setWanted(!open);
-    post?.({ type: "visibility", hidden: open });
-  },
-});
+function hold(open) { // the page under a film holds still, and is quiet
+  root.classList.toggle("film-on", open);
+  if (open) lenis.stop(); else if (room.open < 0 && !nav.isOpen) lenis.start();
+  reel?.setPaused(open);
+  caseVideo?.setWanted(!open);
+  wallVideo?.setWanted(!open);
+  for (const v of live) v.setWanted(!open);
+  post?.({ type: "visibility", hidden: open });
+}
+const films = createFilm({ calm: () => reducedMQ.matches, onToggle: hold });
+// a piece with `live` (the Combalista rig) opens the rig itself, over the page like a film; its code comes only then.
+// The rest of the page sees the two as one player
+let rig = null;
+const film = {
+  open: films.open,
+  close: (o) => (rig?.isOpen ? rig.close(o) : films.close(o)),
+  get isOpen() { return films.isOpen || !!rig?.isOpen; },
+  get leaving() { return films.leaving || !!rig?.leaving; },
+  set leaving(v) { films.leaving = v; if (rig) rig.leaving = v; },
+};
+async function openRig(i, box, spec) {
+  rig ||= (await import("./live-rig.js")).createRig({ calm: () => reducedMQ.matches, onToggle: hold });
+  if (room.open === i && !films.isOpen) rig.open({ riv: spec.riv, title: t("Combalista, live rig"), from: box });
+}
 /** the film of item `i`: in its room, the one the picture in front is of, if it has a name (the picture's file has it too).
  *  box: where that picture is in the window: it grows out of it */
 function playFilm(i, box = null, name = "") {
@@ -819,6 +831,7 @@ function onPick({ hover, k, text, link, list, play, box, piece, wall }) {
   const it = room.layout?.pieces[piece];
   if (hover) root.dataset.over = room.zoom >= 0 ? "back" : play ? "play" : it ? "near" : link ? "link" : text ? "text" : k < 0 ? "out" : k === front ? "front" : "side";
   else if (room.zoom >= 0) zoomTo(-1);               // whatever was clicked: it goes back to its place
+  else if (play && it?.live && !touch.matches) openRig(room.open, box, it.live);
   else if (play) playFilm(room.open, box, it?.film);
   else if (it) zoomTo(piece);
   else if (link) window.open(link, "_blank", "noopener");

@@ -370,6 +370,41 @@ html:not(.no-gl) .case__body{position:absolute;width:1px;height:1px;overflow:hid
 .film[data-full][data-idle] .film__bar{opacity:0}
 .film[data-full][data-idle]{cursor:none}
 
+/* the live rig (live-rig.js): her stage, cut out of the rig's artboard, and a panel beside it */
+.rig__box{grid-template-rows:var(--top) 1fr 28px}
+.rig__box>.rig__body{width:min(100%,calc((100dvh - var(--top) - 56px)*1.1704 + 380px))}
+.rig__body{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:center}
+.rig__stage{position:relative;aspect-ratio:1264/1080;width:min(100%,calc((100dvh - var(--top) - 56px)*1.1704));justify-self:end;overflow:hidden;background:#0c0d10}
+.rig__stage canvas{position:absolute;left:0;top:0;height:100%;width:151.9%;opacity:0;transition:opacity .4s} /* (1920/1264: the panel of the artboard is past the edge) */
+.rig[data-ready] .rig__stage canvas{opacity:1}
+.rig__panel{display:grid;gap:26px;align-self:center;max-height:100%;overflow:auto;font:400 .8125rem/1.3 var(--f-body,inherit)}
+.rig__panel h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font:500 .6875rem var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mist)}
+.rig__panel button{transition:color .2s,border-color .2s,background .2s}
+.rig__lines,.rig__exprs{display:grid;gap:6px}
+.rig__exprs{grid-template-columns:repeat(4,1fr)}
+.rig__line,.rig__expr,.rig__keys button{min-height:34px;padding:6px 8px;border:1px solid var(--line);color:var(--pearl);font:inherit;font-size:.75rem;text-align:center;line-height:1.15}
+.rig__line{text-align:left;padding:8px 12px}
+.rig__panel button:hover{border-color:var(--mist)}
+.rig__panel button[data-on]{border-color:var(--green);color:var(--green)}
+.rig__free{font:500 .6875rem var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mist)}
+.rig__progress{display:block;height:2px;margin-top:8px;background:linear-gradient(90deg,var(--green) var(--at,0%),rgba(233,240,244,.12) 0)}
+.rig__head{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rig__pad{position:relative;aspect-ratio:1.6;border:1px solid var(--line);cursor:crosshair;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.rig__pad:focus-visible{outline:1px solid var(--green)}
+.rig__pad i{position:absolute;left:calc(50% - 6px);top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:var(--green);pointer-events:none}
+.rig__keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.rig__keys label{grid-column:1/-1}
+.rig__keys button:last-child{grid-column:1/-1}
+.rig__sliders{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.rig__panel label{display:grid;gap:4px;font-size:.75rem;color:var(--mist)}
+.rig__panel input[type=range]{width:100%;height:18px;margin:0;appearance:none;background:none;cursor:pointer}
+.rig__panel input[type=range]::-webkit-slider-runnable-track{height:2px;background:rgba(233,240,244,.2)}
+.rig__panel input[type=range]::-moz-range-track{height:2px;background:rgba(233,240,244,.2)}
+.rig__panel input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;margin-top:-5px;border-radius:50%;background:var(--green)}
+.rig__panel input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--green)}
+.rig__toggle{display:flex!important;align-items:center;gap:6px;letter-spacing:0;text-transform:none;font:400 .75rem var(--f-body,inherit)}
+.rig__toggle input{accent-color:var(--green);margin:0}
+
 /* without 3D: the project's pictures beside its text */
 .flat{display:none}
 .no-gl .reel-src video{filter:brightness(.55);transition:filter .5s}
