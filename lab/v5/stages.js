@@ -12,6 +12,7 @@ const S = (f) => new URL(`./media/stills/ggcrafts-ecomerce/${f}`, import.meta.ur
 const C = (f) => new URL(`./media/pieces/combalista-making-of/${f}`, import.meta.url).href;
 const F = (f) => new URL(`./media/pieces/fuga/${f}`, import.meta.url).href;
 const H = (f) => new URL(`./media/pieces/hbo-bff/${f}`, import.meta.url).href;
+const I = (f) => new URL(`./media/pieces/implanta-it-solution-explainer-video/${f}`, import.meta.url).href;
 
 /** a hand of cards: `n` of them round a point under the view */
 const hand = (n, { radius, step, y, h }) => Array.from({ length: n }, (_, i) => {
@@ -24,22 +25,54 @@ const hand = (n, { radius, step, y, h }) => Array.from({ length: n }, (_, i) => 
 const POSTS = hand(8, { radius: 2.2, step: 0.15, y: -0.2, h: 0.88 });
 
 export const STAGES = {
-  // three productions for HBO Max: the BFF neon logo from the plate to the comp, its transition and titles,
+  // an explainer for an IT company, in flat 2D: each place shows the styleframes beside the animation made from them
+  "implanta-it-solution-explainer-video": {
+    stops: [
+      {},
+      { title: "Industry to retail", note: "Styleframes and the opening shot", at: [0, 0, -6], yaw: 0.04, w: 5.7, h: 3.2, eye: [0.06, 0.02] },
+      { title: "Stockroom and checkout", note: "Styleframes and animation", at: [0, 0, -12.5], yaw: -0.04, w: 5.7, h: 3.2, eye: [0.06, 0.02] },
+      { title: "The manager", note: "Character and props", at: [0, 0, -19], yaw: 0.04, w: 5.7, h: 3.2, eye: [0.06, 0.02] },
+      { title: "Implanta", note: "The logo, the services, the circuits", at: [0, 0, -25.5], yaw: -0.04, w: 5.7, h: 3.2, eye: [0.06, 0.02] },
+      { title: "Support and data", note: "The last scenes", at: [0, 0, -32], yaw: 0, w: 5.7, h: 3.2, eye: [0.06, 0.02] },
+    ],
+    pieces: [
+      // the chain, from the factory to the store
+      { stop: 1, src: I("sf-1.webp"), ar: 16 / 9, h: 0.74, pos: [-1.44, 0.26, 0.1], rot: [0, 0.32, 0], from: { pos: [-2.4, 1.8, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
+      { stop: 1, loop: I("chain.webm"), src: I("chain.webp"), film: "explainer", ar: 16 / 9, h: 1.04, pos: [0, 0.24, 0.12], rot: [0, 0, 0], bend: -0.04, order: 1, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
+      { stop: 1, src: I("sf-3.webp"), ar: 16 / 9, h: 0.74, pos: [1.44, 0.26, 0.1], rot: [0, -0.32, 0], from: { pos: [2.4, 1.8, -0.6], rot: [-0.6, -1, 0] }, out: { pos: [2.6, 0, 0.6], rot: [0, -0.8, 0] } },
+      // the stockroom and the cash register
+      { stop: 2, src: I("sf-4.webp"), ar: 16 / 9, h: 0.74, pos: [-1.44, 0.26, 0.1], rot: [0, 0.32, 0], from: { pos: [-2.4, 1.8, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
+      { stop: 2, loop: I("stock.webm"), src: I("stock.webp"), film: "explainer", ar: 16 / 9, h: 1.04, pos: [0, 0.24, 0.12], rot: [0, 0, 0], bend: -0.04, order: 1, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
+      { stop: 2, src: I("sf-5.webp"), ar: 16 / 9, h: 0.74, pos: [1.44, 0.26, 0.1], rot: [0, -0.32, 0], from: { pos: [2.4, 1.8, -0.6], rot: [-0.6, -1, 0] }, out: { pos: [2.6, 0, 0.6], rot: [0, -0.8, 0] } },
+      // the manager at his desk, and the report in his hands
+      { stop: 3, src: I("sf-6.webp"), ar: 16 / 9, h: 0.74, pos: [-1.44, 0.26, 0.1], rot: [0, 0.32, 0], from: { pos: [-2.4, 1.8, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
+      { stop: 3, loop: I("manager.webm"), src: I("manager.webp"), film: "explainer", ar: 16 / 9, h: 1.04, pos: [0, 0.24, 0.12], rot: [0, 0, 0], bend: -0.04, order: 1, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
+      { stop: 3, src: I("sf-7.webp"), ar: 16 / 9, h: 0.74, pos: [1.44, 0.26, 0.1], rot: [0, -0.32, 0], from: { pos: [2.4, 1.8, -0.6], rot: [-0.6, -1, 0] }, out: { pos: [2.6, 0, 0.6], rot: [0, -0.8, 0] } },
+      // the logo and its services, then the circuits
+      { stop: 4, src: I("sf-9.webp"), ar: 16 / 9, h: 0.74, pos: [-1.44, 0.26, 0.1], rot: [0, 0.32, 0], from: { pos: [-2.4, 1.8, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
+      { stop: 4, loop: I("logo.webm"), src: I("logo.webp"), film: "explainer", ar: 16 / 9, h: 1.04, pos: [0, 0.24, 0.12], rot: [0, 0, 0], bend: -0.04, order: 1, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
+      { stop: 4, loop: I("circuits.webm"), src: I("circuits.webp"), film: "explainer", ar: 16 / 9, h: 0.74, pos: [1.44, 0.26, 0.1], rot: [0, -0.32, 0], from: { pos: [2.4, 1.8, -0.6], rot: [-0.6, -1, 0] }, out: { pos: [2.6, 0, 0.6], rot: [0, -0.8, 0] } },
+      // support on the phone, the data, the closing laptop
+      { stop: 5, src: I("sf-8.webp"), ar: 16 / 9, h: 0.74, pos: [-1.44, 0.26, 0.1], rot: [0, 0.32, 0], from: { pos: [-2.4, 1.8, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
+      { stop: 5, loop: I("data.webm"), src: I("data.webp"), film: "explainer", ar: 16 / 9, h: 1.04, pos: [0, 0.24, 0.12], rot: [0, 0, 0], bend: -0.04, order: 1, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
+      { stop: 5, src: I("sf-10.webp"), ar: 16 / 9, h: 0.74, pos: [1.44, 0.26, 0.1], rot: [0, -0.32, 0], from: { pos: [2.4, 1.8, -0.6], rot: [-0.6, -1, 0] }, out: { pos: [2.6, 0, 0.6], rot: [0, -0.8, 0] } },
+    ],
+  },
+  // three productions for HBO Max: the BFF neon logo and its comp, its transition and titles,
   // the Use Sua Voz opening and its show graphics, and the Melhor Verão opening
   "hbo-bff": {
     stops: [
       {},
-      { title: "BFF Nossa Voz", note: "The plate, the neon logo in Blender, the comp", at: [0, 0, -6], yaw: 0.06, w: 4.4, h: 2.5, eye: [0.06, 0.02] },
+      { title: "BFF Nossa Voz", note: "The neon logo in Blender, the comp", at: [0, 0, -6], yaw: 0, w: 4.4, h: 2.5, eye: [0.06, 0.02] },
       { title: "BFF Nossa Voz", note: "Transition, name titles, logo versions", at: [0, 0, -12.5], yaw: 0, w: 5.1, h: 2.8, eye: [0.06, 0.02] },
       { title: "Use Sua Voz", note: "Opening titles, cut-out collage", at: [0, 0, -19], yaw: 0.04, w: 5.1, h: 2.9, eye: [0.06, 0.02] },
       { title: "Use Sua Voz", note: "A screen in the scene, the show's graphics", at: [0, 0, -25.5], yaw: -0.04, w: 4.8, h: 2.7, eye: [0.06, 0.02] },
       { title: "O Melhor Verão das Nossas Vidas", note: "Opening titles", at: [0, 0, -32], yaw: 0, w: 3, h: 2.1, eye: [0, 0.02] },
     ],
     pieces: [
-      // the plate and the logo on their own, at the left; the comp, large, at the right
-      { stop: 1, loop: H("plate.webm"), src: H("plate.webp"), ar: 16 / 9, h: 0.62, pos: [-1.3, 0.36, 0.1], rot: [0, 0.24, 0], from: { pos: [-2.4, 1.8, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0.4, 0.6], rot: [0, 0.8, 0] } },
-      { stop: 1, loop: H("neon.webm"), src: H("neon.webp"), film: "bff-neon-logo", ar: 16 / 9, h: 0.62, pos: [-1.3, -0.36, 0.1], rot: [0, 0.24, 0], from: { pos: [-2.4, -1.8, -0.6], rot: [0.6, 1, 0] }, out: { pos: [-2.6, -0.4, 0.6], rot: [0, 0.8, 0] } },
-      { stop: 1, src: H("stage-final.webp"), film: "bff-stage", ar: 16 / 9, h: 1.24, pos: [0.56, 0, 0], rot: [0, -0.1, 0], bend: -0.04, from: { pos: [0.6, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [2.4, 0.2, 0.5], rot: [0, -0.8, 0] } },
+      // the logo on its own, at the left; the comp, large, at the right
+      { stop: 1, loop: H("neon.webm"), src: H("neon.webp"), film: "bff-neon-logo", ar: 16 / 9, h: 0.74, pos: [-1.14, 0, 0.12], rot: [0, 0.22, 0], from: { pos: [-2.4, 1.8, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
+      { stop: 1, src: H("stage-final.webp"), film: "bff-stage", ar: 16 / 9, h: 1.16, pos: [0.76, 0, 0], rot: [0, -0.1, 0], bend: -0.04, from: { pos: [0.6, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [2.4, 0.2, 0.5], rot: [0, -0.8, 0] } },
       // the logo's versions, the transition into the stage, and a name title
       { stop: 2, src: H("logo-sheet.webp"), ar: 1200 / 1697, h: 1.36, pos: [-1.62, 0, 0.12], rot: [0, 0.3, 0.02], from: { pos: [-2.6, 1.8, -0.6], rot: [-0.6, 1.2, 0.3] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 1, 0] } },
       { stop: 2, loop: H("transition.webm"), src: H("transition.webp"), film: "bff-transition", ar: 16 / 9, h: 1.0, pos: [-0.12, 0.14, 0], rot: [0, 0, 0], bend: -0.04, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },

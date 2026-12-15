@@ -49,6 +49,7 @@ const LOOPS = {
   bravecto: new URL("./media/bravecto-loop.webm", import.meta.url).href,
   "ggcrafts-ecomerce": new URL("./media/ggcrafts-loop.webm", import.meta.url).href,
   "hbo-bff": new URL("./media/hbo-loop.webm", import.meta.url).href,
+  "implanta-it-solution-explainer-video": new URL("./media/implanta-loop.webm", import.meta.url).href,
   soon: new URL("./media/soon-loop.webm", import.meta.url).href,
 };
 // pictures made for this site: a folder media/stills/<case id> takes the place of the case's own gallery

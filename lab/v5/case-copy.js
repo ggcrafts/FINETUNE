@@ -120,7 +120,8 @@ export const CASE_COPY = {
     films: [{ en: "Making of, part 2", pt: "Making of, parte 2" }, { en: "Making of, part 1", pt: "Making of, parte 1" }, { en: "Live rig, expressions", pt: "Live rig, expressões" }, { en: "Live rig, turn", pt: "Live rig, giro" }, { en: "Live rig, talking", pt: "Live rig, fala" }, { en: "Holofoil", pt: "Holofoil" }], // (in the order of media/films/combalista-making-of)
     most: 12,
   },
-  "implanta-it-solution-explainer-video": { title: "Implanta IT", client: "Implanta IT Solutions", line: { en: "Explainer video for an IT company.", pt: "Vídeo explicativo para uma empresa de TI." } },
+  "implanta-it-solution-explainer-video": { title: "Implanta IT", client: "Implanta IT Solutions", line: { en: "Explainer video for an IT company.", pt: "Vídeo explicativo para uma empresa de TI." },
+    films: [{ en: "Explainer video, 1 min 52 s", pt: "Vídeo explicativo, 1 min 52 s" }] },
   "do-re-mundo-animacao-infantil": { title: "Dó-Ré Mundo", line: { en: "Children's animation.", pt: "Animação infantil." } },
   "gloria-e-aleluia-christmas-lyric-video": { title: "Glória e Aleluia", line: { en: "Christmas lyric video.", pt: "Lyric video de Natal." } },
   "secreto-lugar-animation": { title: "Secreto Lugar", line: { en: "3D animation with a 2D character.", pt: "Animação 3D com personagem 2D." } },
