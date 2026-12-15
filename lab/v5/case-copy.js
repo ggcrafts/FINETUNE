@@ -58,17 +58,23 @@ export const CASE_COPY = {
     ],
   },
   yes: {
-    title: "YES! Diga Sim ao Mundo",
-    head: { en: "YES! Diga Sim ao Mundo: campaign spot", pt: "YES! Diga Sim ao Mundo: filme de campanha" },
+    title: "YES! Idiomas",
+    head: { en: "YES! Idiomas: two campaign films", pt: "YES! Idiomas: dois filmes de campanha" },
     short: "YES!",
     client: "YES! Idiomas",
-    year: "2022",
-    line: { en: "Campaign spot for a language school.", pt: "Filme de campanha para uma escola de idiomas." },
+    year: "2018, 2022",
+    line: { en: "Two campaign films for a language school: Skate and Open Doors.", pt: "Dois filmes de campanha para uma escola de idiomas: Skate e Open Doors." },
     role: "Motion design, VFX",
     facts: [
-      { label: DELIVERY, value: { en: "1 spot", pt: "1 filme" }, note: { en: "Campaign 2022.1", pt: "Campanha 2022.1" } },
-      { label: FORMAT, value: "Live action", note: { en: "Motion and VFX on top", pt: "Com motion e VFX" } },
-      { label: ROLE, value: "Motion design", note: { en: "VFX, compositing", pt: "VFX, composição" } },
+      { label: DELIVERY, value: { en: "2 films", pt: "2 filmes" }, note: { en: "Skate, Diga Sim ao Mundo\nOpen Doors, with Maisa", pt: "Skate, Diga Sim ao Mundo\nOpen Doors, com Maisa" } },
+      { label: FORMAT, value: "Live action", note: { en: "Green screen, 3D, graffiti", pt: "Chroma key, 3D, grafite" } },
+      { label: ROLE, value: "Motion design, VFX", note: { en: "Compositing, finishing", pt: "Composição, finalização" } },
+    ],
+    // the vignette (content.json), then the 2018 film and his After Effects breakdown, from Behance
+    films: [{ en: "Skate, Diga Sim ao Mundo", pt: "Skate, Diga Sim ao Mundo" }, { en: "Open Doors, with Maisa", pt: "Open Doors, com Maisa" }, { en: "Breakdown in After Effects", pt: "Breakdown no After Effects" }],
+    also: [
+      { name: "open-doors", url: "https://www.youtube.com/embed/TSvg8VpOJ4E" },
+      { name: "breakdown", url: "https://www-ccv.adobe.io/v1/player/ccv/7C-uGKjhCCe/embed" },
     ],
   },
   "ggcrafts-ecomerce": {

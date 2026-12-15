@@ -29,6 +29,7 @@ export function filmsOf(job, base, also = []) {
   if (SETS[job.id]) return [...SETS[job.id], ...also.map((a) => ({ ...source(a.url, base), name: a.name })).filter((f) => f.kind)];
   const list = [job.video, ...(job.gallery || [])].map((u) => (u ? source(u, base) : null)).filter(Boolean);
   if (LOCAL[job.id]) list[0] = { kind: "file", id: LOCAL[job.id] };
+  list.push(...also.map((a) => ({ ...source(a.url, base), name: a.name })).filter((f) => f.kind));
   return [...new Map(list.map((f) => [f.kind + f.id, f])).values()];
 }
 

@@ -13,6 +13,22 @@ const C = (f) => new URL(`./media/pieces/combalista-making-of/${f}`, import.meta
 const F = (f) => new URL(`./media/pieces/fuga/${f}`, import.meta.url).href;
 const H = (f) => new URL(`./media/pieces/hbo-bff/${f}`, import.meta.url).href;
 const I = (f) => new URL(`./media/pieces/implanta-it-solution-explainer-video/${f}`, import.meta.url).href;
+const Y = (f) => new URL(`./media/pieces/yes/${f}`, import.meta.url).href;
+
+/** three side by side at a stop: a left and a right card turned in, the middle one larger and forward */
+const trio = (stop, [l, m, r], y = 0.1) => [
+  { stop, ...l, ar: 16 / 9, h: 0.74, pos: [-1.44, y + 0.02, 0.1], rot: [0, 0.32, 0], from: { pos: [-2.4, 1.8, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
+  { stop, ...m, ar: 16 / 9, h: 1.04, pos: [0, y, 0.12], rot: [0, 0, 0], bend: -0.04, order: 1, from: { pos: [0, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [0, 1.7, 0], rot: [0.5, 0, 0] } },
+  { stop, ...r, ar: 16 / 9, h: 0.74, pos: [1.44, y + 0.02, 0.1], rot: [0, -0.32, 0], from: { pos: [2.4, 1.8, -0.6], rot: [-0.6, -1, 0] }, out: { pos: [2.6, 0, 0.6], rot: [0, -0.8, 0] } },
+];
+/** two at a stop: a card turned in at the left, the larger one at the right */
+const pair = (stop, [l, r], y = 0.1) => [
+  { stop, ...l, ar: 16 / 9, h: 0.74, pos: [-1.08, y + 0.02, 0.1], rot: [0, 0.24, 0], from: { pos: [-2.4, 1.8, -0.6], rot: [-0.6, 1, 0] }, out: { pos: [-2.6, 0, 0.6], rot: [0, 0.8, 0] } },
+  { stop, ...r, ar: 16 / 9, h: 1.04, pos: [0.6, y, 0.12], rot: [0, -0.08, 0], bend: -0.04, order: 1, from: { pos: [0.6, 2.4, -1], rot: [-0.8, 0, 0] }, out: { pos: [2.4, 0.2, 0.5], rot: [0, -0.8, 0] } },
+];
+/** a picture, or a loop out of the After Effects breakdown (its film) */
+const yp = (f) => ({ src: Y(`${f}.webp`) });
+const yl = (f) => ({ loop: Y(`${f}.webm`), src: Y(`${f}.webp`), film: "breakdown" });
 
 /** a hand of cards: `n` of them round a point under the view */
 const hand = (n, { radius, step, y, h }) => Array.from({ length: n }, (_, i) => {
@@ -25,6 +41,25 @@ const hand = (n, { radius, step, y, h }) => Array.from({ length: n }, (_, i) => 
 const POSTS = hand(8, { radius: 2.2, step: 0.15, y: -0.2, h: 0.88 });
 
 export const STAGES = {
+  // two YES! Idiomas films: the skate vignette (Diga Sim ao Mundo), then the 2018 enrollment film with Maisa (Open Doors).
+  // The loops are out of his After Effects breakdown (cropped to the comp); the pictures are the frames on Behance
+  yes: {
+    stops: [
+      {},
+      { title: "Skate: the YES! in 3D", note: "The logo among the skaters, in After Effects", at: [0, 0, -10.7], yaw: 0, w: 5.2, h: 3.2, eye: [0.06, 0.02] },
+      { title: "Skate: Keep On", note: "Graffiti over live action", at: [0, 0, -17.7], yaw: 0, w: 5.2, h: 3.2, eye: [0.06, 0.02] },
+      { title: "Open Doors: the door", note: "From a green studio to a 3D classroom", at: [0, 0, -24.7], yaw: 0, w: 5.2, h: 3.2, eye: [0.06, 0.02] },
+      { title: "Open Doors: on stage", note: "Before and after the grade", at: [0, 0, -31.7], yaw: 0.04, w: 5.7, h: 3.2, eye: [0.06, 0.02] },
+      { title: "Open Doors: by bike", note: "The plate and the comp", at: [0, 0, -38.7], yaw: 0, w: 5.7, h: 3.2, eye: [0.06, 0.02] },
+    ],
+    pieces: [
+      ...pair(1, [yp("b06"), yl("yes3d")]),
+      ...pair(2, [yp("b07"), yl("keepon")]),
+      ...pair(3, [yp("b17"), yl("classroom")]),
+      ...trio(4, [yp("b12"), yp("b13"), yp("b16")]),
+      ...trio(5, [yp("b01"), yp("b04"), yp("b02")]),
+    ],
+  },
   // an explainer for an IT company, in flat 2D: each place shows the styleframes beside the animation made from them
   "implanta-it-solution-explainer-video": {
     stops: [
