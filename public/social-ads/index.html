@@ -27,7 +27,7 @@
 "hasPart":[
 {"@type":"CreativeWork","name":"Fanatee: Stop 2 and Everyday Puzzles","genre":"Mobile game ads","description":"User acquisition for two mobile games, Stop 2 and Everyday Puzzles: hooks, gameplay, an original concept and UGC ads localized for Brazil.","url":"https://finetunemotion.com.br/social-ads/#fanatee"},
 {"@type":"CreativeWork","name":"FUGA Tropical Lager","genre":"Brand launch","description":"Launch Reels and Stories for a tropical lager in an aluminium bottle, made for game night.","url":"https://finetunemotion.com.br/social-ads/#fuga"},
-{"@type":"CreativeWork","name":"GGCRAFTS","genre":"Brand launch","description":"Launch films, a year-in-review carousel and the Black Friday campaign for an online store.","url":"https://finetunemotion.com.br/social-ads/#ggcrafts"},
+{"@type":"CreativeWork","name":"GGCRAFTS","genre":"Brand launch","description":"Launch films and Stories, UGC ads for a crowdfunding campaign, a year-in-review carousel and the Black Friday campaign for an online store.","url":"https://finetunemotion.com.br/social-ads/#ggcrafts"},
 {"@type":"CreativeWork","name":"Combalista","genre":"Content","description":"Reels about Magic: The Gathering, presented by the channel's mascot.","url":"https://finetunemotion.com.br/social-ads/#combalista"}]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -273,14 +273,24 @@ const CASES = [
   {
     id: "ggcrafts", title: "GGCRAFTS",
     meta: { en: "Card game accessories · 2026 · Art direction", pt: "Acessórios para card games · 2026 · Direção de arte" },
-    line: { en: "Launch films, a year-in-review carousel and the Black Friday campaign for an online store.",
-            pt: "Filmes de lançamento, um carrossel de retrospectiva do ano e a campanha de Black Friday para uma loja online." },
+    line: { en: "Launch films and Stories, UGC ads for a crowdfunding campaign, a year-in-review carousel and the Black Friday campaign for an online store.",
+            pt: "Filmes e Stories de lançamento, anúncios UGC para uma campanha de financiamento coletivo, um carrossel de retrospectiva do ano e a campanha de Black Friday para uma loja online." },
     groups: [
       { label: { en: "Films", pt: "Filmes" }, items: [
         { src: "gg-black-friday", ratio: "9:16", title: "Black Friday", note: "15 s" },
         { src: "gg-ggbox", ratio: "9:16", title: { en: "GGBOX launch", pt: "Lançamento GGBOX" }, note: "12 s" },
         { src: "gg-mochila", ratio: "9:16", title: "Mochila Viajante", note: "19 s" },
         { src: "gg-art-signature", ratio: "1:1", title: "Art Signature", note: "20 s" },
+      ] },
+      { label: { en: "GGBAG · UGC (user-generated content) by creators for the Catarse campaign", pt: "GGBAG · UGC (conteúdo gerado por usuários) de creators para a campanha no Catarse" }, items: [
+        { src: "gg-ugc-ggbag", ratio: "9:16", title: { en: "UGC · creators open the GGBAG", pt: "UGC · creators abrem a GGBAG" }, note: "70 s" },
+        { src: "gg-ggbag-motion", ratio: "16:9", title: "GGBAG · motion", note: "6 s" },
+      ] },
+      { label: { en: "Tubo Playmat · launch Stories", pt: "Tubo Playmat · Stories de lançamento" }, items: [
+        { src: "gg-tubo-1", ratio: "9:16", title: "Tubo Playmat · Black", note: "5 s" },
+        { src: "gg-tubo-2", ratio: "9:16", title: "Tubo Playmat · Pink Crystal", note: "5 s" },
+        { src: "gg-tubo-3", ratio: "9:16", title: "Tubo Playmat · Blue Crystal", note: "5 s" },
+        { src: "gg-tubo-4", ratio: "9:16", title: "Tubo Playmat · Green Crystal", note: "5 s" },
       ] },
       { label: { en: "Carousel · Retro GG 2026", pt: "Carrossel · Retro GG 2026" }, strip: true,
         items: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ img: `gg-retro-${n}.webp`, ratio: "3:4", title: `Retro GG 2026 ${n}/7` })) },
@@ -415,7 +425,7 @@ function layoutDocks() {
     d.classList.remove("swipe");
     const W = d.clientWidth, sum = ars.reduce((a, b) => a + b, 0), widest = Math.max(...ars);
     const free = W - GAP * (items.length - 1);
-    const fit = (s) => free / (sum + (s - 1) * widest * REACH * 0.92);
+    const fit = (s) => free / (sum + (s - 1) * Math.min(sum, widest * REACH * 0.92)); // a short row can never grow by more than all of it
     const cap = Math.min(innerHeight * 0.38, 290); // one rest size for every row that has room
     let h0 = Math.min(cap, fit(GROW));
     const grow = Math.max(1.25, Math.min(GROW, Math.min(innerHeight * 0.74, 600) / h0));
