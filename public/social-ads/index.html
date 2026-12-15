@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Ads: Reels, Stories and UGC · Luiz Gustavo Czaika</title>
+<meta name="description" content="Social ads by Luiz Gustavo Czaika (FineTune): Reels, Stories and UGC ads for Instagram, TikTok and Facebook, for mobile games, brand launches and content. Motion, 3D and edit.">
+<link rel="icon" href="finetune-mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://finetunemotion.com.br/social-ads/">
+<link rel="alternate" hreflang="en" href="https://finetunemotion.com.br/social-ads/">
+<link rel="alternate" hreflang="pt-BR" href="https://finetunemotion.com.br/social-ads/?lang=pt">
+<link rel="alternate" hreflang="x-default" href="https://finetunemotion.com.br/social-ads/">
+<meta name="author" content="Luiz Gustavo Czaika">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FineTune">
+<meta property="og:url" content="https://finetunemotion.com.br/social-ads/">
+<meta property="og:title" content="Social Ads: Reels, Stories and UGC · Luiz Gustavo Czaika">
+<meta property="og:description" content="Reels, Stories and UGC ads for Instagram, TikTok and Facebook: mobile games, brand launches and content. Motion, 3D and edit.">
+<meta property="og:image" content="https://finetunemotion.com.br/assets/brand/share-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"CollectionPage","name":"Social Ads: Reels, Stories and UGC","url":"https://finetunemotion.com.br/social-ads/","inLanguage":["en","pt-BR"],
+"description":"Social ads for Instagram, TikTok and Facebook: Reels, Stories and UGC (user-generated content) ads, by Luiz Gustavo Czaika.",
+"author":{"@type":"Person","name":"Luiz Gustavo Czaika","jobTitle":"Senior 3D Motion Designer, Art Director","url":"https://finetunemotion.com.br/","worksFor":{"@type":"Organization","name":"FineTune"}},
+"hasPart":[
+{"@type":"CreativeWork","name":"Fanatee: Stop 2 and Everyday Puzzles","genre":"Mobile game ads","description":"User acquisition for two mobile games, Stop 2 and Everyday Puzzles: hooks, gameplay, an original concept and UGC ads localized for Brazil.","url":"https://finetunemotion.com.br/social-ads/#fanatee"},
+{"@type":"CreativeWork","name":"FUGA Tropical Lager","genre":"Brand launch","description":"Launch Reels and Stories for a tropical lager in an aluminium bottle, made for game night.","url":"https://finetunemotion.com.br/social-ads/#fuga"},
+{"@type":"CreativeWork","name":"GGCRAFTS","genre":"Brand launch","description":"Launch films, a year-in-review carousel and the Black Friday campaign for an online store.","url":"https://finetunemotion.com.br/social-ads/#ggcrafts"},
+{"@type":"CreativeWork","name":"Combalista","genre":"Content","description":"Reels about Magic: The Gathering, presented by the channel's mascot.","url":"https://finetunemotion.com.br/social-ads/#combalista"}]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* FineTune, Social Ads: a page to send with a job application.
+   v4 identity (palette, type, mark). The work does the talking: a wall of phones opens the page,
+   and every row of ads is a dock that magnifies the pieces near the pointer.
+   The content is the CASES list in the script at the end: a new campaign is one more entry there. */
+:root{
+  color-scheme:dark;
+  --black:#05090E;--midnight:#0A1320;--pearl:#E9F0F4;--mist:#9BAAB5;--dim:#5d6a75;--green:#78D98A;
+  --line:rgba(233,240,244,.12);--pad:clamp(18px,3.2vw,56px);--ease:cubic-bezier(.22,1,.36,1);
+  --bezel:#0b1519;--rim:rgba(120,217,138,.32);
+  --f-head:"Space Grotesk","Helvetica Neue",Arial,sans-serif;--f-body:"Inter",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--black);color:var(--pearl);-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{font:400 15px/1.55 var(--f-body);min-height:100vh}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+.mono{font:500 11px/1.4 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mist)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--pad);
+  background:rgba(5,9,14,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand img{width:26px;height:26px}
+.brand b{font:600 15px/1 var(--f-head);letter-spacing:.01em}
+.bar nav{display:flex;align-items:center;gap:clamp(12px,2vw,26px)}
+.bar nav a{text-decoration:none}
+.bar nav a:hover{color:var(--pearl)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;padding:5px 10px;font:500 11px/1 var(--f-mono);letter-spacing:.08em;color:var(--mist)}
+.lang button[aria-pressed=true]{background:var(--pearl);color:var(--black)}
+
+/* opening: a wall of phones, tilted, drifting up like a feed */
+.top{position:relative;min-height:min(calc(100svh - 55px),980px);overflow:hidden;display:flex;align-items:flex-end;background:var(--black)}
+.wall{position:absolute;inset:-40% -24% -40% 22%;display:flex;gap:clamp(18px,2.2vw,36px);transform:rotate(-18deg)}
+.wall .col{flex:0 0 clamp(150px,13.5vw,228px);animation:drift var(--t,90s) linear infinite}
+.wall .col:nth-child(2n){margin-top:-22%}
+.wall .phone{margin-bottom:clamp(18px,2.2vw,36px)}
+@keyframes drift{to{transform:translateY(-50%)}}
+.top::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,var(--black) 0%,rgba(5,9,14,.96) 36%,rgba(5,9,14,.62) 56%,rgba(5,9,14,0) 78%),linear-gradient(0deg,var(--black) 0%,rgba(5,9,14,0) 26%),linear-gradient(180deg,rgba(5,9,14,.7) 0%,rgba(5,9,14,0) 18%)}
+.top .intro{position:relative;z-index:2;padding:clamp(48px,7vw,96px) var(--pad) clamp(48px,6vw,88px);max-width:min(720px,50vw)}
+.who{font-size:14px;color:var(--mist);display:flex;flex-wrap:wrap;gap:4px 8px}
+.who b{font-weight:600;color:var(--pearl)}
+.top h1{font:600 clamp(56px,9vw,140px)/.9 var(--f-head);letter-spacing:-.04em;margin:18px 0 24px}
+.top h1 em{font-style:normal;color:var(--green)}
+.top .line{font-size:clamp(16px,1.35vw,19px);color:var(--mist);max-width:30em}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(24px,3vw,36px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:1px solid var(--line);font:500 14px/1 var(--f-head);text-decoration:none;transition:border-color .2s,background .2s}
+.btn.main{background:var(--green);border-color:var(--green);color:var(--black)}
+.btn:hover{border-color:var(--green)}.btn.main:hover{background:#8fe3a0}
+
+/* a phone: thin dark bezel with a green rim and an island */
+.phone{all:unset;position:relative;display:block;width:100%;aspect-ratio:9/19;cursor:pointer;box-sizing:border-box;padding:5px;border-radius:16px;background:var(--bezel);
+  box-shadow:0 0 0 1.5px var(--rim),0 28px 60px rgba(0,0,0,.55)}
+.phone .screen{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:11px;background:var(--midnight)}
+.phone .screen img,.phone .screen video{width:100%;height:100%;object-fit:cover}
+.phone:hover{box-shadow:0 0 0 1.5px rgba(120,217,138,.8),0 28px 60px rgba(0,0,0,.55)}
+
+/* one ad: the piece in its own shape */
+.ad{all:unset;position:relative;display:block;flex:0 0 auto;cursor:pointer;box-sizing:border-box}
+.ad .frame{position:relative;overflow:hidden;background:var(--midnight);border:1px solid var(--line);border-radius:14px;transition:border-color .3s}
+.ad[data-ratio="9:16"] .frame{aspect-ratio:9/16;border-radius:clamp(8px,9%,16px)/clamp(6px,5%,16px);border:5px solid var(--bezel);box-shadow:0 0 0 1.5px var(--rim),0 20px 44px rgba(0,0,0,.45)}
+.ad[data-ratio="4:5"] .frame{aspect-ratio:4/5}
+.ad[data-ratio="1:1"] .frame{aspect-ratio:1/1}
+.ad[data-ratio="16:9"] .frame{aspect-ratio:16/9;border-radius:10px}
+.ad[data-ratio="9:8"] .frame{aspect-ratio:9/8;border-radius:10px}
+.ad .frame video,.ad .frame img{width:100%;height:100%;object-fit:cover}
+.ad:hover .frame,.ad:focus-visible .frame{border-color:rgba(120,217,138,.6)}
+.ad[data-ratio="9:16"]:hover .frame,.ad[data-ratio="9:16"]:focus-visible .frame{border-color:var(--bezel);box-shadow:0 0 0 1.5px rgba(120,217,138,.85),0 20px 44px rgba(0,0,0,.45)}
+.ad .tip{position:absolute;left:50%;bottom:calc(100% + 12px);translate:-50% 4px;white-space:nowrap;padding:6px 10px;border-radius:8px;background:rgba(233,240,244,.94);color:var(--black);
+  font:500 12px/1 var(--f-head);opacity:0;pointer-events:none;transition:opacity .15s,translate .15s}
+.ad.on .tip,.ad:focus-visible .tip{opacity:1;translate:-50% 0}
+
+/* a dock: a row of ads that fits the width; pieces near the pointer grow and rise above their neighbours */
+.dock{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-inline:calc(-1*var(--pad) + 12px)}
+.dock .ad{transition:width .16s ease-out}
+.dock.swipe{justify-content:flex-start;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 10px;margin-inline:calc(-1*var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad)}
+.dock.swipe::-webkit-scrollbar{display:none}
+.dock.swipe .ad{scroll-snap-align:start;transition:none}
+.dock.swipe .tip{display:none}
+
+/* a carousel laid out flat: every card side by side, so the seams read as one picture */
+.strip{display:flex;margin-inline:calc(-1*var(--pad))}
+.strip .slide{all:unset;flex:1 1 0;min-width:0;cursor:pointer}
+.strip .slide img{width:100%;height:auto}
+.strip .slide:hover img{filter:brightness(1.08)}
+
+/* a category, then its campaigns */
+.cat{padding:clamp(72px,9vw,128px) var(--pad) 0;border-top:1px solid var(--line);background:linear-gradient(180deg,var(--midnight),var(--black) 70%)}
+.cat h2{font:600 clamp(48px,7.4vw,112px)/.9 var(--f-head);letter-spacing:-.04em}
+.case{padding:clamp(40px,5vw,72px) var(--pad) clamp(64px,7vw,104px)}
+.case+.case{border-top:1px solid var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,80px);align-items:end}
+.head h3{font:600 clamp(28px,3.4vw,48px)/1 var(--f-head);letter-spacing:-.03em}
+.head .meta{color:var(--mist);font-size:14px;margin-top:10px}
+.head p.line{color:var(--mist);font-size:clamp(15px,1.2vw,17px);max-width:32em}
+.group{margin-top:clamp(20px,2.6vw,40px);display:flex;flex-direction:column}
+.group>p{order:2;color:var(--mist);font-size:14px;margin-top:14px}
+.group>p b{color:var(--pearl);font-weight:500}
+
+/* contact */
+.end{padding:clamp(72px,9vw,130px) var(--pad) 48px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
+.end h2{font:600 clamp(34px,5vw,72px)/.98 var(--f-head);letter-spacing:-.03em}
+.end ul{list-style:none;display:grid;gap:10px;text-align:right}
+.end ul a{font:500 16px/1.3 var(--f-head);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+.end ul a:hover{border-color:var(--green)}
+.foot{padding:20px var(--pad) 32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* the player */
+dialog{margin:auto;border:0;background:transparent;max-width:none;max-height:none;padding:0;overflow:visible}
+dialog::backdrop{background:rgba(3,6,10,.92);backdrop-filter:blur(6px)}
+dialog video,dialog img{max-height:86vh;max-width:min(92vw,1400px);border-radius:14px;background:#000}
+dialog .cap{display:flex;justify-content:space-between;gap:20px;margin-top:12px}
+dialog .cap b{font:500 15px/1.3 var(--f-head)}
+dialog .x{all:unset;position:fixed;top:16px;right:18px;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:rgba(5,9,14,.7);color:var(--pearl);font:400 20px/1 var(--f-body)}
+dialog .nav{all:unset;position:fixed;top:50%;translate:0 -50%;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:rgba(5,9,14,.7);color:var(--pearl);font:400 18px/1 var(--f-body)}
+dialog .prev{left:18px}
+dialog .next{right:18px}
+
+@media (max-width:860px){
+  .top{min-height:calc(100svh - 55px)}
+  .wall{inset:-30% -70% 0 -30%;gap:16px}
+  .wall .col{flex-basis:128px}
+  .wall .phone{margin-bottom:16px}
+  .top::before{background:linear-gradient(0deg,var(--black) 0%,rgba(5,9,14,.96) 46%,rgba(5,9,14,.55) 58%,rgba(5,9,14,0) 78%)}
+  .top .intro{max-width:none}
+  .head{grid-template-columns:1fr}
+  .strip{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+  .strip::-webkit-scrollbar{display:none}
+  .strip .slide{flex:0 0 72vw;scroll-snap-align:start}
+  .end{grid-template-columns:1fr}
+  .end ul{text-align:left}
+  .bar nav .hide-s{display:none}
+  dialog .nav{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.wall .col{animation:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="https://finetunemotion.com.br/"><img src="finetune-mark.svg" alt=""><b>FineTune</b></a>
+  <nav>
+    <span id="jump" style="display:contents"></span>
+    <a class="mono" href="#contact" data-t="contact"></a>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pt">PT</button></div>
+  </nav>
+</header>
+
+<main>
+  <section class="top">
+    <div class="wall" id="wall" aria-hidden="true"></div>
+    <div class="intro">
+      <p class="who"><b>Luiz Gustavo Czaika</b><span data-t="role"></span></p>
+      <h1>Social <em>Ads</em></h1>
+      <p class="line" data-t="line"></p>
+      <p class="acts"><a class="btn main" href="#games" data-t="see"></a><a class="btn" href="#contact" data-t="contact"></a></p>
+    </div>
+  </section>
+  <div id="cases"></div>
+  <section class="end" id="contact">
+    <h2 data-t="cta"></h2>
+    <ul>
+      <li><a href="mailto:lgczaika@gmail.com">lgczaika@gmail.com</a></li>
+      <li><a href="https://www.linkedin.com/in/lgczaika" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://www.behance.net/lgczaika" target="_blank" rel="noopener">Behance</a></li>
+      <li><a href="https://finetunemotion.com.br/" data-t="site"></a></li>
+    </ul>
+  </section>
+</main>
+<footer class="foot mono"><span>FineTune · Luiz Gustavo Czaika</span><span data-t="place"></span></footer>
+
+<dialog id="player" aria-label="Player">
+  <button class="x" type="button" aria-label="Close">×</button>
+  <button class="nav prev" type="button" aria-label="Previous">←</button>
+  <button class="nav next" type="button" aria-label="Next">→</button>
+  <div class="stage"></div>
+  <div class="cap"><b></b><span class="mono"></span></div>
+</dialog>
+
+<script>
+/* the words of the page */
+const WORDS = {
+  role: { en: "Senior 3D Motion Designer, Art Director", pt: "Motion Designer 3D Sênior, Diretor de Arte" },
+  line: { en: "Reels and Stories for Instagram, TikTok and Facebook. Motion, 3D and edit, from the idea to the final file.",
+          pt: "Reels e Stories para Instagram, TikTok e Facebook. Motion, 3D e edição, da ideia ao arquivo final." },
+  contact: { en: "Contact", pt: "Contato" },
+  see: { en: "See the ads", pt: "Ver os anúncios" },
+  title: { en: "Social Ads: Reels, Stories and UGC · Luiz Gustavo Czaika", pt: "Social Ads: Reels, Stories e UGC · Luiz Gustavo Czaika" },
+  cta: { en: "Let's talk about your next campaign.", pt: "Vamos conversar sobre a sua próxima campanha." },
+  site: { en: "Full portfolio", pt: "Portfólio completo" },
+  place: { en: "Curitiba, Brazil · Remote", pt: "Curitiba, Brasil · Remoto" },
+};
+
+/* the campaigns. A film: { src (media/<name>.mp4, with media/<name>.jpg as its poster), ratio, title, note }.
+   A still: { img, ratio, title }. A group is one dock; strip: true lays a carousel out flat.
+   Groups show in the order given; a new campaign is one more entry. */
+const CASES = [
+  {
+    id: "fanatee", title: "Fanatee",
+    meta: { en: "Mobile games · 2026 · Motion design and concept", pt: "Jogos mobile · 2026 · Motion design e conceito" },
+    line: { en: "User acquisition for two mobile games, Stop 2 and Everyday Puzzles: hooks, gameplay, an original concept and UGC ads localized for Brazil.",
+            pt: "Aquisição de usuários para dois jogos mobile, Stop 2 e Everyday Puzzles: hooks, gameplay, um conceito original e anúncios UGC localizados para o Brasil." },
+    groups: [
+      { label: { en: "Stop 2 · TopGame and gameplay", pt: "Stop 2 · TopGame e gameplay" }, items: [
+        { src: "stop2-topgame-en", ratio: "9:16", title: { en: "Stop 2 TopGame, English", pt: "Stop 2 TopGame, inglês" }, note: "36 s" },
+        { src: "stop2-topgame-pt", ratio: "9:16", title: { en: "Stop 2 TopGame, Portuguese", pt: "Stop 2 TopGame, português" }, note: "36 s" },
+        { src: "stop2-gameplay-cta", ratio: "9:16", title: "Stop 2 Gameplay + CTA", note: "44 s" },
+      ] },
+      { label: { en: "Everyday Puzzles · Never Bored, original concept", pt: "Everyday Puzzles · Never Bored, conceito original" }, items: [
+        { src: "edp-neverbored-en", ratio: "9:16", title: { en: "Never Bored, English", pt: "Never Bored, inglês" }, note: "53 s" },
+        { src: "edp-neverbored-pt", ratio: "9:16", title: { en: "Never Bored, Portuguese", pt: "Never Bored, português" }, note: "53 s" },
+      ] },
+      { label: { en: "Everyday Puzzles · UGC (user-generated content) by creators, localized for Brazil", pt: "Everyday Puzzles · UGC (conteúdo gerado por usuários) de creators, localizado para o Brasil" }, items: [
+        { src: "ep-secretword-1", ratio: "9:16", title: "UGC · Secret Word", note: "59 s" },
+        { src: "ep-connected", ratio: "9:16", title: "UGC · Connected", note: "58 s" },
+        { src: "ep-secretword-2", ratio: "9:16", title: "UGC · Secret Word", note: "59 s" },
+        { src: "ep-connected-2", ratio: "9:16", title: "UGC · Connected", note: "48 s" },
+        { src: "ep-secretword-3", ratio: "9:16", title: "UGC · Secret Word", note: "30 s" },
+        { src: "ep-connected-3", ratio: "9:16", title: "UGC · Connected", note: "50 s" },
+      ] },
+    ],
+  },
+  {
+    id: "fuga", title: "FUGA Tropical Lager",
+    meta: { en: "Beer · 2026 · Art direction", pt: "Cerveja · 2026 · Direção de arte" },
+    line: { en: "Launch Reels and Stories for a tropical lager in an aluminium bottle, made for game night. AI guided by phone footage, and 3D closeups in Blender.",
+            pt: "Reels e Stories de lançamento de uma lager tropical em garrafa de alumínio, feita para a noite de jogo. IA guiada por vídeos de celular, e closeups em 3D no Blender." },
+    groups: [
+      { label: "Reels · Stories", items: [
+        { src: "fuga-reels", ratio: "9:16", title: "Reels", note: "15 s" },
+        { src: "fuga-stories", ratio: "9:16", title: "Stories", note: "10 s" },
+        { src: "fuga-bottle", ratio: "9:8", title: { en: "3D: the bottle's turn", pt: "3D: o giro da garrafa" }, note: "3D" },
+        { src: "fuga-blender", ratio: "16:9", title: { en: "3D: Blender closeups", pt: "3D: closeups no Blender" }, note: "3D" },
+      ] },
+    ],
+  },
+  {
+    id: "ggcrafts", title: "GGCRAFTS",
+    meta: { en: "Card game accessories · 2026 · Art direction", pt: "Acessórios para card games · 2026 · Direção de arte" },
+    line: { en: "Launch films, a year-in-review carousel and the Black Friday campaign for an online store.",
+            pt: "Filmes de lançamento, um carrossel de retrospectiva do ano e a campanha de Black Friday para uma loja online." },
+    groups: [
+      { label: { en: "Films", pt: "Filmes" }, items: [
+        { src: "gg-black-friday", ratio: "9:16", title: "Black Friday", note: "15 s" },
+        { src: "gg-ggbox", ratio: "9:16", title: { en: "GGBOX launch", pt: "Lançamento GGBOX" }, note: "12 s" },
+        { src: "gg-mochila", ratio: "9:16", title: "Mochila Viajante", note: "19 s" },
+        { src: "gg-art-signature", ratio: "1:1", title: "Art Signature", note: "20 s" },
+      ] },
+      { label: { en: "Carousel · Retro GG 2026", pt: "Carrossel · Retro GG 2026" }, strip: true,
+        items: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ img: `gg-retro-${n}.webp`, ratio: "3:4", title: `Retro GG 2026 ${n}/7` })) },
+      { label: "Black Friday · Feed",
+        items: [2, 3, 4, 5, 6, 7].map((n, k) => ({ img: `gg-post-${n}.webp`, ratio: "4:5", title: `Black Friday Feed ${k + 1}/6` })) },
+      { label: "Black Friday · Stories",
+        items: [1, 2, 3].map((n) => ({ img: `gg-story-${n}.webp`, ratio: "9:16", title: `Black Friday Stories ${n}/3` })) },
+    ],
+  },
+  {
+    id: "combalista", title: "Combalista",
+    meta: { en: "Own channel · 2026 · Direction", pt: "Canal próprio · 2026 · Direção" },
+    line: { en: "Reels about Magic: The Gathering, presented by the channel's mascot and made with a pipeline I built. Selected from the most viewed on Instagram.",
+            pt: "Reels sobre Magic: The Gathering, apresentados pela mascote do canal e feitos com uma pipeline que montei. Selecionados entre os mais vistos no Instagram." },
+    groups: [
+      { label: "Reels", items: [
+        { src: "cb-midnight", ratio: "9:16", title: "Combo: 40 criaturas, só duas cartas", note: "49 s" },
+        { src: "cb-como-combar", ratio: "9:16", title: { en: "Deck tip: “Agora meu deck comba”", pt: "Dica de deck: “Agora meu deck comba”" }, note: "51 s" },
+        { src: "cb-cinquentinha", ratio: "9:16", title: { en: "Deck tip: Cinquentinha", pt: "Dica de deck: Cinquentinha" }, note: "96 s" },
+        { src: "cb-griselbrand", ratio: "9:16", title: "Combo: Griselbrand e Sylvan Primordial", note: "58 s" },
+        { src: "cb-kaalia", ratio: "9:16", title: { en: "Card review: Kaalia of the Vast", pt: "Nota de carta: Kaalia of the Vast" }, note: "44 s" },
+        { src: "cb-goblin", ratio: "9:16", title: "Combo: O Grande Goblin + Heliode", note: "37 s" },
+        { src: "cb-amalia", ratio: "9:16", title: { en: "Card review: Amalia Benavides Aguirre", pt: "Nota de carta: Amalia Benavides Aguirre" }, note: "41 s" },
+        { src: "cb-embaralhadas", ratio: "9:16", title: { en: "Math: shuffling", pt: "Matemática do embaralhamento" }, note: "24 s" },
+      ] },
+      { label: "Stories", items: [
+        { src: "cb-stories-zombies", ratio: "9:16", title: { en: "Stories: zombies on turn 2", pt: "Stories: zumbis no turno 2" }, note: "14 s" },
+        { src: "cb-stories-goblin", ratio: "9:16", title: "Stories: O Grande Goblin", note: "10 s" },
+      ] },
+    ],
+  },
+];
+/* the kinds of work, in page order; each lists its campaigns by id */
+const CATS = [
+  { id: "games", nav: { en: "GAMES", pt: "JOGOS" }, title: { en: "Game ads", pt: "Anúncios de jogos" }, cases: ["fanatee"] },
+  { id: "brands", nav: { en: "BRANDS", pt: "MARCAS" }, title: { en: "Brand and launch", pt: "Marca e lançamento" }, cases: ["fuga", "ggcrafts"] },
+  { id: "content", nav: { en: "CONTENT", pt: "CONTEÚDO" }, title: { en: "Content", pt: "Conteúdo" }, cases: ["combalista"] },
+];
+
+/* ---------------------------------------------------------------- */
+let lang = new URLSearchParams(location.search).get("lang") || (navigator.language || "").slice(0, 2);
+lang = lang === "pt" ? "pt" : "en";
+const t = (v) => (v == null ? "" : typeof v === "string" ? v : v[lang] ?? v.en);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ar = (r) => { const [w, h] = r.split(":"); return w / h; };
+const ALL = []; // every piece, in page order, for the player's arrows
+const byId = (id) => CASES.find((c) => c.id === id);
+
+function adHTML(it, owner) {
+  const i = ALL.push({ ...it, owner }) - 1;
+  const media = it.src
+    ? `<video muted loop playsinline preload="none" poster="media/${it.src}.jpg" data-src="media/${it.src}.mp4"></video>`
+    : `<img src="media/${it.img}" alt="${esc(`${owner}, ${t(it.title)}`)}" loading="lazy" draggable="false">`;
+  return `<button type="button" class="ad" data-i="${i}" data-ratio="${it.ratio}" aria-label="${esc(`${owner}, ${t(it.title)}`)}">
+    <span class="tip">${esc(t(it.title))}</span><div class="frame">${media}</div></button>`;
+}
+function stripHTML(g, owner) {
+  return `<div class="strip">${g.items.map((it) => {
+    const i = ALL.push({ ...it, owner }) - 1;
+    return `<button type="button" class="slide" data-i="${i}" aria-label="${esc(`${owner}, ${t(it.title)}`)}"><img src="media/${it.img}" alt="${esc(`${owner}, ${t(it.title)}`)}" loading="lazy" draggable="false"></button>`;
+  }).join("")}</div>`;
+}
+/* a group label: what comes before the first " · " is the name, in bold */
+const label = (s) => { const [a, ...b] = s.split(" · "); return b.length ? `<b>${esc(a)}</b> · ${esc(b.join(" · "))}` : `<b>${esc(a)}</b>`; };
+function caseHTML(c) {
+  return `
+    <section class="case" id="${c.id}">
+      <div class="head">
+        <div><h3>${esc(c.title)}</h3><p class="meta">${esc(t(c.meta))}</p></div>
+        <p class="line">${esc(t(c.line))}</p>
+      </div>
+      ${c.groups.map((g) => `<div class="group"><p>${label(t(g.label))}</p>
+        ${g.strip ? stripHTML(g, c.title) : `<div class="dock">${g.items.map((it) => adHTML(it, c.title)).join("")}</div>`}</div>`).join("")}
+    </section>`;
+}
+
+function render() {
+  ALL.length = 0;
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+  document.title = t(WORDS.title);
+  document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(WORDS[el.dataset.t])));
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  document.getElementById("jump").innerHTML = CATS.map((k) => `<a class="mono hide-s" href="#${k.id}">${esc(t(k.nav))}</a>`).join("");
+  document.getElementById("cases").innerHTML = CATS.map((k) => `
+    <section class="cat" id="${k.id}"><h2>${esc(t(k.title))}</h2></section>${k.cases.map((id) => caseHTML(byId(id))).join("")}`).join("");
+  buildWall();
+  layoutDocks();
+  watch();
+}
+
+/* the opening wall: every 9:16 piece in a phone, projects mixed, six columns drifting at their own pace.
+   Built once: the indexes into ALL are the same in both languages. */
+function buildWall() {
+  const wall = document.getElementById("wall");
+  if (wall.childElementCount) return;
+  const by = {};
+  ALL.forEach((it, i) => { if (it.ratio === "9:16") (by[it.owner] ||= []).push(i); });
+  const lists = Object.values(by), mixed = [];
+  for (let k = 0; lists.some((l) => k < l.length); k++) lists.forEach((l) => k < l.length && mixed.push(l[k]));
+  const cols = Array.from({ length: 6 }, () => []);
+  mixed.forEach((i, k) => cols[k % 6].push(i));
+  const phone = (i, live) => {
+    const it = ALL[i];
+    const media = it.src
+      ? live ? `<video muted loop playsinline preload="none" poster="media/${it.src}.jpg" data-src="media/${it.src}.mp4"></video>` : `<img src="media/${it.src}.jpg" alt="" loading="lazy">`
+      : `<img src="media/${it.img}" alt="" loading="lazy">`;
+    return `<button type="button" class="phone" tabindex="-1" data-i="${i}"><span class="screen">${media}</span></button>`;
+  };
+  const pace = [96, 124, 104, 132, 112, 140];
+  wall.innerHTML = cols.map((c, n) => {
+    const live = n >= 1 && n <= 4; // the middle columns play one film each
+    const firstLive = c.findIndex((i) => ALL[i].src && !/^(stop2|edp)-/.test(ALL[i].src)); // these open on a white frame
+    const one = c.map((i, k) => phone(i, live && k === firstLive)).join("");
+    return `<div class="col" style="--t:${pace[n]}s">${one}${one}</div>`;
+  }).join("");
+}
+
+/* the docks. At rest every row fits the width with room to grow; near the pointer a piece grows
+   with a cosine falloff, pushing its neighbours aside and rising above them, as in the macOS Dock.
+   Without a fine pointer (phones, tablets) a dock is a row swiped sideways, with no scrollbar. */
+const GAP = 14, GROW = 1.9, REACH = 2.1; // gap in px; largest scale; reach in widths of the widest piece
+function layoutDocks() {
+  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches && innerWidth > 860;
+  document.querySelectorAll(".dock").forEach((d) => {
+    const items = [...d.children], ars = items.map((el) => ar(el.dataset.ratio));
+    if (!fine) {
+      d.classList.add("swipe"); d.style.height = ""; d._dock = null;
+      const h = Math.min(innerWidth < 600 ? 330 : 400, innerHeight * 0.55);
+      items.forEach((el, k) => (el.style.width = `${Math.min(h * ars[k], innerWidth * 0.82)}px`));
+      return;
+    }
+    d.classList.remove("swipe");
+    const W = d.clientWidth, sum = ars.reduce((a, b) => a + b, 0), widest = Math.max(...ars);
+    const free = W - GAP * (items.length - 1);
+    const fit = (s) => free / (sum + (s - 1) * widest * REACH * 0.92);
+    const cap = Math.min(innerHeight * 0.38, 290); // one rest size for every row that has room
+    let h0 = Math.min(cap, fit(GROW));
+    const grow = Math.max(1.25, Math.min(GROW, Math.min(innerHeight * 0.74, 600) / h0));
+    h0 = Math.min(cap, fit(grow));
+    const rest = ars.map((a) => h0 * a), total = rest.reduce((a, b) => a + b, 0) + GAP * (items.length - 1);
+    let x = (W - total) / 2;
+    const centers = rest.map((w) => { const c = x + w / 2; x += w + GAP; return c; });
+    d._dock = { items, ars, h0, grow, centers, reach: h0 * widest * REACH };
+    d.style.height = `${h0 * (1 + (grow - 1) * 0.3) + 20}px`; // the rest of the growth rises over the label, in its own layer
+    items.forEach((el, k) => { el.style.width = `${rest[k]}px`; el.style.zIndex = ""; el.classList.remove("on"); });
+    d.onmousemove = (e) => magnify(d, e.clientX - d.getBoundingClientRect().left);
+    d.onmouseleave = () => magnify(d, null);
+    d.onfocusin = (e) => { const k = items.indexOf(e.target.closest(".ad")); if (k >= 0) magnify(d, centers[k]); };
+    d.onfocusout = () => magnify(d, null);
+  });
+}
+function magnify(d, x) {
+  const D = d._dock;
+  if (!D) return;
+  let top = -1, best = 0;
+  D.items.forEach((el, k) => {
+    const dist = x == null ? Infinity : Math.abs(x - D.centers[k]);
+    const f = dist < D.reach ? (1 + Math.cos((Math.PI * dist) / D.reach)) / 2 : 0;
+    el.style.width = `${D.h0 * (1 + (D.grow - 1) * f) * D.ars[k]}px`;
+    el.style.zIndex = String(Math.round(f * 20));
+    if (f > best) { best = f; top = k; }
+  });
+  D.items.forEach((el, k) => el.classList.toggle("on", k === top && best > 0.55));
+}
+let resizing;
+addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(layoutDocks, 150); });
+
+/* films play muted while on screen, as in a feed */
+let io;
+function watch() {
+  io?.disconnect();
+  io = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting) {
+      if (!v.src) {
+        // these films open on a white frame: the muted preview loops from 4 s
+        const from = /\/(stop2|edp)-/.test(v.dataset.src) ? 4 : 0;
+        if (from) { v.loop = false; v.onloadedmetadata = () => { v.currentTime = from; }; v.onended = () => { v.currentTime = from; v.play().catch(() => {}); }; }
+        v.src = v.dataset.src;
+      }
+      v.play().catch(() => {});
+    } else v.pause();
+  }), { threshold: 0.35 });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".ad video, .wall video").forEach((v) => io.observe(v));
+}
+
+/* the player: sound on, controls, arrows through every piece */
+const dlg = document.getElementById("player"), stage = dlg.querySelector(".stage");
+let at = -1;
+function open(i) {
+  at = (i + ALL.length) % ALL.length;
+  const it = ALL[at];
+  document.querySelectorAll(".ad video, .wall video").forEach((v) => v.pause());
+  stage.innerHTML = it.src
+    ? `<video src="media/${it.src}.mp4" poster="media/${it.src}.jpg" controls autoplay playsinline></video>`
+    : `<img src="media/${it.img}" alt="${esc(t(it.title))}">`;
+  dlg.querySelector(".cap b").textContent = `${it.owner}, ${t(it.title)}`;
+  dlg.querySelector(".cap span").textContent = it.src ? `${it.ratio} · ${t(it.note)}` : it.ratio;
+  if (!dlg.open) dlg.showModal();
+}
+function close() { dlg.close(); }
+dlg.addEventListener("close", () => { stage.innerHTML = ""; watch(); });
+dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+dlg.querySelector(".x").onclick = close;
+dlg.querySelector(".prev").onclick = () => open(at - 1);
+dlg.querySelector(".next").onclick = () => open(at + 1);
+addEventListener("keydown", (e) => { if (!dlg.open) return; if (e.key === "ArrowLeft") open(at - 1); if (e.key === "ArrowRight") open(at + 1); });
+document.addEventListener("click", (e) => { const a = e.target.closest(".ad, .slide, .phone"); if (a) open(+a.dataset.i); });
+document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => { lang = b.dataset.lang; render(); }));
+render();
+</script>
+</body>
+</html>

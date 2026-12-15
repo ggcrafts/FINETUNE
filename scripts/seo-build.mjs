@@ -634,6 +634,9 @@ ${footer("en", "/")}
 // fuga-case: standalone case page (PT), listed as is
 if (fs.existsSync(path.join(DIST, "fuga-case", "index.html"))) pages.push(["fuga-case/", null, UPDATED]);
 
+// social-ads: standalone page for job applications (EN, PT via ?lang=pt)
+if (fs.existsSync(path.join(DIST, "social-ads", "index.html"))) pages.push(["social-ads/", null, UPDATED]);
+
 // robots.txt: everyone welcome, incl. AI crawlers (GPTBot, ClaudeBot, PerplexityBot…)
 write("robots.txt", `# ${NAME}
 User-agent: *
