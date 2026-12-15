@@ -58,7 +58,7 @@ export const STAGES = {
     stops: [
       {},
       { title: "Live rig", note: "No Live2D, no plugins", at: [0, 0, -6], yaw: 0.08, w: 6.5, h: 3.5, eye: [0.08, 0.04] },
-      { title: "Drawn by hand", note: "Poses, mouths and guides", at: [0, 0, -12.5], yaw: -0.1, w: 4.4, h: 2.5, eye: [0.3, -0.02] },
+      { title: "Drawn by hand", note: "Poses, mouths and a head reference", at: [0, 0, -12.5], yaw: -0.1, w: 4.4, h: 2.5, eye: [0.3, -0.02] },
       { title: "Holofoil", note: "Pattern, mask and foil, in the browser", at: [0, 0, -19], yaw: 0.06, w: 5.1, h: 2.92, eye: [0.04, 0.04] },
       { title: "Production panel", note: "Pipeline, rig tuner, lip sync", at: [0, 0, -25.5], yaw: -0.06, w: 4.8, h: 2.76, eye: [0.04, 0.06] },
       { title: "Films", note: "Making of, parts 1 and 2", at: [0, 0, -32], yaw: 0, w: 4.3, h: 2.46, eye: [0, 0.04] },
@@ -72,7 +72,7 @@ export const STAGES = {
       // sheets on a drawing table, one over the other
       { stop: 2, src: C("poses.webp"), ar: 1200 / 1205, h: 1.2, pos: [-0.95, 0.02, 0.06], rot: [-0.62, 0.12, 0.08], from: { pos: [-2.2, 1.6, -0.8], rot: [-1.4, 0.8, 0.6] }, out: { pos: [-2.4, -0.4, 0.8], rot: [-0.8, 0.6, 0.3] } },
       { stop: 2, src: C("atlas.webp"), ar: 1100 / 1210, h: 1.24, pos: [0.12, 0.08, -0.12], rot: [-0.62, -0.02, -0.05], order: 1, from: { pos: [0.2, 2.2, -1.4], rot: [-1.5, 0, -0.4] }, out: { pos: [0, -1.2, 0.9], rot: [-0.9, 0, 0.2] } },
-      { stop: 2, src: C("guides.webp"), ar: 1200 / 1072, h: 1.02, pos: [1.12, -0.06, 0.14], rot: [-0.62, -0.14, -0.1], order: 2, from: { pos: [2.4, 1.4, -0.6], rot: [-1.4, -0.8, -0.6] }, out: { pos: [2.4, -0.4, 0.8], rot: [-0.8, -0.6, -0.3] } },
+      { stop: 2, src: C("reference.webp"), ar: 900 / 1193, h: 1.24, pos: [1.16, -0.02, 0.14], rot: [-0.62, -0.14, -0.1], order: 2, from: { pos: [2.4, 1.4, -0.6], rot: [-1.4, -0.8, -0.6] }, out: { pos: [2.4, -0.4, 0.8], rot: [-0.8, -0.6, -0.3] } },
       // the holofoil: the pattern and the mask it makes, her card under the lights, and the studio that tunes it
       { stop: 3, src: C("holo-pattern.webp"), ar: 672 / 836, h: 0.88, pos: [-1.46, 0.08, -0.08], rot: [0, 0.46, 0.04], from: { pos: [-2.6, 1.8, -0.8], rot: [-0.8, 1.2, 0.3] }, out: { pos: [-2.6, 0.2, 0.6], rot: [0, 1, 0] } },
       { stop: 3, src: C("holo-mask.webp"), ar: 672 / 836, h: 0.96, pos: [-0.86, -0.02, 0.06], rot: [0, 0.34, -0.03], order: 1, from: { pos: [-1.8, -1.9, 0.2], rot: [0.8, 1, -0.3] }, out: { pos: [-2.2, -0.2, 0.8], rot: [0, 0.8, 0] } },
