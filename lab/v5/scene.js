@@ -23,7 +23,7 @@
 import * as THREE from "three/webgpu";
 import { Fn, uniform, vec2, vec3, vec4, float, smoothstep, mix, length, dot, color, screenUV, screenSize, pass, rand, time, exp, abs, max, sin, step, texture, If } from "three/tsl";
 import { ASPECT, PAL, SHAPE, Screen, frameTexture, frames as films } from "./screen.js";
-import { picture, watchOpening } from "./load.js";
+import { picture, thin, watchOpening } from "./load.js";
 import { AROUND, CARD_PAGE, DARK_PAGE, FASTER, PACE, START_PAGE, at, beyond, drop, dwell, local, roll, damp, smooth, easeInOut, forTouch } from "./timeline.js";
 import { createEnvironment } from "./environment.js";
 import { createRoomText } from "./room-text.js";
@@ -510,6 +510,7 @@ export async function createApp(opts) {
   let settled = false;
   hero.loaded.then(async () => {
     settled = true;
+    if (thin()) return; // (stepCases fetches each thing as the visitor gets near it)
     await tower.load();
     const list = screens.slice(1).filter((s) => s !== ix);
     for (const s of list) await loadSlide(s, 0);

@@ -10,14 +10,22 @@ let got = 0, tell = null;
 /** calls fn(0..1) as the files of the opening arrive */
 export function watchOpening(tier, fn) { got = 0; tell = () => fn(Math.min(1, got / (OPENING[tier] || OPENING.medium))); }
 
+// What the opening waits for goes first; the rest (rooms, TVs, the core, fetched while the visitor is still on top) goes
+// behind the reel's clips and the hero's files, so it does not slow them down
 async function get(src, counted) {
-  const r = await fetch(src);
+  const r = await fetch(src, { priority: counted ? "high" : "low" });
   if (!r.ok) throw new Error(`${src.split("/").pop()} ${r.status}`);
   if (!counted || !r.body) return r;
   return new Response(r.body.pipeThrough(new TransformStream({
     transform(part, out) { got += part.byteLength; tell?.(); out.enqueue(part); },
   })));
 }
+
+/** a file's bytes, at the low priority above */
+export async function bytes(src) { return (await get(src)).arrayBuffer(); }
+
+/** a slow or metered connection (or Save-Data): only what the visitor goes to is fetched, nothing ahead of them */
+export const thin = () => { const c = globalThis.navigator?.connection; return !!c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || "")); };
 
 /** a packed model: its header, with every mesh in it unpacked */
 export async function model(name, counted) {

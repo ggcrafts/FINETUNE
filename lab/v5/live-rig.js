@@ -38,19 +38,20 @@ const LINES = Object.entries(import.meta.glob("./media/pieces/combalista-making-
 export function createRig({ calm = () => false, onToggle = () => {} } = {}) {
   const box = document.createElement("dialog");
   box.className = "film rig";
+  box.setAttribute("aria-labelledby", "rig-title");
   const button = (cls, attrs, text) => `<button type="button" class="${cls}" ${attrs}>${text}</button>`;
   box.innerHTML = `<div class="film__box rig__box">
-    <header class="film__top"><h2 class="film__title"></h2><button class="film__close" type="button" data-do="close">${t("Close")} <i aria-hidden="true">✕</i></button></header>
+    <header class="film__top"><h2 class="film__title" id="rig-title"></h2><button class="film__close" type="button" data-do="close">${t("Close")} <i aria-hidden="true">✕</i></button></header>
     <div class="rig__body">
       <div class="rig__stage"><canvas></canvas><p class="film__wait" role="status"></p></div>
       <div class="rig__panel">
         <section><h3>${t("Speak")}</h3>
-          <div class="rig__lines">${LINES.map((l, i) => button("rig__line", `data-line="${i}"`, l.texto)).join("")}</div>
+          <div class="rig__lines">${LINES.map((l, i) => button("rig__line", `data-line="${i}" aria-pressed="false"`, l.texto)).join("")}</div>
           <i class="rig__progress" aria-hidden="true"></i></section>
-        <section><h3>${t("Expression")} ${button("rig__free", 'data-expr="manual"', t("Free"))}</h3>
-          <div class="rig__exprs">${EXPRS.map(([k, en]) => button("rig__expr", `data-expr="${k}"`, t(en))).join("")}</div></section>
+        <section><h3>${t("Expression")} ${button("rig__free", 'data-expr="manual" aria-pressed="false"', t("Free"))}</h3>
+          <div class="rig__exprs">${EXPRS.map(([k, en]) => button("rig__expr", `data-expr="${k}" aria-pressed="false"`, t(en))).join("")}</div></section>
         <section><h3>${t("Head")}</h3>
-          <div class="rig__head"><div class="rig__pad" role="slider" tabindex="0" aria-label="${t("Turn the head")}"><i></i></div>
+          <div class="rig__head"><div class="rig__pad" role="slider" tabindex="0" aria-label="${t("Turn the head")}" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i></i></div>
             <div class="rig__keys"><label>${t("Roll")}<input type="range" data-num="roll" min="-0.4" max="0.4" step="0.01"></label>
               ${button("", 'data-do="down"', t("Ping down"))}${button("", 'data-do="tilt"', t("Ping tilt"))}${button("", 'data-do="center"', t("Center"))}</div></div></section>
         <section><h3>${t("Settings")} <label class="rig__toggle"><input type="checkbox" data-bool="posterizar">${t("Posterize")}</label></h3>
@@ -157,11 +158,24 @@ export function createRig({ calm = () => false, onToggle = () => {} } = {}) {
     el.bar.style.setProperty("--at", `${(at * 100).toFixed(1)}%`);
     // what is on: the expression, the line playing, where the head points
     const ex = get("enum", "expressao", "manual");
-    for (const b of box.querySelectorAll("[data-expr]")) b.toggleAttribute("data-on", b.dataset.expr === ex);
-    for (const b of box.querySelectorAll("[data-line]")) b.toggleAttribute("data-on", S.line?.i === +b.dataset.line);
-    el.dot.style.left = `calc(${50 + get("number", "yaw", 0) * 50}% - 6px)`;
-    el.dot.style.top = `calc(${50 + get("number", "pitch", 0) * 50}% - 6px)`;
+    for (const b of box.querySelectorAll("[data-expr]")) mark(b, b.dataset.expr === ex);
+    for (const b of box.querySelectorAll("[data-line]")) mark(b, S.line?.i === +b.dataset.line);
+    const yaw = get("number", "yaw", 0), pitch = get("number", "pitch", 0);
+    el.dot.style.left = `calc(${50 + yaw * 50}% - 6px)`;
+    el.dot.style.top = `calc(${50 + pitch * 50}% - 6px)`;
+    // the pad says where the head points (across is its value; up or down goes in the words)
+    const now = String(Math.round(yaw * 100));
+    if (el.pad.getAttribute("aria-valuenow") !== now || el.pad.dataset.pitch !== String(Math.round(pitch * 100))) {
+      el.pad.dataset.pitch = Math.round(pitch * 100);
+      el.pad.setAttribute("aria-valuenow", now);
+      const side = Math.abs(yaw) < 0.05 ? t("ahead") : `${Math.round(Math.abs(yaw) * 100)}% ${t(yaw < 0 ? "left" : "right")}`;
+      const up = Math.abs(pitch) < 0.05 ? "" : `, ${Math.round(Math.abs(pitch) * 100)}% ${t(pitch < 0 ? "up" : "down")}`;
+      el.pad.setAttribute("aria-valuetext", side + up);
+    }
   }
+
+  /** on or off, for the eye (data-on) and for a screen reader (aria-pressed); only touched when it changes */
+  function mark(b, on) { if (b.hasAttribute("data-on") !== on) { b.toggleAttribute("data-on", on); b.setAttribute("aria-pressed", on); } }
 
   // ---- the head pad: drag = turn (across) and look up or down; while it is held the rig drops its effects ----
   const aim = (e) => {
@@ -204,6 +218,7 @@ export function createRig({ calm = () => false, onToggle = () => {} } = {}) {
   });
   for (const k of ["pointerdown", "pointermove", "pointerup", "wheel"]) box.addEventListener(k, (e) => e.stopPropagation(), { passive: true }); // (not for the page under it)
   box.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+  box.addEventListener("close", () => { if (S.open && !going) close({ gone: true }); }); // (closed by the browser itself: still let go of everything)
   box.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); close(); } });
 
   /** from: the picture it grows out of, in the window: { x, y, w, h } */
@@ -226,11 +241,11 @@ export function createRig({ calm = () => false, onToggle = () => {} } = {}) {
     if (from && !calm()) el.stage.animate([grown(from), { transform: "none", borderRadius: "0px" }], { duration: 560, easing: "cubic-bezier(.22,1,.36,1)" });
   }
   let going = false;
-  async function close({ popped = false } = {}) {
+  async function close({ popped = false, gone = false } = {}) {
     if (!S.open || going) return;
     going = true;
     hush();
-    const ms = calm() ? 0 : 280;
+    const ms = gone || calm() ? 0 : 280;
     if (ms) await box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: "forwards" }).finished;
     cancelAnimationFrame(S.raf);
     S.r?.cleanup();

@@ -160,6 +160,10 @@ function fail(reason) {
 
 const shown = ({ id, slides, most, films }) => ({ id, slides: slides.slice(0, most + 1), film: films.length > 0 });
 let worker = null;
+const spawnWorker = () => new Worker(new URL("./render-worker.js", import.meta.url), { type: "module" });
+// The 3D engine is the biggest file of the page: it starts coming now, while the list of works is still on its way.
+// It waits for its "init" (startRenderer) with the canvas; what is sent before it is ready waits for it too
+let early = !params.has("no3d") && !params.has("main") && "transferControlToOffscreen" in HTMLCanvasElement.prototype && typeof Worker === "function" ? spawnWorker() : null;
 async function startRenderer() {
   if (params.has("no3d")) return fail("asked for");
   const canvas = $("#gl");
@@ -173,7 +177,8 @@ async function startRenderer() {
     works: state.items.slice(1).map(shown) };
   if (!params.has("main") && "transferControlToOffscreen" in canvas && typeof Worker === "function") {
     mode = "worker";
-    worker = new Worker(new URL("./render-worker.js", import.meta.url), { type: "module" });
+    worker = early || spawnWorker();
+    early = null;
     const off = canvas.transferControlToOffscreen();
     const mine = worker;
     worker.onmessage = (e) => { if (worker === mine) onMessage(e.data); };
@@ -296,7 +301,10 @@ function onMessage(m) {
 
 // ---------- loading: a film leader counts down where the picture will be ----------
 const leader = { to: 0, at: 0, sweep: $(".leader__sweep"), n: $(".leader b") };
+let shownUp;
+const revealed = new Promise((r) => { shownUp = r; }); // (the picture is up: what is far down can be drawn now)
 function reveal() {
+  shownUp();
   leader.sweep = null;
   root.classList.add("gl-ready");
   root.classList.remove("loading");
@@ -478,10 +486,11 @@ function layTvs() {
   post?.({ type: "tvs-drop", ...tvs.drop });
 }
 /** what the renderer has to know about them */
-async function postTvs() {
+async function postTvs({ brands: drawn = true } = {}) {
   const tell = (m, t) => post?.(m, t);
   tell({ type: "tvs-drop", ...tvs.drop });
   tell({ type: "feature", tile: state.slot === state.count ? tileOf(state.active) : -1, tv: state.tv, brand: state.brand });
+  if (!drawn) return;
   const bitmap = await drawBrands(brands);
   if (post) post({ type: "brands", bitmap, n: brands.length, now: tvs.now }, [bitmap]); else bitmap.close();
 }
@@ -737,6 +746,9 @@ function postEnter() {
 async function postWords() {
   const i = room.open, job = ++room.words;
   if (i < 0) return;
+  // (measuring the words takes a while: the click that opened the room gets its frame first; the room's way in hides the wait)
+  await (globalThis.scheduler?.yield ? scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
+  if (job !== room.words || room.open !== i) return;
   const c = state.items[i], L = layoutText({ ...c, links: c.links.filter((l) => !l.film) }, innerWidth, glHeight(), innerHeight); // (the film has its button on the picture)
   const { bitmap, quads } = await drawText(L);
   if (job !== room.words || room.open !== i || !post) { bitmap.close(); return; }
@@ -1251,8 +1263,14 @@ document.addEventListener("click", (e) => {
   buildSkills();
   requestAnimationFrame(frame);
   await startRenderer();
-  postCard();
-  postTvs();
+  // The ID card, the skills posters and the brands are drawn on the LED wall and the TVs, far down the page: they wait
+  // until the picture is up and the page has nothing else to do, unless the visit starts down there
+  const deep = !!asked(params) || /^#(skills|about|brands|work)/.test(location.hash);
+  if (deep) { postCard(); postTvs(); }
+  else {
+    postTvs({ brands: false });
+    revealed.then(() => (globalThis.scheduler?.postTask ? scheduler.postTask(() => { postCard(); postTvs(); }, { priority: "background" }) : setTimeout(() => { postCard(); postTvs(); }, 200)));
+  }
   reel = createReel(REEL, {
     thrift: quality.lean, still: REEL_STILL, probe: params.has("debug"),
     onFrame(frame, still = false) {

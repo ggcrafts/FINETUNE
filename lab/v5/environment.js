@@ -12,7 +12,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ASPECT, PAL, SHAPE, Screen } from "./screen.js";
 import { smooth } from "./timeline.js";
 import { FLOOR_Y, insidePortal } from "./portal.js";
-import { picture } from "./load.js";
+import { bytes, picture } from "./load.js";
 
 export const RING_R = 3.4;     // monitors stand on a circle around the camera…
 export const RING_STEP = 0.52; // …this many radians apart
@@ -93,7 +93,7 @@ function bakedRoom(def, widest, lean) {
   const sky = def.sky ? night(normalize(positionWorld.sub(cameraPosition)), smoothstep(LIT0, 1, lit)).mul(smoothstep(0, 0.75, lit)) : null;
   const melt = (c, some = 1) => (sky ? mix(sky, c, fog.mul(some)) : c.mul(fog).mul(some)); // what is far off
   room.loaded = (async () => {
-    const [gltf, map] = await Promise.all([new GLTFLoader().loadAsync(def.glb), picture(def.tex, { widest, anisotropy: 8 })]);
+    const [gltf, map] = await Promise.all([bytes(def.glb).then((b) => new GLTFLoader().parseAsync(b, def.glb.replace(/[^/]*$/, ""))), picture(def.tex, { widest, anisotropy: 8 })]);
     const baked = texture(map, uv()).rgb;
     const mRoom = new THREE.MeshBasicNodeMaterial();
     mRoom.colorNode = melt(baked.mul(on(10)));          // surfaces brighten a little behind the panels

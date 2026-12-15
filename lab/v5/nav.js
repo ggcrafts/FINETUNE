@@ -17,6 +17,7 @@ export function createNav({ places, goTo, onToggle }) {
     button.setAttribute("aria-label", open ? t("Close menu") : "Menu");
     page.inert = open; // (the keyboard stays in the menu)
     onToggle(open);
+    if (open) links[0]?.focus({ preventScroll: true }); // (the links come before the button in the page: Tab would skip them)
   }
   button.addEventListener("click", () => toggle(!open));
   addEventListener("keydown", (e) => {

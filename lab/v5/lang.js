@@ -31,7 +31,7 @@ const PT = {
   // the live rig (live-rig.js): the words of the rig's own panel
   "Combalista, live rig": "Combalista, rig ao vivo", "Speak": "Fala",
   "Try it online": "Testar online", "Made in Rive": "Feito no Rive", "Expression": "Expressão", "Free": "Livre",
-  "Head": "Cabeça", "Turn the head": "Girar a cabeça", "Roll": "Roll", "Ping down": "Ping baixo", "Ping tilt": "Ping inclina", "Center": "Centralizar",
+  "Head": "Cabeça", "Turn the head": "Girar a cabeça", "ahead": "de frente", "left": "esquerda", "right": "direita", "up": "cima", "down": "baixo", "Roll": "Roll", "Ping down": "Ping baixo", "Ping tilt": "Ping inclina", "Center": "Centralizar",
   "Settings": "Ajustes", "Posterize": "Posterizar", "Zoom": "Zoom", "Emphasis": "Ênfase", "Wind": "Vento", "Anticipation": "Antecipação", "FPS": "FPS",
   "Talking": "Falando", "Confident": "Confiante", "Sulking": "Emburrada", "Holding a laugh": "Riso contido", "Laughing": "Gargalhada", "Suspicious": "Desconfiada",
   "Shocked": "Chocada", "Excited": "Empolgada", "Thinking": "Pensativa", "Mocking": "Debochada", "Villain": "Vilã", "Secret": "Segredo", "Pointing": "Apontando",
@@ -115,7 +115,7 @@ function write() {
   for (const b of document.querySelectorAll("[data-lang]")) {
     b.lang = toPt ? "pt-BR" : "en";
     if (b.tagName === "A") { b.setAttribute("href", toPt ? "/pt/" : "/"); b.hreflang = toPt ? "pt-BR" : "en"; }
-    if (b.matches(".lang")) { b.dataset.lang = now; b.setAttribute("aria-label", toPt ? "Mudar para português" : "Switch to English"); } else b.textContent = toPt ? "Português" : "English";
+    if (b.matches(".lang")) { b.dataset.lang = now; b.setAttribute("aria-label", toPt ? "PT, mudar para português" : "EN, switch to English"); } else b.textContent = toPt ? "Português" : "English";
   }
 }
 /** onChange(): the rest of the page has to be written again. Call it once everything in index.html is there */

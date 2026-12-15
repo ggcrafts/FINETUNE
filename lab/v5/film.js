@@ -119,8 +119,9 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStar
 export function createFilm({ calm = () => false, onToggle = () => {} } = {}) {
   const box = document.createElement("dialog");
   box.className = "film";
+  box.setAttribute("aria-labelledby", "film-title");
   box.innerHTML = `<div class="film__box">
-    <header class="film__top"><h2 class="film__title"></h2><p class="film__pick"><button type="button" data-do="prev" aria-label="Previous film">←</button><span></span><button type="button" data-do="next" aria-label="Next film">→</button></p><button class="film__close" type="button" data-do="close">Close <i aria-hidden="true">✕</i></button></header>
+    <header class="film__top"><h2 class="film__title" id="film-title"></h2><p class="film__pick"><button type="button" data-do="prev" aria-label="Previous film">←</button><span></span><button type="button" data-do="next" aria-label="Next film">→</button></p><button class="film__close" type="button" data-do="close">Close <i aria-hidden="true">✕</i></button></header>
     <div class="film__stage"><div class="film__pic"></div><p class="film__wait" role="status"></p></div>
     <div class="film__bar"><button type="button" data-do="play"></button><output></output><input type="range" min="0" max="1000" value="0" step="1" aria-label="Position"><output></output><button type="button" data-do="mute"></button><button type="button" data-do="full" aria-label="Full screen">${icon("full")}</button></div>
   </div>`;
@@ -176,6 +177,7 @@ export function createFilm({ calm = () => false, onToggle = () => {} } = {}) {
     el.pic.replaceChildren(p.el);
     box.toggleAttribute("data-own", !!p.own);
     el.title.textContent = [F.title, f.title].filter(Boolean).join(": ");
+    if (p.el.tagName === "IFRAME") p.el.title = el.title.textContent || t("Film"); // (what a screen reader says for the player)
     el.pick.hidden = F.list.length < 2;
     el.pick.querySelector("span").textContent = `${k + 1}/${F.list.length}`;
     does("full").hidden = !!p.own || !(el.inner.requestFullscreen || (iPhone() && f.kind === "file"));
@@ -219,12 +221,12 @@ export function createFilm({ calm = () => false, onToggle = () => {} } = {}) {
     else if (!calm()) el.stage.animate([{ transform: "scale(.7,.006)", filter: "brightness(6)" }, { transform: "scale(1,.006)", filter: "brightness(6)", offset: 0.4 }, { transform: "none", filter: "none" }], { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" });
   }
   let going = false;
-  async function close({ popped = false } = {}) {
+  async function close({ popped = false, gone = false } = {}) {
     if (!F.open || going) return;
     going = true;
     if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
     F.p?.pause?.();
-    const ms = calm() ? 0 : F.from ? 340 : 240;
+    const ms = gone || calm() ? 0 : F.from ? 340 : 240;
     if (ms && F.from) {
       el.inner.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: ms, fill: "forwards" });
       el.stage.animate([{ transform: "none", borderRadius: "0px" }, grown(F.from)], { duration: ms, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
@@ -250,8 +252,11 @@ export function createFilm({ calm = () => false, onToggle = () => {} } = {}) {
   });
   for (const k of ["pointerdown", "pointermove", "pointerup", "wheel"]) box.addEventListener(k, (e) => e.stopPropagation(), { passive: true }); // (they are not for the page under it)
   box.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+  // the browser may close it on its own (a back gesture with no tap since it opened): the film still stops and the page comes back
+  box.addEventListener("close", () => { if (F.open && !going) close({ gone: true }); });
   box.addEventListener("keydown", (e) => {
     e.stopPropagation();
+    if (box.hasAttribute("data-full")) wake(); // (the keyboard wakes the buttons as the mouse does)
     const on = e.target, k = e.key.toLowerCase();
     if (k === "escape") { e.preventDefault(); close(); return; }
     if (F.p?.own || e.ctrlKey || e.metaKey || e.altKey) return;
