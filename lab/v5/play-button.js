@@ -1,4 +1,4 @@
-// FineTune V5 lab — the play button in the bottom right corner of every picture that is a film, drawn by the picture's
+// FineTune V5 lab — the play button in the bottom right corner (or the middle of the bottom) of every picture that is a film, drawn by the picture's
 // own shader, so it turns and bends with it. The pointer pulls it along from a little way off; under the pointer it
 // fills with green. Round it, a ring says how much of the loop has played (or turns, when there is none).
 import * as THREE from "three/webgpu";
@@ -43,11 +43,11 @@ export class PlayButton {
     return vec4(mix(green, face, step(d, r.add(soft))), a);
   }
 
-  /** where it sits on a picture of this size, and how big. tall: the picture's height on the window, px */
-  place(w, h, tall) {
+  /** where it sits on a picture of this size, and how big. tall: the picture's height on the window, px; mid: at the middle of the bottom */
+  place(w, h, tall, mid = false) {
     const r = Math.min(0.12 * h, Math.max(0.05, 23 / Math.max(1, tall)));
     this.u.r.value = r;
-    this.home.set(w / 2 - Math.max(0.085, r * 1.45) - r * 0.5, -h / 2 + Math.max(0.085, r * 1.45) + r * 0.5);
+    this.home.set(mid ? 0 : w / 2 - Math.max(0.085, r * 1.45) - r * 0.5, -h / 2 + Math.max(0.085, r * 1.45) + r * 0.5);
   }
 
   /** x, y: where the pointer is on the picture (null: nowhere near) */

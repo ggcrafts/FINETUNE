@@ -29,7 +29,8 @@ const PT = {
   "Close": "Fechar", "Loading": "Carregando", "This film could not be loaded.": "Não foi possível carregar o filme.", "Previous film": "Filme anterior", "Next film": "Próximo filme",
   "Position": "Posição", "Full screen": "Tela cheia", "Play": "Reproduzir", "Pause": "Pausar", "of": "de",
   // the live rig (live-rig.js): the words of the rig's own panel
-  "Combalista, live rig": "Combalista, rig ao vivo", "Speak": "Fala", "Test line": "Locução de teste", "Expression": "Expressão", "Free": "Livre",
+  "Combalista, live rig": "Combalista, rig ao vivo", "Speak": "Fala",
+  "Try it online": "Testar online", "Made in Rive": "Feito no Rive", "Expression": "Expressão", "Free": "Livre",
   "Head": "Cabeça", "Turn the head": "Girar a cabeça", "Roll": "Roll", "Ping down": "Ping baixo", "Ping tilt": "Ping inclina", "Center": "Centralizar",
   "Settings": "Ajustes", "Posterize": "Posterizar", "Zoom": "Zoom", "Emphasis": "Ênfase", "Wind": "Vento", "Anticipation": "Antecipação", "FPS": "FPS",
   "Talking": "Falando", "Confident": "Confiante", "Sulking": "Emburrada", "Holding a laugh": "Riso contido", "Laughing": "Gargalhada", "Suspicious": "Desconfiada",

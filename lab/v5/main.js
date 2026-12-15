@@ -190,12 +190,32 @@ async function startRenderer() {
       onOpening: (t) => onMessage({ type: "opening", t }),
       onCard: (spot) => onMessage({ type: "card", spot }),
       onTvs: (boxes) => onMessage({ type: "tvs", boxes }),
+      onLive: (box) => onMessage({ type: "live", box }),
       onClosed: () => onMessage({ type: "closed" }) });
     post = (m) => app.handle(m);
     mainApp = app;
     if (params.has("debug")) window.__app = app;
     onMessage({ type: "ready", backend: app.backend });
   } catch (e) { fail(e.message); }
+}
+
+// The piece of a room that runs live (the Combalista rig): a button over its top left corner opens it, and its bottom says what
+// it is made in, beside its play button (box: "x,y,w,h" in the window, or "" while it is not at rest on show). Not on a phone,
+// where the piece plays its film
+const liveTry = $(".live-try");
+let liveBox = null;
+function overLive(box) {
+  const on = !!box && !touch.matches;
+  liveTry.hidden = touch.matches;
+  liveTry.toggleAttribute("data-on", on);
+  if (!on) return;
+  const [x, y, w, h, units] = box.split(",").map(Number);
+  liveBox = { x, y, w, h };
+  // where the play button is, as play-button.js puts it
+  const u = h / units, r = Math.min(0.18, Math.max(0.05, 23 / Math.max(1, u))), off = Math.max(0.085, r * 1.45) + r * 0.5;
+  liveTry.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;--tag-r:${(off + r * 1.5) * u + 6}px;--tag-b:${off * u}px`;
+  liveTry.firstElementChild.textContent = t("Try it online");
+  liveTry.lastElementChild.textContent = t("Made in Rive");
 }
 
 // On a phone the LED wall is drawn too coarsely for its card: a sharp one goes over it once it is there (spot: the window's
@@ -263,6 +283,7 @@ if (params.has("debug")) window.__post = (m) => post?.(m);
 function onMessage(m) {
   if (m.type === "ready") hud({ backend: m.backend });
   else if (m.type === "tvs") overTvs(m.boxes);
+  else if (m.type === "live") overLive(m.box);
   else if (m.type === "card") overCard(m.spot);
   else if (m.type === "opening") m.t < 1 ? (leader.to = m.t) : reveal();
   else if (m.type === "error") fail(m.message);
@@ -875,7 +896,7 @@ const stopPieces = () => { for (const v of live) v.stop(); };
 
 function updateCount() {
   const k = Math.round(room.cxT), at = room.layout?.stops[k];
-  if (at?.title) { roomEls.stop.firstElementChild.textContent = t(at.title); roomEls.stop.lastElementChild.textContent = t(at.note); }
+  if (at?.title) { roomEls.stop.children[0].textContent = t(at.title); roomEls.stop.children[1].textContent = t(at.note); }
   root.classList.toggle("at-stop", !!at?.title);
   if (room.open > 0) tunePieces(k);
   if (room.open > 0 && k !== 0) { root.classList.add("case-moved"); root.classList.remove("touch-hint"); } // (the hints have done their work)
@@ -943,6 +964,11 @@ document.addEventListener("click", (e) => {
   if (reelBtn) { e.preventDefault(); playFilm(0, boxOf(reelBtn)); return; }
   if (e.target.closest(".cap__film")) { playFilm(state.active); return; }
   if (e.target.closest("[data-film]")) { e.preventDefault(); playFilm(room.open); return; }
+  if (e.target.closest(".live-try__go")) {
+    const p = room.layout?.pieces.find((x) => x.live);
+    if (p && liveBox) openRig(room.open, liveBox, p.live);
+    return;
+  }
   const open = e.target.closest(".cap__open");
   if (open) {
     if (open.hasAttribute("data-soon")) return; // (the e-mail opens)

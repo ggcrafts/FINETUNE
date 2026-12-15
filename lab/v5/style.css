@@ -312,6 +312,19 @@ html:not(.no-gl) .case__body{position:absolute;width:1px;height:1px;overflow:hid
 .case__stop::before{content:"";position:absolute;z-index:-1;inset:-70px -160px -60px calc(-1*var(--side));background:radial-gradient(farthest-side at 30% 60%,rgba(5,9,14,.72),rgba(5,9,14,0))}
 .case__stop .case__stop-t{font:600 clamp(1.4rem,2.2vw,2rem)/1 var(--f-head);letter-spacing:-.03em;margin:0;color:inherit}
 .case__stop p{margin-top:8px;font:400 .8125rem/1.4 var(--f-body);color:var(--mist)}
+/* the piece that runs live (the Combalista rig): a button over it, and what it is made in (main.js places them on it) */
+.live-try{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .35s}
+.live-try[data-on]{opacity:1}
+.film-on .live-try,.up-close .live-try{opacity:0}
+.live-try__go{position:absolute;left:0;bottom:calc(100% + 14px);display:flex;align-items:center;gap:10px;padding:11px 18px 11px 14px;border:1px solid var(--green);border-radius:99px;background:rgba(5,9,14,.72);backdrop-filter:blur(6px);font:500 .6875rem var(--f-mono);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;color:var(--green);pointer-events:none;transition:background .2s,color .2s;animation:live-float 3.2s ease-in-out infinite}
+.live-try__go::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:live-dot 1.6s ease-in-out infinite}
+.live-try[data-on] .live-try__go{pointer-events:auto}
+.film-on .live-try__go,.up-close .live-try__go{pointer-events:none!important}
+.live-try__go:hover{background:var(--green);color:var(--black)}
+.live-try__tag{position:absolute;right:var(--tag-r,80px);bottom:var(--tag-b,30px);transform:translateY(50%);padding:8px 14px;border-radius:99px;background:rgba(5,9,14,.86);backdrop-filter:blur(6px);font:700 .75rem var(--f-head);letter-spacing:.18em;text-transform:uppercase;color:var(--pearl);white-space:nowrap}
+@keyframes live-float{50%{transform:translateY(-4px)}}
+@keyframes live-dot{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.live-try__go,.live-try__go::before{animation:none}}
 .in-case.own-layout.at-stop:not(.up-close) .case__stop{opacity:1;transform:none;transition-delay:.35s}
 .case__nav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:0;font:500 .8125rem var(--f-mono);letter-spacing:.12em;color:#E9F0F4}
 .case__nav button{width:44px;height:44px;border:1px solid rgba(233,240,244,.3);background:rgba(5,9,14,.6);display:grid;place-items:center;color:#E9F0F4;transition:color .3s,border-color .3s}

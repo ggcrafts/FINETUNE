@@ -1,5 +1,5 @@
 // FineTune V5 lab — the Combalista rig, live, over the page: the .riv runs in the browser with its own scripts (Motor moves her,
-// Painel draws its panel, Fala plays the test line inside the file). Only her stage shows: the rig's panel is cut off, and
+// Painel draws its panel, Fala could play the test line inside the file: not offered here). Only her stage shows: the rig's panel is cut off, and
 // this panel, in the site's style, writes the same view model (instance "Padrao") the rig's own panel does.
 //
 // Lines to speak: media/pieces/combalista-making-of/falas/NN-name.wav with NN-name.json ({ texto, perf }), made once, offline,
@@ -45,7 +45,7 @@ export function createRig({ calm = () => false, onToggle = () => {} } = {}) {
       <div class="rig__stage"><canvas></canvas><p class="film__wait" role="status"></p></div>
       <div class="rig__panel">
         <section><h3>${t("Speak")}</h3>
-          <div class="rig__lines">${LINES.map((l, i) => button("rig__line", `data-line="${i}"`, l.texto)).join("")}${button("rig__line", 'data-do="test"', t("Test line"))}</div>
+          <div class="rig__lines">${LINES.map((l, i) => button("rig__line", `data-line="${i}"`, l.texto)).join("")}</div>
           <i class="rig__progress" aria-hidden="true"></i></section>
         <section><h3>${t("Expression")} ${button("rig__free", 'data-expr="manual"', t("Free"))}</h3>
           <div class="rig__exprs">${EXPRS.map(([k, en]) => button("rig__expr", `data-expr="${k}"`, t(en))).join("")}</div></section>
@@ -153,13 +153,12 @@ export function createRig({ calm = () => false, onToggle = () => {} } = {}) {
         if (q !== l.step) { l.step = q; l.mouth = mouth(p, s + get("number", "adiantaBoca", 0.05)); }
         put("enum", "boca", l.mouth);
       }
-    } else if (get("boolean", "falar", false)) at = get("number", "falaProgresso", 0);
+    }
     el.bar.style.setProperty("--at", `${(at * 100).toFixed(1)}%`);
     // what is on: the expression, the line playing, where the head points
     const ex = get("enum", "expressao", "manual");
     for (const b of box.querySelectorAll("[data-expr]")) b.toggleAttribute("data-on", b.dataset.expr === ex);
     for (const b of box.querySelectorAll("[data-line]")) b.toggleAttribute("data-on", S.line?.i === +b.dataset.line);
-    $('[data-do="test"]').toggleAttribute("data-on", get("boolean", "falar", false));
     el.dot.style.left = `calc(${50 + get("number", "yaw", 0) * 50}% - 6px)`;
     el.dot.style.top = `calc(${50 + get("number", "pitch", 0) * 50}% - 6px)`;
   }
@@ -186,7 +185,6 @@ export function createRig({ calm = () => false, onToggle = () => {} } = {}) {
 
   const act = {
     close: () => close(),
-    test() { hush(); sound(); put("boolean", "falar", !get("boolean", "falar", false)); },
     down: () => fire("pingBaixo"),
     tilt() { S.side = -S.side; put("number", "pingLado", S.side); fire("pingInclina"); },
     center() { for (const k of ["yaw", "pitch", "roll"]) put("number", k, 0); $('[data-num="roll"]').value = 0; },

@@ -77,7 +77,7 @@ function makeDust(count) {
 }
 
 export async function createApp(opts) {
-  const { canvas, quality, onStats = () => {}, onPick = () => {}, onLost = () => {}, onOpening = () => {}, onTvs = () => {}, onCard = () => {}, onClosed = () => {} } = opts;
+  const { canvas, quality, onStats = () => {}, onPick = () => {}, onLost = () => {}, onOpening = () => {}, onTvs = () => {}, onCard = () => {}, onLive = () => {}, onClosed = () => {} } = opts;
   let { width, height, dpr } = opts;
   if (quality.touch) forTouch();
 
@@ -897,6 +897,9 @@ export async function createApp(opts) {
       ray.setFromCamera(ndc.set(S.px, S.py), camera);
       stage.layout(dt, { cx: away, rest: base0, aspect, tan: tanNow, height, ray: quality.touch ? null : ray.ray, zoom: C.zoom, calm: S.reduced, on: !opening });
     }
+    // the piece that opens live: the page hangs its button on it
+    const live = stage && !opening ? stage.liveBox(camera, width, height) : "";
+    if (live !== C.live) onLive(C.live = live);
     if (!opening) { env.layout(dt, cx, null, portrait, S.reduced, lead, travel); portal.half.value.set(10, 10); return; }
 
     // the thumbnail: monitor k of the room stands in for it, exactly where the list has it

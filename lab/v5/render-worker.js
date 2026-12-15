@@ -15,6 +15,7 @@ self.onmessage = async (e) => {
         onOpening: (t) => self.postMessage({ type: "opening", t }),
         onCard: (spot) => self.postMessage({ type: "card", spot }),
         onTvs: (boxes) => self.postMessage({ type: "tvs", boxes }),
+        onLive: (box) => self.postMessage({ type: "live", box }),
         onClosed: () => self.postMessage({ type: "closed" }) });
       self.postMessage({ type: "ready", backend: app.backend });
       for (const q of queue.splice(0)) app.handle(q);

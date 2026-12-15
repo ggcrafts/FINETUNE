@@ -57,18 +57,18 @@ export const STAGES = {
     back: C("back.webp"), // of the cards
     stops: [
       {},
-      { title: "Live rig", note: "No Live2D, no plugins", at: [0, 0, -6], yaw: 0.08, w: 4.6, h: 2.64, eye: [0.08, 0.04] },
+      { title: "Live rig", note: "No Live2D, no plugins", at: [0, 0, -6], yaw: 0.08, w: 6.5, h: 3.5, eye: [0.08, 0.04] },
       { title: "Drawn by hand", note: "Poses, mouths and guides", at: [0, 0, -12.5], yaw: -0.1, w: 4.4, h: 2.5, eye: [0.3, -0.02] },
       { title: "Holofoil", note: "Pattern, mask and foil, in the browser", at: [0, 0, -19], yaw: 0.06, w: 5.1, h: 2.92, eye: [0.04, 0.04] },
       { title: "Production panel", note: "Pipeline, rig tuner, lip sync", at: [0, 0, -25.5], yaw: -0.06, w: 4.8, h: 2.76, eye: [0.04, 0.06] },
       { title: "Films", note: "Making of, parts 1 and 2", at: [0, 0, -32], yaw: 0, w: 4.3, h: 2.46, eye: [0, 0.04] },
     ],
     pieces: [
-      // three takes of her, standing in a row
-      { stop: 1, loop: C("rig-expressoes.webm"), src: C("rig-expressoes.webp"), film: "rig-expressions", ar: 672 / 900, h: 1.4, pos: [-1.12, -0.02, 0.22], rot: [0, 0.32, 0], round: 0.04, from: { pos: [-2.4, -1.8, 0.4], rot: [0.6, 1.2, 0] }, out: { pos: [-2.2, 0, 0.6], rot: [0, 0.8, 0] } },
-      // (the one in the middle opens the rig itself, live, where there is a mouse: live-rig.js)
-      { stop: 1, loop: C("rig-giro.webm"), src: C("rig-giro.webp"), film: "rig-turn", live: { riv: C("rig.riv") }, ar: 672 / 900, h: 1.52, pos: [0, 0.04, 0], rot: [0, 0, 0], round: 0.04, from: { pos: [0, -2.4, -0.6], rot: [0.9, 0, 0] }, out: { pos: [0, 1.8, 0], rot: [0.5, 0, 0] } },
-      { stop: 1, loop: C("lr-fala.webm"), src: C("lr-fala.webp"), film: "rig-talking", ar: 672 / 900, h: 1.4, pos: [1.12, -0.02, 0.22], rot: [0, -0.32, 0], round: 0.04, from: { pos: [2.4, -1.8, 0.4], rot: [0.6, -1.2, 0] }, out: { pos: [2.2, 0, 0.6], rot: [0, -0.8, 0] } },
+      // two takes of her, either side of the rig itself
+      { stop: 1, loop: C("rig-expressoes.webm"), src: C("rig-expressoes.webp"), film: "rig-expressions", ar: 672 / 900, h: 1.36, play: "mid", pos: [-2.2, -0.02, 0.16], rot: [0, 0.32, 0], round: 0.04, from: { pos: [-2.4, -1.8, 0.4], rot: [0.6, 1.2, 0] }, out: { pos: [-2.2, 0, 0.6], rot: [0, 0.8, 0] } },
+      // in the middle, the rig itself with its panel: it opens live where there is a mouse (live-rig.js), the turn film on a phone
+      { stop: 1, loop: C("rig-live.webm"), src: C("rig-live.webp"), film: "rig-turn", live: { riv: C("rig.riv") }, ar: 1120 / 676, h: 1.7, pos: [0, 0.04, 0], rot: [0, 0, 0], round: 0.03, from: { pos: [0, -2.4, -0.6], rot: [0.9, 0, 0] }, out: { pos: [0, 1.8, 0], rot: [0.5, 0, 0] } },
+      { stop: 1, loop: C("lr-fala.webm"), src: C("lr-fala.webp"), film: "rig-talking", ar: 672 / 900, h: 1.36, play: "mid", pos: [2.2, -0.02, 0.16], rot: [0, -0.32, 0], round: 0.04, from: { pos: [2.4, -1.8, 0.4], rot: [0.6, -1.2, 0] }, out: { pos: [2.2, 0, 0.6], rot: [0, -0.8, 0] } },
       // sheets on a drawing table, one over the other
       { stop: 2, src: C("poses.webp"), ar: 1200 / 1205, h: 1.2, pos: [-0.95, 0.02, 0.06], rot: [-0.62, 0.12, 0.08], from: { pos: [-2.2, 1.6, -0.8], rot: [-1.4, 0.8, 0.6] }, out: { pos: [-2.4, -0.4, 0.8], rot: [-0.8, 0.6, 0.3] } },
       { stop: 2, src: C("atlas.webp"), ar: 1100 / 1210, h: 1.24, pos: [0.12, 0.08, -0.12], rot: [-0.62, -0.02, -0.05], order: 1, from: { pos: [0.2, 2.2, -1.4], rot: [-1.5, 0, -0.4] }, out: { pos: [0, -1.2, 0.9], rot: [-0.9, 0, 0.2] } },

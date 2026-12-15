@@ -247,7 +247,7 @@ export function createStage(def, quality) {
         if (g.loop) {
           const d = p.pos.distanceTo(rest.pos);
           p.play.want = on && Math.abs(t) < 0.3 && zoom < 0;
-          p.play.place(p.w, p.h, (size * height) / (2 * tan * d));
+          p.play.place(p.w, p.h, (size * height) / (2 * tan * d), g.play === "mid");
           p.play.step(dt, over ? p.x : null, p.y, { calm, prog: p.prog });
         }
       }
@@ -269,6 +269,21 @@ export function createStage(def, quality) {
         return { piece: p.i, play: !!p.def.loop, box: { x: l, y: t, w: r - l, h: b - t } };
       }
       return null;
+    },
+
+    /** where the piece that opens live is in the window, while it is at rest and showing its button: "x,y,w,h" in px and its
+     *  height in units, or "" */
+    liveBox(camera, width, height) {
+      const p = pieces.find((q) => q.def.live);
+      if (!p || !p.mesh.visible || p.up > 0 || p.play.k < 0.9) return "";
+      p.mesh.updateMatrixWorld();
+      let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+      for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        V.set((x * p.w) / 2, (y * p.h) / 2, 0).applyMatrix4(p.mesh.matrixWorld).project(camera);
+        const X = (V.x + 1) * 0.5 * width, Y = (1 - V.y) * 0.5 * height;
+        l = Math.min(l, X); r = Math.max(r, X); t = Math.min(t, Y); b = Math.max(b, Y);
+      }
+      return [...[l, t, r - l, b - t].map(Math.round), p.h].join(","); // (and how tall it is, in units)
     },
 
     /** a frame of the film of piece `k` */
