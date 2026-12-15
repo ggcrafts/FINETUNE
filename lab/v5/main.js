@@ -10,7 +10,7 @@ import { calm, pickQuality } from "./quality.js";
 import { createReel } from "./reel.js";
 import { createCaseVideo } from "./case-video.js";
 import { drawText, fontsReady, layoutText } from "./case-text.js";
-import { CASE_COPY, SKILLS, SOON } from "./case-copy.js";
+import { CASE_COPY, SKILLS } from "./case-copy.js";
 import { lang, startLang, t, told } from "./lang.js";
 import { BRANDS, drawBrands } from "./brands.js";
 import { drawCard } from "./card.js";
@@ -40,7 +40,7 @@ const REEL_STILL = "/assets/reel/still.webp"; // (a frame of clip-01: on the scr
 // the clips of the reel have no sound today (no audio stream in them): the sound control comes back, in the header only,
 // when this is set to true by hand, once they do
 const REEL_SOUND = false;
-const FLAGSHIPS = ["hbo-bff", "bravecto", "craneleap", "yes", "ggcrafts-ecomerce", "combalista-making-of", "fuga"];
+const FLAGSHIPS = ["hbo-bff", "bravecto", "implanta-it-solution-explainer-video", "craneleap", "yes", "ggcrafts-ecomerce", "combalista-making-of", "fuga"];
 // jobs the site shows that content.json does not have (yet): their words are in case-copy.js, their pictures and films in media/
 const SITE_JOBS = [{ id: "fuga", title: "FUGA Tropical Lager", year: "2026", tint: "#c72368", hidden: true }];
 // short muted loops for the screens (6–10 s, ~1 MB). Provisional: cut here from the case's own video until
@@ -114,12 +114,10 @@ function readCases() {
     const cut = (C.reels || []).find((r) => r.kind === "main" && r.video) || (C.reels || []).find((r) => r.video);
     // main: the reel is the new main one, and then it is the first thing the hero offers (writeHero)
     if (cut) showreel = { title: txt(cut.name), films: filmsOf({ id: "reel", video: cut.video }, base), main: reelMain ?? cut.kind === "main" };
-    const { title: more, line: coming } = told(SOON); // (a screen that opens nothing)
-    const soon = { id: "soon", soon: true, title: more, short: more, listed: true, client: "", year: "", role: coming, line: "", facts: [], tools: [], slides: STILLS.soon, loop: LOOPS.soon, most: 1, tint: null, link: null, films: [], links: [] };
     for (const j of SITE_JOBS) if (!C.jobs.some((x) => x.id === j.id)) C.jobs.push(j);
     const picks = FLAGSHIPS.map((id) => C.jobs.find((j) => j.id === id)).filter(Boolean).map(item);
     // the selected ones first, in this order, then every other one that is not hidden
-    const items = [...picks, soon, ...C.jobs.filter((j) => !j.hidden && !FLAGSHIPS.includes(j.id)).map(item)];
+    const items = [...picks, ...C.jobs.filter((j) => !j.hidden && !FLAGSHIPS.includes(j.id)).map(item)];
     skills = told(SKILLS).map((s) => ({
       ...s, name: s.title.join(" "), tools: toolsOf(s.tools),
       // (places in state.items, where the reel is 0)
@@ -1035,7 +1033,7 @@ function updateOverlay(v) {
   root.classList.toggle("sel-on", sel > 0.5);
   root.classList.toggle("ix-in", ix > 0.01);
   root.classList.toggle("ix-on", ix > 0.5);
-  root.classList.toggle("ix-soon", ix <= 0.5 && roll(v, state.count) >= state.count - 0.5);
+  root.classList.toggle("ix-soon", ix <= 0.5 && !!state.items[state.count - 1]?.soon && roll(v, state.count) >= state.count - 0.5);
   if (root.classList.contains("no-gl")) tvs.list.scrollTop = local(v, "index") * (tvs.list.scrollHeight - tvs.list.clientHeight); // (without 3D, the scroll goes along the grid)
   // skills: on the LED wall (steps.js). Without 3D, here
   const sk = smooth(at("skills", 0), at("skills", 0.05), v) * (1 - smooth(at("skills", 0.97), at("contact", 0.1), v)) * (skills.length ? 1 : 0);
