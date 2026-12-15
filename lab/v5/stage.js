@@ -63,7 +63,7 @@ function makePiece(p, back, i) {
     const own = pic.sample(st).rgb, front = frames.raw ? mix(own, ofFilm(own), u.film) : own;
     const face = (rear ? select(frontFacing, front, rear.sample(vec2(st.x.oneMinus(), st.y)).rgb) : front).toVar();
     const rgb = face.mul(u.lit).toVar();
-    if (p.loop) If(play.u.on.greaterThan(0.001), () => { const b = play.draw(at); rgb.assign(mix(rgb, b.rgb, b.a)); });
+    if (p.film) If(play.u.on.greaterThan(0.001), () => { const b = play.draw(at); rgb.assign(mix(rgb, b.rgb, b.a)); });
     // a line round it while it is pointed at, and its shadow on what is behind
     rgb.assign(mix(rgb, color(PAL.pearl), smoothstep(-0.008, -0.005, d).mul(u.hot)));
     const shade = smoothstep(EDGE, 0, d).pow(2).mul(0.5);
@@ -244,7 +244,7 @@ export function createStage(def, quality) {
         p.u.op.value = op;
         p.u.hot.value = p.hot * (1 - p.up);
         p.u.lit.value = 1 - 0.78 * closest * (1 - p.up);
-        if (g.loop) {
+        if (g.film) { // (the button, on what has a film to open)
           const d = p.pos.distanceTo(rest.pos);
           p.play.want = on && Math.abs(t) < 0.3 && zoom < 0;
           p.play.place(p.w, p.h, (size * height) / (2 * tan * d), g.play === "mid");
@@ -266,7 +266,7 @@ export function createStage(def, quality) {
           const X = (V.x + 1) * 0.5 * width, Y = (1 - V.y) * 0.5 * height;
           l = Math.min(l, X); r = Math.max(r, X); t = Math.min(t, Y); b = Math.max(b, Y);
         }
-        return { piece: p.i, play: !!p.def.loop, box: { x: l, y: t, w: r - l, h: b - t } };
+        return { piece: p.i, play: !!p.def.film, box: { x: l, y: t, w: r - l, h: b - t } };
       }
       return null;
     },

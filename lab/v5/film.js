@@ -23,9 +23,10 @@ function source(u, base) {
   if (ccv) return { kind: "behance", id: ccv[1] };
   return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(u) ? { kind: "file", id: new URL(u, base).href } : null;
 }
-/** all the films of a project: its main one, then those in its gallery */
-export function filmsOf(job, base) {
-  if (SETS[job.id]) return SETS[job.id];
+/** all the films of a project: its main one, then those in its gallery. With a folder of its own, that folder,
+ *  then `also`: [{ url, name }] players kept from elsewhere (case-copy.js) */
+export function filmsOf(job, base, also = []) {
+  if (SETS[job.id]) return [...SETS[job.id], ...also.map((a) => ({ ...source(a.url, base), name: a.name })).filter((f) => f.kind)];
   const list = [job.video, ...(job.gallery || [])].map((u) => (u ? source(u, base) : null)).filter(Boolean);
   if (LOCAL[job.id]) list[0] = { kind: "file", id: LOCAL[job.id] };
   return [...new Map(list.map((f) => [f.kind + f.id, f])).values()];

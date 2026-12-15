@@ -18,6 +18,17 @@ export const CASE_COPY = {
       { label: { en: "Productions", pt: "Produções" }, note: "BFF Nossa Voz\nUse Sua Voz\nO Melhor Verão das Nossas Vidas" },
       { label: ROLE, value: { en: "VFX and 3D", pt: "VFX e 3D" }, note: { en: "Compositing, motion design", pt: "Composição, motion design" } },
     ],
+    // the films in media/films/hbo-bff, then the finished pieces that only Behance has
+    films: [
+      { en: "BFF Nossa Voz, neon logo", pt: "BFF Nossa Voz, logo neon" }, { en: "BFF Nossa Voz, transition", pt: "BFF Nossa Voz, transição" },
+      { en: "BFF Nossa Voz, name titles", pt: "BFF Nossa Voz, letreiros de nome" }, { en: "BFF Nossa Voz, on stage", pt: "BFF Nossa Voz, no palco" },
+      { en: "Use Sua Voz, opening", pt: "Use Sua Voz, abertura" }, { en: "O Melhor Verão das Nossas Vidas, opening", pt: "O Melhor Verão das Nossas Vidas, abertura" },
+    ],
+    also: [
+      { name: "bff-stage", url: "https://www-ccv.adobe.io/v1/player/ccv/PmMTBXBh9sh/embed" },
+      { name: "use-sua-voz-opening", url: "https://www-ccv.adobe.io/v1/player/ccv/UIw99mCLrmj/embed" },
+      { name: "melhor-verao-opening", url: "https://www-ccv.adobe.io/v1/player/ccv/WM7v-6YY6FQ/embed" },
+    ],
   },
   bravecto: {
     head: { en: "Bravecto Experience: 360° VR film", pt: "Bravecto Experience: filme em VR 360°" },

@@ -48,6 +48,7 @@ const SITE_JOBS = [{ id: "fuga", title: "FUGA Tropical Lager", year: "2026", tin
 const LOOPS = {
   bravecto: new URL("./media/bravecto-loop.webm", import.meta.url).href,
   "ggcrafts-ecomerce": new URL("./media/ggcrafts-loop.webm", import.meta.url).href,
+  "hbo-bff": new URL("./media/hbo-loop.webm", import.meta.url).href,
   soon: new URL("./media/soon-loop.webm", import.meta.url).href,
 };
 // pictures made for this site: a folder media/stills/<case id> takes the place of the case's own gallery
@@ -93,7 +94,7 @@ function readCases() {
     const item = (j) => {
       const copy = copies[j.id] || {}; // the short words the rooms show
       const title = copy.title || txt(j.title).trim().split(/\s+[—–-]\s+/)[0];
-      const role = txt(j.role), listed = FLAGSHIPS.includes(j.id), films = filmsOf({ ...j, gallery: (j.gallery || []).filter((u) => !ELSEWHERE.test(u)) }, base).map((f, k) => ({ ...f, title: copy.films?.[k] }));
+      const role = txt(j.role), listed = FLAGSHIPS.includes(j.id), films = filmsOf({ ...j, gallery: (j.gallery || []).filter((u) => !ELSEWHERE.test(u)) }, base, copy.also).map((f, k) => ({ ...f, title: copy.films?.[k] }));
       const link = j.link?.url && !/youtube\.com\/redirect/.test(j.link.url) ? { url: j.link.url, label: txt(j.link.label) || t("View project") } : null;
       return {
         id: j.id, title, short: copy.short || title, listed, page: !j.hidden, // (page: it has a text page, /work/<id>/)
