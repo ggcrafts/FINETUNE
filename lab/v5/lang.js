@@ -7,7 +7,7 @@
 
 const PT = {
   // the header, the menu
-  "Skip to work": "Ir para os trabalhos", "Main": "Principal", "Work": "Trabalhos", "Brands": "Marcas", "About": "Sobre", "Let's talk": "Vamos conversar",
+  "Skip to work": "Ir para os trabalhos", "Main": "Principal", "Work": "Trabalhos", "Brands": "Marcas", "About": "Sobre", "Social Ads": "Social Ads", "Social Ads portfolio": "Portfólio de Social Ads", "Let's talk": "Vamos conversar",
   "Sound on": "Ligar som", "Sound off": "Desligar som", "Close menu": "Fechar menu",
   // the hero
   "Senior 3D": "Motion Designer", "Motion Designer": "3D Sênior", "Scroll": "Rolar",
@@ -108,6 +108,7 @@ function write() {
   for (const a of document.querySelectorAll("a[href]")) {
     const m = a.getAttribute("href").match(/^\/(?:pt\/)?((?:about|work)\/.*)$/);
     if (m) a.setAttribute("href", (now === "pt" ? "/pt/" : "/") + m[1]);
+    else if (/^\/social-ads\//.test(a.getAttribute("href"))) a.setAttribute("href", now === "pt" ? "/social-ads/?lang=pt" : "/social-ads/");
   }
   // the controls are links to the page in the other language (a new tab follows them); a plain click switches in place
   const toPt = now !== "pt";

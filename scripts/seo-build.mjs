@@ -543,7 +543,7 @@ function homeBody(l) {
     h = h.replace(/<a\b([^>]*\bdata-lang\b[^>]*)>([\s\S]*?)<\/a>/g, (_, attrs, inner) => {
       const a = attrs.replace(/href="\/pt\/"/, 'href="/"').replace(/hreflang="pt-BR"/, 'hreflang="en"').replace(/\blang="pt-BR"/, 'lang="en"').replace(/aria-label="[^"]*"/, 'aria-label="Switch to English"');
       return `<a${a}>${inner.trim() === "Português" ? "English" : inner}</a>`;
-    }).replace(/href="\/about\/"/g, 'href="/pt/about/"');
+    }).replace(/href="\/about\/"/g, 'href="/pt/about/"').replace(/href="\/social-ads\/"/g, 'href="/social-ads/?lang=pt"');
   }
   // what the page writes when it starts, already there for who reads it without scripts
   h = setInner(h, '<h2 id="skillName"', esc(pick(SKILLS[0].title, l).join(" ")), "h2#skillName");
